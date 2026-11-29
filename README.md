@@ -59,8 +59,6 @@ What you do away reaches the PC when you return, and what changes on the PC goes
 
 **No QSO is lost:** in WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG and KLog, the logbooks are not copied over each other: they are joined. The new QSOs of each device go to the other, and a QSO deleted on one device is deleted on the other too.
 
-Idea by Bráulio Sousa, CT7APZ.
-
 ### Installing and updating
 
 Together they are **LogBeamOS Update**, the part of LogBeamOS that arrives through **Update LogBeamOS**; its version is shown at the top of that window and in the "System Information" screen. They come with LogBeamOS. They are distributed by the LogBeamOS apt repository, at `https://logbeam.org/apt`, which also carries LogBeam Uplink. On LogBeamOS, they are updated by **Update LogBeamOS**, like any other program.
@@ -217,8 +215,6 @@ O que se faz fora chega ao PC no regresso, e o que muda no PC vai para a pen ant
 
 **Os QSOs não se perdem:** no WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG e KLog, os logbooks não são copiados um por cima do outro, juntam-se. Os QSOs novos de cada dispositivo passam para o outro, e um QSO apagado num dispositivo é apagado também no outro.
 
-Ideia de Bráulio Sousa, CT7APZ.
-
 ### Instalar e actualizar
 
 Em conjunto são o **LogBeamOS Update**, a parte do LogBeamOS que chega pelo **Actualizar LogBeamOS**; a sua versão aparece no topo dessa janela e no ecrã «Informações do sistema». Vêm com o LogBeamOS. São distribuídas pelo repositório apt do LogBeamOS, em `https://logbeam.org/apt`, que traz também o LogBeam Uplink. No LogBeamOS, actualizam-se pelo **Actualizar LogBeamOS**, como qualquer outro programa.
@@ -363,8 +359,6 @@ Lo que se hace fuera llega al PC al volver, y lo que cambia en el PC pasa a la m
 
 **Los QSOs no se pierden:** en WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG y KLog, los libros de guardia no se copian uno encima del otro: se unen. Los QSOs nuevos de cada dispositivo pasan al otro, y un QSO borrado en un dispositivo se borra también en el otro.
 
-Idea de Bráulio Sousa, CT7APZ.
-
 ### Instalar y actualizar
 
 En conjunto son **LogBeamOS Update**, la parte de LogBeamOS que llega con **Actualizar LogBeamOS**; su versión aparece en la parte superior de esa ventana y en la pantalla «Información del sistema». Vienen con LogBeamOS. Se distribuyen desde el repositorio apt de LogBeamOS, en `https://logbeam.org/apt`, que también trae LogBeam Uplink. En LogBeamOS se actualizan con **Actualizar LogBeamOS**, como cualquier otro programa.
@@ -508,8 +502,6 @@ Ce qui est fait en déplacement arrive sur le PC au retour, et ce qui change sur
 **Comment il fonctionne :** la fenêtre affiche la liste des logiciels, chacun avec ce qui a changé depuis la dernière synchronisation : sur le PC, sur la clé ou sur les deux appareils. On coche les logiciels à synchroniser (par exemple, N1MM+ oui et WSJT-X non), et le choix est retenu pour la fois suivante. Si le même fichier a changé sur le PC et sur la clé, on choisit celui qui reste, et l'autre est conservé dans une copie de sécurité.
 
 **Aucun QSO n'est perdu :** dans WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG et KLog, les carnets de trafic ne sont pas copiés l'un sur l'autre : ils sont réunis. Les nouveaux QSO de chaque appareil passent sur l'autre, et un QSO supprimé sur un appareil est aussi supprimé sur l'autre.
-
-Idée de Bráulio Sousa, CT7APZ.
 
 ### Installer et mettre à jour
 
