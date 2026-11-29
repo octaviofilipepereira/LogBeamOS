@@ -24,9 +24,10 @@
   <a href="#programas">3. Which program for what</a>
   <a href="#gestor">4. Installing and removing programs</a>
   <a href="#actualizar">5. Updating</a>
-  <a href="#windows">6. Alongside Windows</a>
-  <a href="#problemas">7. Common problems</a>
-  <a href="#relatar">8. Reporting a problem</a>
+  <a href="#mobility">6. The same environment on the PC and on the USB drive (LogBeamOS Mobility)</a>
+  <a href="#windows">7. Alongside Windows</a>
+  <a href="#problemas">8. Common problems</a>
+  <a href="#relatar">9. Reporting a problem</a>
 </nav>
 
 <section id="inicio">
@@ -113,8 +114,25 @@
 <p><a class="botao" href="logbeamos:actualizar">Open Update LogBeamOS</a></p>
 </section>
 
+<section id="mobility">
+<h2>6. The same environment on the PC and on the USB drive (LogBeamOS Mobility)</h2>
+<ul>
+  <li><strong>LogBeamOS Mobility</strong> keeps the LogBeamOS installed on the PC and the LogBeamOS USB drive the same: the programs' settings and data, the logbooks and the documents. What changed on the PC goes to the drive, and what changed on the drive goes to the PC.</li>
+  <li>It works on the LogBeamOS installed on the PC, with the drive connected (without starting from it). When you click <em>Continue</em>, the password of the PC's user is asked; if the drive's data is protected by a password, the drive's one is asked too.</li>
+  <li>Each program has a line with what changed since the last synchronisation: <em>Changed on the PC</em>, <em>Changed on the drive</em> or <em>Changed on both devices</em>. Tick the ones to synchronise and click <em>Synchronise</em>. The ticked boxes are remembered for next time.</li>
+  <li>If the same file changed on the PC and on the drive, the line starts unticked: choose <em>Keep the PC's</em> or <em>Keep the drive's</em>. The other version is kept in the backups.</li>
+  <li>The QSOs of the logbooks are joined: the new ones of each device go to the other, and a QSO deleted on one device is deleted on the other too. This is so for WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG and KLog.</li>
+  <li>The programs must be closed on the PC, LogBeam Uplink included.</li>
+  <li>Before a file is replaced or deleted, a copy is kept in <code>~/.local/share/logbeamos/mobility/backups</code>, on the PC and on the drive. The copies of the last 5 synchronisations are kept.</li>
+  <li>The first synchronisation pairs the PC and the drive. If the drive was synchronised with another PC, a confirmation is asked.</li>
+  <li>Firefox and TQSL (which holds the LoTW certificate and key) start unticked: tick them to take them on the drive.</li>
+  <li>At the end, wait for the message <em>You can remove the USB drive</em> before removing it.</li>
+</ul>
+<p><a class="botao" href="logbeamos:mobility">Open LogBeamOS Mobility</a></p>
+</section>
+
 <section id="windows">
-<h2>6. Installing alongside Windows</h2>
+<h2>7. Installing alongside Windows</h2>
 <h3>First, in Windows</h3>
 <ol>
   <li><strong>Back up your data.</strong></li>
@@ -140,7 +158,7 @@
 </section>
 
 <section id="problemas">
-<h2>7. Common problems</h2>
+<h2>8. Common problems</h2>
 <dl>
   <dt>The USB drive does not start: "Unable to find a medium containing a live file system"</dt>
   <dd>Remove the USB drive, wait 5 seconds, plug it back in and start again.</dd>
@@ -167,7 +185,7 @@
 </section>
 
 <section id="relatar">
-<h2>8. Reporting a problem</h2>
+<h2>9. Reporting a problem</h2>
 <p>When something fails, a report made with these three steps is enough to understand what happened.</p>
 <ol>
   <li><strong>Write down what happened:</strong> what you were doing, what you expected and what showed up. If there is an error message, copy its text or take a picture of the screen (<em>PrtSc</em> key).</li>

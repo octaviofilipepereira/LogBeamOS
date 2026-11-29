@@ -1,0 +1,201 @@
+#!/usr/bin/python3
+# Code & Powered by: Octávio Filipe Pereira Gonçalves / CT7BFV
+# © 2026 Octávio Filipe Pereira Gonçalves — Todos os direitos reservados
+# Licença GPL v3 (https://www.gnu.org/licenses/gpl-3.0.pt-br.html | https://www.gnu.org/licenses/gpl-3.0.html.en)
+# LogBeamOS Mobility: the administrator helper of the "LogBeamOS Mobility" window (pkexec, polkit action
+# org.logbeamos.mobility). One helper per window: it reads one JSON command per line on its input and answers with
+# JSON lines, so the password is asked once. It finds the LogBeamOS USB drive by itself, opens its encrypted data
+# partition when the user gave it a password (the password arrives on the input, never on the command line), mounts
+# the drive as the drive sees itself when it starts (its own squashfs with its "upper" layer on top, read-write) and
+# synchronises through lb_mobility. The window only sends program keys and choices: every path comes from the
+# helper's own catalogue. At the end, or if the window goes away, everything is unmounted and closed.
+# It refuses to run on a LogBeamOS started from a USB drive (author, 28/11/2026: only on the installed LogBeamOS).
+# Commands: {"cmd": "procurar"} · {"cmd": "abrir", "disco": "/dev/sdX", "password": "…"} · {"cmd": "analisar"} ·
+#   {"cmd": "sincronizar", "escolhas": {key: "pc"|"pen"|null}, "marcados": {key: bool}, "confirmar_par": bool} ·
+#   {"cmd": "fechar"}
+# Answers: {"ev": "pronto"} · {"ev": "pens", "pens": […]} · {"ev": "aberta", …} · {"ev": "analise", …} ·
+#   {"ev": "passo", …} · {"ev": "fim", "resumo": …} · {"ev": "fechada"} · {"ev": "erro", "codigo": …, "detalhe": …}
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import lb_mobility as m  # noqa: E402
+
+BASE = "/run/logbeamos-mobility"
+MAPA = "logbeamos-mobility-pen"
+PONTOS = {n: os.path.join(BASE, n) for n in ("iso", "squash", "dados", "pen")}
+ESTADO = {"montados": [], "mapa_nosso": False, "pc": None, "pen": None, "disco": None}
+
+
+def diz(**d):
+    sys.stdout.write(json.dumps(d, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def corre(cmd, entrada=None, tempo=600):
+    r = subprocess.run(cmd, input=entrada, capture_output=True, text=True, timeout=tempo)
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def monta(fonte, ponto, tipo, opcoes):
+    os.makedirs(ponto, exist_ok=True)
+    cod, out = corre(["mount", "-t", tipo, "-o", opcoes, fonte, ponto])
+    if cod != 0:
+        raise m.ErroMobility("montar", "%s: %s" % (ponto, out))
+    ESTADO["montados"].append(ponto)
+
+
+def abre(disco, password):
+    pens = [p for p in m.pens_ligadas() if p["disco"] == disco]
+    if not pens:
+        raise m.ErroMobility("sem_pen")
+    pen = pens[0]
+    os.makedirs(BASE, mode=0o700, exist_ok=True)
+    monta(pen["iso"], PONTOS["iso"], "iso9660", "ro,nosuid,nodev")
+    sq = os.path.join(PONTOS["iso"], "casper", "filesystem.squashfs")
+    if not os.path.isfile(sq):
+        raise m.ErroMobility("sem_imagem")
+    monta(sq, PONTOS["squash"], "squashfs", "ro,loop,nosuid,nodev")
+    dados = pen["dados"]
+    if pen["cifrada"]:
+        ja = [c for b in m.blocos() for c in m.todos(b) if c.get("path") == dados]
+        filhos = (ja[0].get("children") or []) if ja else []
+        if filhos:
+            dados = filhos[0]["path"]      # already opened (for example by the file manager)
+        else:
+            if not password:
+                raise m.ErroMobility("password")
+            cod, out = corre(["cryptsetup", "open", "--type", "luks", dados, MAPA, "--key-file=-"], entrada=password)
+            if cod != 0:
+                raise m.ErroMobility("password", out)
+            ESTADO["mapa_nosso"] = True
+            dados = "/dev/mapper/" + MAPA
+    if not _montado_em_algum_lado(dados):
+        corre(["e2fsck", "-p", dados], tempo=1800)     # as the drive does when it starts (dados.sh)
+    monta(dados, PONTOS["dados"], "ext4", "rw,nosuid,nodev")
+    upper, work = os.path.join(PONTOS["dados"], "upper"), os.path.join(PONTOS["dados"], "work")
+    if not os.path.isdir(upper) or os.path.islink(upper):
+        raise m.ErroMobility("sem_dados")
+    if not os.path.isdir(work):
+        os.mkdir(work, 0o755)
+    monta("overlay", PONTOS["pen"], "overlay", "lowerdir=%s,upperdir=%s,workdir=%s,nosuid,nodev" % (
+        PONTOS["squash"], upper, work))
+    ESTADO["disco"] = disco
+    return pen
+
+
+def _montado_em_algum_lado(dev):
+    real = os.path.realpath(dev)
+    try:
+        with open("/proc/self/mounts", encoding="utf-8") as f:
+            return any(os.path.realpath(ln.split()[0]) == real for ln in f if ln.startswith("/"))
+    except OSError:
+        return False
+
+
+def fecha():
+    erros = []
+    os.sync()
+    for ponto in reversed(ESTADO["montados"]):
+        cod, out = corre(["umount", ponto])
+        if cod != 0:
+            erros.append(out)
+    ESTADO["montados"] = []
+    if ESTADO["mapa_nosso"]:
+        cod, out = corre(["cryptsetup", "close", MAPA])
+        if cod != 0:
+            erros.append(out)
+        ESTADO["mapa_nosso"] = False
+    os.sync()
+    return erros
+
+
+def lados(uid):
+    if ESTADO["pc"] is None:
+        ESTADO["pc"] = m.Lado("pc", "/", uid, confiar=True)
+        ESTADO["pen"] = m.Lado("pen", PONTOS["pen"], m.utilizador_da_pen(PONTOS["pen"]))
+    return ESTADO["pc"], ESTADO["pen"]
+
+
+def _sai(*_a):
+    raise SystemExit(0)      # the finally of principal() unmounts and closes everything
+
+
+def principal():
+    if os.geteuid() != 0:
+        diz(ev="erro", codigo="raiz")
+        return 1
+    if m.arrancado_pela_pen():
+        diz(ev="erro", codigo="na_pen")
+        return 1
+    try:
+        uid = int(os.environ["PKEXEC_UID"])
+    except (KeyError, ValueError):
+        diz(ev="erro", codigo="sem_utilizador")
+        return 1
+    for s in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, _sai)
+    diz(ev="pronto")
+    try:
+        for linha in sys.stdin:
+            try:
+                pedido = json.loads(linha)
+            except ValueError:
+                continue
+            cmd = pedido.get("cmd")
+            try:
+                if cmd == "procurar":
+                    diz(ev="pens", pens=m.pens_ligadas())
+                elif cmd == "abrir":
+                    if ESTADO["montados"]:
+                        fecha()
+                        ESTADO["pc"] = ESTADO["pen"] = None
+                    pen = abre(str(pedido.get("disco") or ""), pedido.get("password") or "")
+                    pc, lp = lados(uid)
+                    e_pc = m.le_estado(pc)
+                    diz(ev="aberta", versao=pen["versao"], utilizador_pen=lp.utilizador, utilizador_pc=pc.utilizador,
+                        livre=shutil.disk_usage(lp.casa).free, ultima=e_pc.get("ultima"))
+                elif cmd == "analisar":
+                    pc, lp = lados(uid)
+                    diz(ev="analise", **m.analisa(pc, lp, m.le_estado(pc), m.le_estado(lp), m.processos_abertos(uid)))
+                elif cmd == "sincronizar":
+                    pc, lp = lados(uid)
+                    e_pc, e_pen = m.le_estado(pc), m.le_estado(lp)
+                    if m.par(e_pc, e_pen) != "igual" and not pedido.get("confirmar_par"):
+                        raise m.ErroMobility("par")
+                    escolhas = {k: (v if v in ("pc", "pen") else None)
+                                for k, v in (pedido.get("escolhas") or {}).items() if k in m.POR_CHAVE}
+                    abertos = m.processos_abertos(uid)
+                    ainda = [k for k in escolhas if m.aberto(m.POR_CHAVE[k], abertos)]
+                    if ainda:
+                        raise m.ErroMobility("abertos", ",".join(ainda))
+                    marcados = {k: bool(v) for k, v in (pedido.get("marcados") or {}).items() if k in m.POR_CHAVE}
+                    trabalho = tempfile.mkdtemp(prefix="trabalho-", dir=BASE)
+                    try:
+                        resumo = m.sincroniza(pc, lp, e_pc, e_pen, escolhas, marcados, trabalho,
+                                              lambda *a: diz(ev="passo", passo=list(a)))
+                    finally:
+                        shutil.rmtree(trabalho, ignore_errors=True)
+                    os.sync()
+                    diz(ev="fim", resumo=resumo)
+                elif cmd == "fechar":
+                    erros = fecha()
+                    diz(ev="fechada", erros=erros)
+                    return 0
+            except m.ErroMobility as e:
+                diz(ev="erro", codigo=e.codigo, detalhe=e.detalhe)
+            except Exception as e:  # anything unexpected: reported, and the session goes on
+                diz(ev="erro", codigo="interno", detalhe="%s: %s" % (type(e).__name__, e))
+    finally:
+        if ESTADO["montados"] or ESTADO["mapa_nosso"]:
+            fecha()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(principal())

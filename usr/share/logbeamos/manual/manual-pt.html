@@ -24,9 +24,10 @@
   <a href="#programas">3. Que programa para quê</a>
   <a href="#gestor">4. Instalar e remover programas</a>
   <a href="#actualizar">5. Actualizar</a>
-  <a href="#windows">6. Ao lado do Windows</a>
-  <a href="#problemas">7. Problemas comuns</a>
-  <a href="#relatar">8. Relatar um problema</a>
+  <a href="#mobility">6. O mesmo ambiente no PC e na pen (LogBeamOS Mobility)</a>
+  <a href="#windows">7. Ao lado do Windows</a>
+  <a href="#problemas">8. Problemas comuns</a>
+  <a href="#relatar">9. Relatar um problema</a>
 </nav>
 
 <section id="inicio">
@@ -113,8 +114,25 @@
 <p><a class="botao" href="logbeamos:actualizar">Abrir o Actualizar LogBeamOS</a></p>
 </section>
 
+<section id="mobility">
+<h2>6. O mesmo ambiente no PC e na pen (LogBeamOS Mobility)</h2>
+<ul>
+  <li>O <strong>LogBeamOS Mobility</strong> mantém iguais o LogBeamOS instalado no PC e a pen do LogBeamOS: as definições e os dados dos programas, os logbooks e os documentos. O que mudou no PC passa para a pen, e o que mudou na pen passa para o PC.</li>
+  <li>Funciona no LogBeamOS instalado no PC, com a pen ligada (sem arrancar por ela). Ao carregar em <em>Continuar</em>, é pedida a password do utilizador do PC; se os dados da pen estiverem protegidos por password, é pedida também a da pen.</li>
+  <li>Cada programa tem uma linha com o que mudou desde a última sincronização: <em>Mudou no PC</em>, <em>Mudou na pen</em> ou <em>Mudou nos dois dispositivos</em>. Marque os que quer sincronizar e carregue em <em>Sincronizar</em>. As caixas marcadas ficam guardadas para a vez seguinte.</li>
+  <li>Se o mesmo ficheiro mudou no PC e na pen, a linha aparece desmarcada: escolha <em>Fica o do PC</em> ou <em>Fica o da pen</em>. A outra versão fica guardada nas cópias de segurança.</li>
+  <li>Os QSOs dos logbooks juntam-se: os novos de cada dispositivo passam para o outro, e um QSO apagado num dispositivo é apagado também no outro. É assim no WSJT-X, no JTDX, no JS8Call, no Fldigi, no N1MM+, no Log4OM, no Not1MM, no CQRLOG e no KLog.</li>
+  <li>Os programas têm de estar fechados no PC, incluindo o LogBeam Uplink.</li>
+  <li>Antes de substituir ou apagar um ficheiro, é guardada uma cópia em <code>~/.local/share/logbeamos/mobility/backups</code>, no PC e na pen. Ficam as cópias das 5 últimas sincronizações.</li>
+  <li>A primeira sincronização emparelha o PC e a pen. Se a pen tiver sido sincronizada com outro PC, é pedida confirmação.</li>
+  <li>O Firefox e o TQSL (que tem o certificado e a chave do LoTW) vêm desmarcados: marque-os se os quiser levar na pen.</li>
+  <li>No fim, espere pela mensagem <em>Pode retirar a pen</em> antes de a retirar.</li>
+</ul>
+<p><a class="botao" href="logbeamos:mobility">Abrir o LogBeamOS Mobility</a></p>
+</section>
+
 <section id="windows">
-<h2>6. Instalar ao lado do Windows</h2>
+<h2>7. Instalar ao lado do Windows</h2>
 <h3>Antes, no Windows</h3>
 <ol>
   <li><strong>Copie os seus dados.</strong></li>
@@ -140,7 +158,7 @@
 </section>
 
 <section id="problemas">
-<h2>7. Problemas comuns</h2>
+<h2>8. Problemas comuns</h2>
 <dl>
   <dt>A pen não arranca: "Unable to find a medium containing a live file system"</dt>
   <dd>Retire a pen, espere 5 segundos, volte a ligá-la e arranque de novo.</dd>
@@ -167,7 +185,7 @@
 </section>
 
 <section id="relatar">
-<h2>8. Relatar um problema</h2>
+<h2>9. Relatar um problema</h2>
 <p>Quando alguma coisa falhar, um relato com estes três passos chega para se perceber o que aconteceu.</p>
 <ol>
   <li><strong>Anote o que aconteceu:</strong> o que estava a fazer, o que esperava e o que apareceu. Se houver uma mensagem de erro, copie o texto ou fotografe o ecrã (tecla <em>PrtSc</em>).</li>

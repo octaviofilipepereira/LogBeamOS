@@ -24,9 +24,10 @@
   <a href="#programas">3. Quel logiciel pour quoi</a>
   <a href="#gestor">4. Installer et supprimer des logiciels</a>
   <a href="#actualizar">5. Mettre à jour</a>
-  <a href="#windows">6. À côté de Windows</a>
-  <a href="#problemas">7. Problèmes courants</a>
-  <a href="#relatar">8. Signaler un problème</a>
+  <a href="#mobility">6. Le même environnement sur le PC et sur la clé USB (LogBeamOS Mobility)</a>
+  <a href="#windows">7. À côté de Windows</a>
+  <a href="#problemas">8. Problèmes courants</a>
+  <a href="#relatar">9. Signaler un problème</a>
 </nav>
 
 <section id="inicio">
@@ -113,8 +114,25 @@
 <p><a class="botao" href="logbeamos:actualizar">Ouvrir Mettre à jour LogBeamOS</a></p>
 </section>
 
+<section id="mobility">
+<h2>6. Le même environnement sur le PC et sur la clé USB (LogBeamOS Mobility)</h2>
+<ul>
+  <li><strong>LogBeamOS Mobility</strong> garde identiques le LogBeamOS installé sur le PC et la clé USB LogBeamOS : les réglages et les données des logiciels, les carnets de trafic et les documents. Ce qui a changé sur le PC passe sur la clé, et ce qui a changé sur la clé passe sur le PC.</li>
+  <li>Il fonctionne sur le LogBeamOS installé sur le PC, avec la clé branchée (sans démarrer dessus). En cliquant sur <em>Continuer</em>, le mot de passe de l'utilisateur du PC est demandé ; si les données de la clé sont protégées par un mot de passe, celui de la clé est aussi demandé.</li>
+  <li>Chaque logiciel a une ligne avec ce qui a changé depuis la dernière synchronisation : <em>Changé sur le PC</em>, <em>Changé sur la clé</em> ou <em>Changé sur les deux appareils</em>. Cochez ceux à synchroniser et cliquez sur <em>Synchroniser</em>. Les cases cochées sont retenues pour la fois suivante.</li>
+  <li>Si le même fichier a changé sur le PC et sur la clé, la ligne apparaît décochée : choisissez <em>Garder celui du PC</em> ou <em>Garder celui de la clé</em>. L'autre version est conservée dans les copies de sécurité.</li>
+  <li>Les QSO des carnets de trafic sont réunis : les nouveaux de chaque appareil passent sur l'autre, et un QSO supprimé sur un appareil est aussi supprimé sur l'autre. C'est le cas pour WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG et KLog.</li>
+  <li>Les logiciels doivent être fermés sur le PC, LogBeam Uplink compris.</li>
+  <li>Avant qu'un fichier soit remplacé ou supprimé, une copie est conservée dans <code>~/.local/share/logbeamos/mobility/backups</code>, sur le PC et sur la clé. Les copies des 5 dernières synchronisations sont conservées.</li>
+  <li>La première synchronisation associe le PC et la clé. Si la clé a été synchronisée avec un autre PC, une confirmation est demandée.</li>
+  <li>Firefox et TQSL (qui contient le certificat et la clé privée de LoTW) sont décochés : cochez-les pour les emporter sur la clé.</li>
+  <li>À la fin, attendez le message <em>Vous pouvez retirer la clé USB</em> avant de la retirer.</li>
+</ul>
+<p><a class="botao" href="logbeamos:mobility">Ouvrir LogBeamOS Mobility</a></p>
+</section>
+
 <section id="windows">
-<h2>6. Installer à côté de Windows</h2>
+<h2>7. Installer à côté de Windows</h2>
 <h3>D'abord, dans Windows</h3>
 <ol>
   <li><strong>Sauvegardez vos données.</strong></li>
@@ -140,7 +158,7 @@
 </section>
 
 <section id="problemas">
-<h2>7. Problèmes courants</h2>
+<h2>8. Problèmes courants</h2>
 <dl>
   <dt>La clé USB ne démarre pas : « Unable to find a medium containing a live file system »</dt>
   <dd>Retirez la clé, attendez 5 secondes, rebranchez-la et redémarrez.</dd>
@@ -167,7 +185,7 @@
 </section>
 
 <section id="relatar">
-<h2>8. Signaler un problème</h2>
+<h2>9. Signaler un problème</h2>
 <p>Quand quelque chose ne fonctionne pas, un signalement fait avec ces trois étapes suffit pour comprendre ce qui s'est passé.</p>
 <ol>
   <li><strong>Notez ce qui s'est passé :</strong> ce que vous faisiez, ce que vous attendiez et ce qui est apparu. S'il y a un message d'erreur, copiez son texte ou photographiez l'écran (touche <em>Impr écran</em>).</li>

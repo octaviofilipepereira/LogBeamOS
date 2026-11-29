@@ -8,7 +8,7 @@
 
 *Distribución Linux para radioaficionados*
 
-Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-2).
+Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-3).
 
 [Português](manual-pt.md) · [English](manual-en.md) · **Español** · [Français](manual-fr.md)
 
@@ -17,9 +17,10 @@ Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-2).
 - [3. Qué programa para qué](#3-qué-programa-para-qué)
 - [4. Instalar y eliminar programas](#4-instalar-y-eliminar-programas)
 - [5. Actualizar](#5-actualizar)
-- [6. Junto a Windows](#6-instalar-junto-a-windows)
-- [7. Problemas frecuentes](#7-problemas-frecuentes)
-- [8. Informar de un problema](#8-informar-de-un-problema)
+- [6. El mismo entorno en el PC y en la memoria USB (LogBeamOS Mobility)](#6-el-mismo-entorno-en-el-pc-y-en-la-memoria-usb-logbeamos-mobility)
+- [7. Junto a Windows](#7-instalar-junto-a-windows)
+- [8. Problemas frecuentes](#8-problemas-frecuentes)
+- [9. Informar de un problema](#9-informar-de-un-problema)
 
 ## 1. Primeros pasos
 
@@ -89,7 +90,20 @@ Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-2).
 - En la memoria USB no se pide contraseña; en LogBeamOS instalado, se pide la del usuario.
 - Diez minutos después de entrar en la sesión, si hay actualizaciones, aparece un aviso.
 
-## 6. Instalar junto a Windows
+## 6. El mismo entorno en el PC y en la memoria USB (LogBeamOS Mobility)
+
+- **LogBeamOS Mobility** mantiene iguales el LogBeamOS instalado en el PC y la memoria USB de LogBeamOS: los ajustes y los datos de los programas, los libros de guardia y los documentos. Lo que cambió en el PC pasa a la memoria, y lo que cambió en la memoria pasa al PC.
+- Funciona en el LogBeamOS instalado en el PC, con la memoria conectada (sin arrancar desde ella). Al pulsar *Continuar*, se pide la contraseña del usuario del PC; si los datos de la memoria están protegidos por contraseña, se pide también la de la memoria.
+- Cada programa tiene una línea con lo que ha cambiado desde la última sincronización: *Cambió en el PC*, *Cambió en la memoria* o *Cambió en los dos dispositivos*. Marque los que quiere sincronizar y pulse *Sincronizar*. Las casillas marcadas se recuerdan para la próxima vez.
+- Si el mismo archivo cambió en el PC y en la memoria, la línea aparece sin marcar: elija *Queda el del PC* o *Queda el de la memoria*. La otra versión queda guardada en las copias de seguridad.
+- Los QSOs de los libros de guardia se unen: los nuevos de cada dispositivo pasan al otro, y un QSO borrado en un dispositivo se borra también en el otro. Es así en WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG y KLog.
+- Los programas tienen que estar cerrados en el PC, incluido LogBeam Uplink.
+- Antes de sustituir o borrar un archivo, se guarda una copia en `~/.local/share/logbeamos/mobility/backups`, en el PC y en la memoria. Se guardan las copias de las 5 últimas sincronizaciones.
+- La primera sincronización empareja el PC y la memoria. Si la memoria se sincronizó con otro PC, se pide confirmación.
+- Firefox y TQSL (que tiene el certificado y la clave de LoTW) aparecen sin marcar: márquelos si quiere llevarlos en la memoria.
+- Al final, espere al mensaje *Puede retirar la memoria USB* antes de retirarla.
+
+## 7. Instalar junto a Windows
 
 ### Antes, en Windows
 
@@ -111,7 +125,7 @@ Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-2).
    - si existe `S:\EFI\Boot\fbx64.efi`, el instalador cambió el arranque de reserva del disco: `copy /Y S:\EFI\Microsoft\Boot\bootmgfw.efi S:\EFI\Boot\bootx64.efi` y `del S:\EFI\Boot\fbx64.efi S:\EFI\Boot\mmx64.efi`;
    - al final, `mountvol S: /D`.
 
-## 7. Problemas frecuentes
+## 8. Problemas frecuentes
 
 **La memoria USB no arranca: "Unable to find a medium containing a live file system"**  
 Retire la memoria USB, espere 5 segundos, vuelva a conectarla y arranque de nuevo.
@@ -143,7 +157,7 @@ En Radio y Equipo → *Configurar los programas…*, elija el sonido de la radio
 **Direwolf se cierra enseguida**  
 La ventana queda abierta con la explicación. La configuración está en el archivo `direwolf.conf` de su carpeta personal.
 
-## 8. Informar de un problema
+## 9. Informar de un problema
 
 Cuando algo falle, un aviso hecho con estos tres pasos basta para entender lo que ocurrió.
 

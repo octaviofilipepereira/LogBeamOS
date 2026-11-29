@@ -1,0 +1,742 @@
+#!/usr/bin/python3
+# Code & Powered by: Octávio Filipe Pereira Gonçalves / CT7BFV
+# © 2026 Octávio Filipe Pereira Gonçalves — Todos os direitos reservados
+# Licença GPL v3 (https://www.gnu.org/licenses/gpl-3.0.pt-br.html | https://www.gnu.org/licenses/gpl-3.0.html.en)
+# LogBeamOS Mobility: keeps the working environment of the LogBeamOS installed on the PC and of a LogBeamOS USB
+# drive the same (idea of Bráulio Sousa, CT7APZ; decisions of the author, 28/11/2026).
+# - Only on the installed LogBeamOS, with the drive connected; started from a drive, it only says so.
+# - The window looks for the drive itself (lsblk, no password). With the drive found, "Continue" starts the helper
+#   (mobility-raiz, through pkexec: the password is asked once) and sends it the drive's password when the drive
+#   has one. The helper mounts the drive, compares and copies; this window never gives it a path.
+# - One line per program, with what changed since the last synchronisation (on the PC, on the drive, on both) and
+#   the QSOs that will be joined. A program changed on both sides in the same file starts unticked: the user chooses
+#   which side stays, and the other one is kept in the backup folder. The boxes are remembered for next time.
+# - When the window closes, the helper unmounts the drive; the window says when the drive can be removed.
+import datetime
+import json
+import os
+import subprocess
+import sys
+import threading
+
+sys.path.insert(0, "/usr/local/lib/logbeamos/mobility")
+import lb_mobility as m  # noqa: E402
+
+AJUDANTE = "/usr/local/lib/logbeamos/mobility/mobility-raiz"
+ICONE = "/usr/share/logbeamos/mobility.png"
+SERVICOS_RADIO = ["logbeamos-rigctld.service", "logbeamos-ponte-n1mm.service"]
+
+TXT = {
+    "pt": {
+        "titulo": "LogBeamOS Mobility", "sub": "O mesmo ambiente de trabalho no PC e na pen",
+        "na_pen": "O LogBeamOS Mobility só funciona no LogBeamOS instalado no PC.\n\nArranque o LogBeamOS instalado "
+                  "no seu PC e ligue esta pen.",
+        "procura": "Ligue a pen do LogBeamOS a este PC.", "a_procurar": "À procura da pen…",
+        "varias": "Estão ligadas várias pens do LogBeamOS. Deixe ligada só a que quer sincronizar.",
+        "encontrada": "Pen encontrada: {nome} ({versao}, {tam}).",
+        "cifrada": "Os dados desta pen estão protegidos por password. Indique a password da pen:",
+        "b_continuar": "Continuar", "b_fechar": "Fechar", "b_verificar": "Verificar de novo",
+        "b_sincronizar": "Sincronizar", "a_abrir": "A abrir a pen…", "a_analisar": "A comparar o PC e a pen…",
+        "programa": "Programa", "muda": "O que mudou", "qsos": "QSOs", "fica": "Escolha",
+        "s_igual": "Sem alterações", "s_para_pen": "Mudou no PC  →  pen", "s_para_pc": "Mudou na pen  →  PC",
+        "s_dois": "Mudou nos dois dispositivos, em ficheiros diferentes", "s_conflito": "Mudou nos dois dispositivos",
+        "s_qsos": "QSOs novos", "aberto": "Aberto no PC: feche-o para sincronizar",
+        "fica_pc": "Fica o do PC", "fica_pen": "Fica o da pen",
+        "q_pen": "+{n} na pen", "q_pc": "+{n} no PC", "q_apag": "{n} apagados", "q_apag1": "1 apagado", "q_adif": "versões diferentes",
+        "par_igual": "Última sincronização: {data}.",
+        "par_primeira": "Primeira sincronização entre este PC e esta pen. O que existe só num dispositivo passa para o outro; "
+                        "o que existe nos dois e é diferente aparece como «Mudou nos dois dispositivos».",
+        "par_pen_nova": "Esta pen ainda não foi sincronizada com este PC. O que existe só num dispositivo passa para o "
+                        "outro; o que existe nos dois e é diferente aparece como «Mudou nos dois dispositivos».",
+        "par_outro_pc": "Esta pen foi sincronizada com outro PC, ou este PC com outra pen. Ao sincronizar, a pen e "
+                        "este PC passam a ficar emparelhados.",
+        "confirma_par": "Sincronizar esta pen com este PC?",
+        "escolha_primeiro": "Este programa mudou nos dois dispositivos. Escolha primeiro qual fica: o do PC ou o da pen. "
+                            "O outro fica guardado nas cópias de segurança.",
+        "nada": "Não há nada marcado para sincronizar.",
+        "a_sincronizar": "A sincronizar: {p}", "a_desligar": "A desligar a pen…",
+        "pode_tirar": "A sincronização terminou. Pode retirar a pen.",
+        "pode_tirar_so": "Pode retirar a pen.",
+        "r_pen": "{n} para a pen", "r_pc": "{n} para o PC", "r_apag": "{n} apagados", "r_apag1": "1 apagado",
+        "r_qsos": "QSOs: {q}", "r_nada": "nada a fazer", "r_erros": "Não foi possível tratar:",
+        "r_adif": "Os QSOs de {f} não se juntaram, porque o programa tem versões diferentes no PC e na pen. "
+                  "Importe no programa o ficheiro «{d}» ({n} QSOs), {lado}.",
+        "no_pc": "no PC", "na_pen_l": "na pen",
+        "r_copias": "O que foi substituído ou apagado ficou guardado em «~/.local/share/logbeamos/mobility/backups», "
+                    "no PC e na pen.",
+        "d_conflito": "Ficheiros diferentes nos dois dispositivos: {f}",
+        "d_registo": "as definições guardadas no registo do Wine",
+        "d_tqsl": "Inclui o certificado e a chave privada do LoTW.",
+        "r_nao_juntados": "{n} QSOs de {f} não se juntaram: a banda ou o modo deles não existe {lado}.",
+        "r_incomp_cqr": "Os QSOs do log {d} do CQRLOG não se juntaram, porque o CQRLOG tem versões diferentes no "
+                        "PC e na pen.",
+        "d_sem_wine_pc": "O Wine ainda não foi preparado no PC: abra o programa uma vez no PC.",
+        "d_sem_wine_pen": "O Wine ainda não foi preparado na pen: abra o programa uma vez na pen.",
+        "d_livro": "Logbook {f}: {q}",
+        "p_radio": "Rádio e Equipamento", "p_documentos": "Documentos, Ambiente de trabalho e Imagens",
+        "e_password": "A password não está certa.", "e_sem_pen": "A pen deixou de estar ligada.",
+        "e_sem_dados": "A pen ainda não tem dados guardados. Arranque o LogBeamOS da pen uma vez e volte a tentar.",
+        "e_sem_imagem": "A pen não tem a imagem do LogBeamOS completa.",
+        "e_montar": "Não foi possível abrir a pen.", "e_abertos": "Feche primeiro: {p}.",
+        "e_espaco": "A pen não tem espaço livre suficiente: são precisos {p} e há {l}.",
+        "e_na_pen": "O LogBeamOS Mobility só funciona no LogBeamOS instalado no PC.",
+        "e_autorizacao": "A autorização de administrador não foi dada.",
+        "e_interno": "Ocorreu um erro inesperado: {d}", "e_ajudante": "O assistente terminou inesperadamente.",
+        "a_sincronizar_fechar": "Aguarde o fim da sincronização.",
+    },
+    "en": {
+        "titulo": "LogBeamOS Mobility", "sub": "The same working environment on the PC and on the USB drive",
+        "na_pen": "LogBeamOS Mobility only works on the LogBeamOS installed on the PC.\n\nStart the LogBeamOS "
+                  "installed on your PC and connect this USB drive.",
+        "procura": "Connect the LogBeamOS USB drive to this PC.", "a_procurar": "Looking for the USB drive…",
+        "varias": "Several LogBeamOS USB drives are connected. Leave only the one to synchronise.",
+        "encontrada": "USB drive found: {nome} ({versao}, {tam}).",
+        "cifrada": "The data of this USB drive is protected by a password. Enter the drive's password:",
+        "b_continuar": "Continue", "b_fechar": "Close", "b_verificar": "Check again",
+        "b_sincronizar": "Synchronise", "a_abrir": "Opening the USB drive…",
+        "a_analisar": "Comparing the PC and the USB drive…",
+        "programa": "Program", "muda": "What changed", "qsos": "QSOs", "fica": "Choice",
+        "s_igual": "No changes", "s_para_pen": "Changed on the PC  →  drive", "s_para_pc": "Changed on the drive  →  PC",
+        "s_dois": "Changed on both devices, in different files", "s_conflito": "Changed on both devices",
+        "s_qsos": "New QSOs", "aberto": "Open on the PC: close it to synchronise",
+        "fica_pc": "Keep the PC's", "fica_pen": "Keep the drive's",
+        "q_pen": "+{n} on the drive", "q_pc": "+{n} on the PC", "q_apag": "{n} deleted", "q_apag1": "1 deleted", "q_adif": "different versions",
+        "par_igual": "Last synchronisation: {data}.",
+        "par_primeira": "First synchronisation between this PC and this USB drive. What exists on one device only goes "
+                        "to the other; what exists on both and is different shows as \"Changed on both devices\".",
+        "par_pen_nova": "This USB drive was never synchronised with this PC. What exists on one device only goes to the "
+                        "other; what exists on both and is different shows as \"Changed on both devices\".",
+        "par_outro_pc": "This USB drive was synchronised with another PC, or this PC with another drive. When you "
+                        "synchronise, the drive and this PC become a pair.",
+        "confirma_par": "Synchronise this USB drive with this PC?",
+        "escolha_primeiro": "This program changed on both devices. First choose which one stays: the PC's or the "
+                            "drive's. The other one is kept in the backups.",
+        "nada": "Nothing is ticked to synchronise.",
+        "a_sincronizar": "Synchronising: {p}", "a_desligar": "Disconnecting the USB drive…",
+        "pode_tirar": "The synchronisation has finished. You can remove the USB drive.",
+        "pode_tirar_so": "You can remove the USB drive.",
+        "r_pen": "{n} to the drive", "r_pc": "{n} to the PC", "r_apag": "{n} deleted", "r_apag1": "1 deleted",
+        "r_qsos": "QSOs: {q}", "r_nada": "nothing to do", "r_erros": "Could not be handled:",
+        "r_adif": "The QSOs of {f} were not joined, because the program has different versions on the PC and on the "
+                  "drive. Import the file \"{d}\" ({n} QSOs) in the program, {lado}.",
+        "no_pc": "on the PC", "na_pen_l": "on the drive",
+        "r_copias": "What was replaced or deleted is kept in \"~/.local/share/logbeamos/mobility/backups\", on the PC "
+                    "and on the drive.",
+        "d_conflito": "Files different on both devices: {f}",
+        "d_registo": "the settings kept in the Wine registry",
+        "d_tqsl": "Includes the LoTW certificate and private key.",
+        "r_nao_juntados": "{n} QSOs of {f} were not joined: their band or mode does not exist {lado}.",
+        "r_incomp_cqr": "The QSOs of the CQRLOG log {d} were not joined, because CQRLOG has different versions on "
+                        "the PC and on the drive.",
+        "d_sem_wine_pc": "Wine is not prepared on the PC yet: open the program once on the PC.",
+        "d_sem_wine_pen": "Wine is not prepared on the drive yet: open the program once on the drive.",
+        "d_livro": "Logbook {f}: {q}",
+        "p_radio": "Radio and Equipment", "p_documentos": "Documents, Desktop and Pictures",
+        "e_password": "The password is not right.", "e_sem_pen": "The USB drive is no longer connected.",
+        "e_sem_dados": "The USB drive has no saved data yet. Start LogBeamOS from the drive once and try again.",
+        "e_sem_imagem": "The USB drive does not have the whole LogBeamOS image.",
+        "e_montar": "The USB drive could not be opened.", "e_abertos": "First close: {p}.",
+        "e_espaco": "The USB drive does not have enough free space: {p} are needed and there are {l}.",
+        "e_na_pen": "LogBeamOS Mobility only works on the LogBeamOS installed on the PC.",
+        "e_autorizacao": "The administrator authorisation was not given.",
+        "e_interno": "An unexpected error occurred: {d}", "e_ajudante": "The helper stopped unexpectedly.",
+        "a_sincronizar_fechar": "Wait for the synchronisation to finish.",
+    },
+    "es": {
+        "titulo": "LogBeamOS Mobility", "sub": "El mismo entorno de trabajo en el PC y en la memoria USB",
+        "na_pen": "LogBeamOS Mobility solo funciona en el LogBeamOS instalado en el PC.\n\nArranque el LogBeamOS "
+                  "instalado en su PC y conecte esta memoria USB.",
+        "procura": "Conecte la memoria USB de LogBeamOS a este PC.", "a_procurar": "Buscando la memoria USB…",
+        "varias": "Hay varias memorias USB de LogBeamOS conectadas. Deje conectada solo la que quiere sincronizar.",
+        "encontrada": "Memoria USB encontrada: {nome} ({versao}, {tam}).",
+        "cifrada": "Los datos de esta memoria USB están protegidos por contraseña. Introduzca la contraseña de la "
+                   "memoria:",
+        "b_continuar": "Continuar", "b_fechar": "Cerrar", "b_verificar": "Comprobar de nuevo",
+        "b_sincronizar": "Sincronizar", "a_abrir": "Abriendo la memoria USB…",
+        "a_analisar": "Comparando el PC y la memoria USB…",
+        "programa": "Programa", "muda": "Qué ha cambiado", "qsos": "QSOs", "fica": "Elección",
+        "s_igual": "Sin cambios", "s_para_pen": "Cambió en el PC  →  memoria", "s_para_pc": "Cambió en la memoria  →  PC",
+        "s_dois": "Cambió en los dos dispositivos, en archivos distintos", "s_conflito": "Cambió en los dos dispositivos",
+        "s_qsos": "QSOs nuevos", "aberto": "Abierto en el PC: ciérrelo para sincronizar",
+        "fica_pc": "Queda el del PC", "fica_pen": "Queda el de la memoria",
+        "q_pen": "+{n} en la memoria", "q_pc": "+{n} en el PC", "q_apag": "{n} borrados", "q_apag1": "1 borrado", "q_adif": "versiones distintas",
+        "par_igual": "Última sincronización: {data}.",
+        "par_primeira": "Primera sincronización entre este PC y esta memoria USB. Lo que existe solo en un dispositivo pasa "
+                        "al otro; lo que existe en los dos y es distinto aparece como «Cambió en los dos dispositivos».",
+        "par_pen_nova": "Esta memoria USB aún no se ha sincronizado con este PC. Lo que existe solo en un dispositivo pasa al "
+                        "otro; lo que existe en los dos y es distinto aparece como «Cambió en los dos dispositivos».",
+        "par_outro_pc": "Esta memoria USB se sincronizó con otro PC, o este PC con otra memoria. Al sincronizar, la "
+                        "memoria y este PC quedan emparejados.",
+        "confirma_par": "¿Sincronizar esta memoria USB con este PC?",
+        "escolha_primeiro": "Este programa cambió en los dos dispositivos. Elija primero cuál queda: el del PC o el de la "
+                            "memoria. El otro queda guardado en las copias de seguridad.",
+        "nada": "No hay nada marcado para sincronizar.",
+        "a_sincronizar": "Sincronizando: {p}", "a_desligar": "Desconectando la memoria USB…",
+        "pode_tirar": "La sincronización ha terminado. Puede retirar la memoria USB.",
+        "pode_tirar_so": "Puede retirar la memoria USB.",
+        "r_pen": "{n} a la memoria", "r_pc": "{n} al PC", "r_apag": "{n} borrados", "r_apag1": "1 borrado",
+        "r_qsos": "QSOs: {q}", "r_nada": "nada que hacer", "r_erros": "No se ha podido tratar:",
+        "r_adif": "Los QSOs de {f} no se han unido, porque el programa tiene versiones distintas en el PC y en la "
+                  "memoria. Importe en el programa el archivo «{d}» ({n} QSOs), {lado}.",
+        "no_pc": "en el PC", "na_pen_l": "en la memoria",
+        "r_copias": "Lo sustituido o borrado queda guardado en «~/.local/share/logbeamos/mobility/backups», en el PC "
+                    "y en la memoria.",
+        "d_conflito": "Archivos distintos en los dos dispositivos: {f}",
+        "d_registo": "los ajustes guardados en el registro de Wine",
+        "d_tqsl": "Incluye el certificado y la clave privada de LoTW.",
+        "r_nao_juntados": "{n} QSOs de {f} no se han unido: su banda o su modo no existe {lado}.",
+        "r_incomp_cqr": "Los QSOs del libro {d} de CQRLOG no se han unido, porque CQRLOG tiene versiones distintas en "
+                        "el PC y en la memoria.",
+        "d_sem_wine_pc": "Wine aún no está preparado en el PC: abra el programa una vez en el PC.",
+        "d_sem_wine_pen": "Wine aún no está preparado en la memoria: abra el programa una vez en la memoria.",
+        "d_livro": "Libro de guardia {f}: {q}",
+        "p_radio": "Radio y Equipo", "p_documentos": "Documentos, Escritorio e Imágenes",
+        "e_password": "La contraseña no es correcta.", "e_sem_pen": "La memoria USB ya no está conectada.",
+        "e_sem_dados": "La memoria USB aún no tiene datos guardados. Arranque LogBeamOS desde la memoria una vez y "
+                       "vuelva a intentarlo.",
+        "e_sem_imagem": "La memoria USB no tiene la imagen de LogBeamOS completa.",
+        "e_montar": "No se ha podido abrir la memoria USB.", "e_abertos": "Cierre primero: {p}.",
+        "e_espaco": "La memoria USB no tiene espacio libre suficiente: se necesitan {p} y hay {l}.",
+        "e_na_pen": "LogBeamOS Mobility solo funciona en el LogBeamOS instalado en el PC.",
+        "e_autorizacao": "No se ha dado la autorización de administrador.",
+        "e_interno": "Se ha producido un error inesperado: {d}", "e_ajudante": "El asistente se ha detenido inesperadamente.",
+        "a_sincronizar_fechar": "Espere a que termine la sincronización.",
+    },
+    "fr": {
+        "titulo": "LogBeamOS Mobility", "sub": "Le même environnement de travail sur le PC et sur la clé USB",
+        "na_pen": "LogBeamOS Mobility ne fonctionne que sur le LogBeamOS installé sur le PC.\n\nDémarrez le "
+                  "LogBeamOS installé sur votre PC et branchez cette clé USB.",
+        "procura": "Branchez la clé USB LogBeamOS sur ce PC.", "a_procurar": "Recherche de la clé USB…",
+        "varias": "Plusieurs clés USB LogBeamOS sont branchées. Ne laissez que celle à synchroniser.",
+        "encontrada": "Clé USB trouvée : {nome} ({versao}, {tam}).",
+        "cifrada": "Les données de cette clé USB sont protégées par un mot de passe. Saisissez le mot de passe de la "
+                   "clé :",
+        "b_continuar": "Continuer", "b_fechar": "Fermer", "b_verificar": "Vérifier à nouveau",
+        "b_sincronizar": "Synchroniser", "a_abrir": "Ouverture de la clé USB…",
+        "a_analisar": "Comparaison du PC et de la clé USB…",
+        "programa": "Logiciel", "muda": "Ce qui a changé", "qsos": "QSO", "fica": "Choix",
+        "s_igual": "Aucun changement", "s_para_pen": "Changé sur le PC  →  clé", "s_para_pc": "Changé sur la clé  →  PC",
+        "s_dois": "Changé sur les deux appareils, dans des fichiers différents", "s_conflito": "Changé sur les deux appareils",
+        "s_qsos": "Nouveaux QSO", "aberto": "Ouvert sur le PC : fermez-le pour synchroniser",
+        "fica_pc": "Garder celui du PC", "fica_pen": "Garder celui de la clé",
+        "q_pen": "+{n} sur la clé", "q_pc": "+{n} sur le PC", "q_apag": "{n} supprimés", "q_apag1": "1 supprimé", "q_adif": "versions différentes",
+        "par_igual": "Dernière synchronisation : {data}.",
+        "par_primeira": "Première synchronisation entre ce PC et cette clé USB. Ce qui n'existe que sur un appareil passe sur "
+                        "l'autre ; ce qui existe sur les deux appareils et diffère apparaît comme « Changé sur les deux appareils ».",
+        "par_pen_nova": "Cette clé USB n'a jamais été synchronisée avec ce PC. Ce qui n'existe que sur un appareil passe sur "
+                        "l'autre ; ce qui existe sur les deux appareils et diffère apparaît comme « Changé sur les deux appareils ».",
+        "par_outro_pc": "Cette clé USB a été synchronisée avec un autre PC, ou ce PC avec une autre clé. En "
+                        "synchronisant, la clé et ce PC forment une paire.",
+        "confirma_par": "Synchroniser cette clé USB avec ce PC ?",
+        "escolha_primeiro": "Ce logiciel a changé sur les deux appareils. Choisissez d'abord lequel garder : celui du PC ou "
+                            "celui de la clé. L'autre est conservé dans les copies de sécurité.",
+        "nada": "Rien n'est coché pour la synchronisation.",
+        "a_sincronizar": "Synchronisation : {p}", "a_desligar": "Déconnexion de la clé USB…",
+        "pode_tirar": "La synchronisation est terminée. Vous pouvez retirer la clé USB.",
+        "pode_tirar_so": "Vous pouvez retirer la clé USB.",
+        "r_pen": "{n} vers la clé", "r_pc": "{n} vers le PC", "r_apag": "{n} supprimés", "r_apag1": "1 supprimé",
+        "r_qsos": "QSO : {q}", "r_nada": "rien à faire", "r_erros": "N'a pas pu être traité :",
+        "r_adif": "Les QSO de {f} n'ont pas été réunis, car le logiciel a des versions différentes sur le PC et sur la "
+                  "clé. Importez dans le logiciel le fichier « {d} » ({n} QSO), {lado}.",
+        "no_pc": "sur le PC", "na_pen_l": "sur la clé",
+        "r_copias": "Ce qui a été remplacé ou supprimé est conservé dans « ~/.local/share/logbeamos/mobility/backups », "
+                    "sur le PC et sur la clé.",
+        "d_conflito": "Fichiers différents sur les deux appareils : {f}",
+        "d_registo": "les réglages enregistrés dans le registre de Wine",
+        "d_tqsl": "Comprend le certificat et la clé privée de LoTW.",
+        "r_nao_juntados": "{n} QSO de {f} n'ont pas été réunis : leur bande ou leur mode n'existe pas {lado}.",
+        "r_incomp_cqr": "Les QSO du carnet {d} de CQRLOG n'ont pas été réunis, car CQRLOG a des versions différentes "
+                        "sur le PC et sur la clé.",
+        "d_sem_wine_pc": "Wine n'est pas encore préparé sur le PC : ouvrez le logiciel une fois sur le PC.",
+        "d_sem_wine_pen": "Wine n'est pas encore préparé sur la clé : ouvrez le logiciel une fois sur la clé.",
+        "d_livro": "Carnet de trafic {f} : {q}",
+        "p_radio": "Radio et Matériel", "p_documentos": "Documents, Bureau et Images",
+        "e_password": "Le mot de passe n'est pas correct.", "e_sem_pen": "La clé USB n'est plus branchée.",
+        "e_sem_dados": "La clé USB n'a pas encore de données enregistrées. Démarrez LogBeamOS depuis la clé une fois "
+                       "et réessayez.",
+        "e_sem_imagem": "La clé USB n'a pas l'image complète de LogBeamOS.",
+        "e_montar": "La clé USB n'a pas pu être ouverte.", "e_abertos": "Fermez d'abord : {p}.",
+        "e_espaco": "La clé USB n'a pas assez d'espace libre : il faut {p} et il y a {l}.",
+        "e_na_pen": "LogBeamOS Mobility ne fonctionne que sur le LogBeamOS installé sur le PC.",
+        "e_autorizacao": "L'autorisation d'administrateur n'a pas été donnée.",
+        "e_interno": "Une erreur inattendue s'est produite : {d}", "e_ajudante": "L'assistant s'est arrêté de façon inattendue.",
+        "a_sincronizar_fechar": "Attendez la fin de la synchronisation.",
+    },
+}
+LINGUA = (os.environ.get("LANGUAGE") or os.environ.get("LANG") or "en")[:2]
+T = TXT.get(LINGUA, TXT["en"])
+
+
+def tamanho(n):
+    for u, f in (("GB", 1e9), ("MB", 1e6), ("kB", 1e3)):
+        if n >= f:
+            t = "%.1f %s" % (n / f, u)
+            return t.replace(".", ",") if LINGUA in ("pt", "es", "fr") else t
+    return "%d B" % n
+
+
+def data_hora(iso):
+    try:
+        return datetime.datetime.fromisoformat(iso).strftime("%d/%m/%Y %H:%M")
+    except (TypeError, ValueError):
+        return ""
+
+
+def nome_prog(chave, nome):
+    return T.get("p_" + chave, nome)
+
+
+def texto_qsos(livros):
+    pen = sum(x.get("para_pen", 0) for x in livros)
+    pc = sum(x.get("para_pc", 0) for x in livros)
+    apag = sum(x.get("apagados_pc", 0) + x.get("apagados_pen", 0) for x in livros)
+    partes = []
+    if pen:
+        partes.append(T["q_pen"].format(n=pen))
+    if pc:
+        partes.append(T["q_pc"].format(n=pc))
+    if apag:
+        partes.append(T["q_apag1"] if apag == 1 else T["q_apag"].format(n=apag))
+    if any(not x.get("compativeis", True) for x in livros):
+        partes.append(T["q_adif"])
+    return " · ".join(partes)
+
+
+def janela():
+    import gi
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("GdkPixbuf", "2.0")
+    from gi.repository import GdkPixbuf, GLib, Gtk, Pango
+
+    C_CHAVE, C_MARC, C_ACTIVA, C_NOME, C_MUDA, C_QSOS, C_FICA, C_FICA_EDIT, C_COR = range(9)
+
+    class Janela(Gtk.Window):
+        def __init__(self):
+            super().__init__(title=T["titulo"])
+            self.set_default_size(900, 620)
+            self.set_border_width(14)
+            if os.path.exists(ICONE):
+                self.set_icon_from_file(ICONE)
+            self.ajudante, self.pen, self.analise, self.a_sincronizar, self.fechando = None, None, None, False, False
+            self.resumo_fim = None
+            self.connect("delete-event", self.ao_fechar)
+            caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+            self.add(caixa)
+            cab = Gtk.Box(spacing=12)
+            if os.path.exists(ICONE):
+                cab.pack_start(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(ICONE, 48, 48)),
+                               False, False, 0)
+            tit = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            lt = Gtk.Label(xalign=0)
+            lt.set_markup("<span size='x-large' weight='bold'>%s</span>" % GLib.markup_escape_text(T["titulo"]))
+            tit.pack_start(lt, False, False, 0)
+            tit.pack_start(Gtk.Label(label=T["sub"], xalign=0), False, False, 0)
+            cab.pack_start(tit, True, True, 0)
+            caixa.pack_start(cab, False, False, 0)
+
+            self.aviso = Gtk.Label(xalign=0, wrap=True)
+            caixa.pack_start(self.aviso, False, False, 0)
+            self.caixa_pw = Gtk.Box(spacing=8)
+            self.pw = Gtk.Entry(visibility=False, input_purpose=Gtk.InputPurpose.PASSWORD)
+            self.pw.connect("activate", lambda *_: self.continuar())
+            self.caixa_pw.pack_start(self.pw, False, False, 0)
+            caixa.pack_start(self.caixa_pw, False, False, 0)
+
+            # key, ticked, box active, name, what changed, QSOs, choice, choice editable, colour
+            self.modelo = Gtk.ListStore(str, bool, bool, str, str, str, str, bool, str)
+            self.vista = Gtk.TreeView(model=self.modelo)
+            rt = Gtk.CellRendererToggle()
+            rt.connect("toggled", self.ao_marcar)
+            self.vista.append_column(Gtk.TreeViewColumn("", rt, active=C_MARC, activatable=C_ACTIVA,
+                                                        sensitive=C_ACTIVA))
+            for titulo, c, larg in ((T["programa"], C_NOME, 230), (T["muda"], C_MUDA, 300), (T["qsos"], C_QSOS, 150)):
+                r = Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END)
+                col = Gtk.TreeViewColumn(titulo, r, text=c)
+                if c == C_MUDA:
+                    col.add_attribute(r, "foreground", C_COR)
+                col.set_min_width(larg)
+                col.set_resizable(True)
+                self.vista.append_column(col)
+            opcoes = Gtk.ListStore(str)
+            for x in (T["fica_pc"], T["fica_pen"]):
+                opcoes.append([x])
+            rc = Gtk.CellRendererCombo(model=opcoes, text_column=0, has_entry=False)
+            rc.connect("edited", self.ao_escolher)
+            self.vista.append_column(Gtk.TreeViewColumn(T["fica"], rc, text=C_FICA, editable=C_FICA_EDIT))
+            self.vista.get_selection().connect("changed", self.ao_seleccionar)
+            self.rol = Gtk.ScrolledWindow(vexpand=True)
+            self.rol.add(self.vista)
+            caixa.pack_start(self.rol, True, True, 0)
+            self.detalhe = Gtk.Label(xalign=0, wrap=True, selectable=True)
+            caixa.pack_start(self.detalhe, False, False, 0)
+            self.espaco = Gtk.Box(vexpand=True)     # keeps the buttons at the bottom while there is no list
+            caixa.pack_start(self.espaco, True, True, 0)
+
+            self.estado = Gtk.Label(xalign=0)
+            caixa.pack_start(self.estado, False, False, 0)
+            self.barra = Gtk.ProgressBar()
+            caixa.pack_start(self.barra, False, False, 0)
+            self.relatorio = Gtk.TextView(editable=False, wrap_mode=Gtk.WrapMode.WORD, cursor_visible=False)
+            self.rol_rel = Gtk.ScrolledWindow(vexpand=True)
+            self.rol_rel.add(self.relatorio)
+            caixa.pack_start(self.rol_rel, True, True, 0)
+
+            bot = Gtk.Box(spacing=8)
+            self.b_verificar = Gtk.Button(label=T["b_verificar"])
+            self.b_verificar.connect("clicked", lambda *_: self.pede(cmd="analisar") or self.ocupado(T["a_analisar"]))
+            self.b_continuar = Gtk.Button(label=T["b_continuar"])
+            self.b_continuar.get_style_context().add_class("suggested-action")
+            self.b_continuar.connect("clicked", lambda *_: self.continuar())
+            self.b_sinc = Gtk.Button(label=T["b_sincronizar"])
+            self.b_sinc.get_style_context().add_class("suggested-action")
+            self.b_sinc.connect("clicked", lambda *_: self.sincronizar())
+            self.b_fechar = Gtk.Button(label=T["b_fechar"])
+            self.b_fechar.connect("clicked", lambda *_: self.close())
+            bot.pack_start(self.b_verificar, False, False, 0)
+            bot.pack_end(self.b_fechar, False, False, 0)
+            bot.pack_end(self.b_sinc, False, False, 12)
+            bot.pack_end(self.b_continuar, False, False, 12)
+            caixa.pack_start(bot, False, False, 0)
+            self.show_all()
+            self.mostra("procura")
+            if m.arrancado_pela_pen():
+                self.aviso.set_text(T["na_pen"])
+                self.b_continuar.hide()
+                return
+            self.procura_id = GLib.timeout_add_seconds(2, self.procura)
+            self.procura()
+
+        # --- what is visible in each stage
+        def mostra(self, fase):
+            lista = fase in ("lista", "sincronizar")
+            for w, ver in ((self.rol, lista), (self.detalhe, fase == "lista"), (self.b_verificar, fase == "lista"),
+                           (self.b_sinc, fase == "lista"), (self.b_continuar, fase == "procura"),
+                           (self.caixa_pw, fase == "procura" and bool(self.pen and self.pen.get("cifrada")
+                                                                     and not self.pen.get("aberta"))),
+                           (self.barra, fase in ("ocupado", "sincronizar")), (self.rol_rel, fase == "fim"),
+                           (self.espaco, fase == "procura")):
+                w.set_visible(ver)
+            self.fase = fase
+
+        def ocupado(self, texto):
+            self.estado.set_text(texto)
+            self.barra.show()
+            for b in (self.b_verificar, self.b_sinc, self.b_continuar):
+                b.set_sensitive(False)
+            if not getattr(self, "pulso", None):
+                self.pulso = GLib.timeout_add(120, lambda: (self.barra.pulse(), True)[1])
+
+        def livre(self):
+            if getattr(self, "pulso", None):
+                GLib.source_remove(self.pulso)
+                self.pulso = None
+            self.barra.hide()
+            for b in (self.b_verificar, self.b_sinc, self.b_continuar):
+                b.set_sensitive(True)
+
+        # --- looking for the drive (no password)
+        def procura(self):
+            if self.fase != "procura" or self.ajudante:
+                return False
+            def trabalho():
+                try:
+                    pens = m.pens_ligadas()
+                except Exception:
+                    pens = []
+                GLib.idle_add(self.fim_procura, pens)
+            threading.Thread(target=trabalho, daemon=True).start()
+            return True
+
+        def fim_procura(self, pens):
+            if self.fase != "procura" or self.ajudante:
+                return
+            antes = self.pen
+            if len(pens) == 1:
+                p = pens[0]
+                self.pen = p
+                txt = T["encontrada"].format(nome=p["nome"] or p["disco"], versao=p["versao"], tam=tamanho(p["tamanho"]))
+                if p["cifrada"] and not p["aberta"]:
+                    txt += "\n" + T["cifrada"]
+                self.aviso.set_text(txt)
+                self.b_continuar.set_sensitive(True)
+            else:
+                self.pen = None
+                self.aviso.set_text(T["varias"] if pens else T["procura"])
+                self.b_continuar.set_sensitive(False)
+            if (antes or {}).get("disco") != (self.pen or {}).get("disco"):
+                self.mostra("procura")
+                if self.caixa_pw.get_visible():
+                    self.pw.grab_focus()
+
+        # --- the helper
+        def continuar(self):
+            if not self.pen:
+                return
+            self.ocupado(T["a_abrir"])
+            if self.ajudante:          # again, after a wrong password: the same helper, no new authorisation
+                self.pede(cmd="abrir", disco=self.pen["disco"], password=self.pw.get_text())
+                return
+            try:
+                self.ajudante = subprocess.Popen(["pkexec", AJUDANTE], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                                 text=True, bufsize=1)
+            except OSError as e:
+                self.erro(T["e_interno"].format(d=e))
+                return
+            threading.Thread(target=self.ouve, args=(self.ajudante,), daemon=True).start()
+            self.pede(cmd="abrir", disco=self.pen["disco"], password=self.pw.get_text())
+
+        def pede(self, **c):
+            try:
+                self.ajudante.stdin.write(json.dumps(c) + "\n")
+                self.ajudante.stdin.flush()
+            except (OSError, AttributeError, ValueError):
+                pass
+
+        def ouve(self, p):
+            recebeu = False
+            for ln in p.stdout:
+                try:
+                    d = json.loads(ln)
+                except ValueError:
+                    continue
+                recebeu = True
+                GLib.idle_add(self.evento, d)
+            p.wait()
+            GLib.idle_add(self.ajudante_terminou, p.returncode, recebeu)
+
+        def ajudante_terminou(self, codigo, recebeu):
+            self.ajudante = None
+            if self.fechando:
+                self.destroy()
+                return
+            if self.fase == "fim" or getattr(self, "fechou", False):
+                return
+            self.livre()
+            self.erro(T["e_autorizacao"] if not recebeu and codigo in (126, 127) else T["e_ajudante"])
+            self.mostra("procura")
+            GLib.timeout_add_seconds(2, self.procura)
+
+        def evento(self, d):
+            ev = d.get("ev")
+            if ev == "erro":
+                self.livre()
+                self.mostra_erro(d)
+            elif ev == "aberta":
+                self.aberta = d
+                self.pw.set_text("")
+                self.pede(cmd="analisar")
+                self.ocupado(T["a_analisar"])
+            elif ev == "analise":
+                self.livre()
+                self.analise = d
+                self.enche(d)
+            elif ev == "passo":
+                passo = d.get("passo") or []
+                if passo and passo[0] == "programa":
+                    self.estado.set_text(T["a_sincronizar"].format(p=self.nome_de(passo[1])))
+            elif ev == "fim":
+                self.a_sincronizar = False
+                self.resumo_fim = d.get("resumo") or {}
+                self.reinicia_radio()
+                self.ocupado(T["a_desligar"])
+                self.pede(cmd="fechar")
+            elif ev == "fechada":
+                self.fechou = True
+                if self.fechando:
+                    return
+                self.livre()
+                self.mostra("fim")
+                self.aviso.set_text("")
+                self.escreve_resumo()
+                self.estado.set_text(T["pode_tirar"] if self.resumo_fim is not None else T["pode_tirar_so"])
+                self.b_continuar.hide()
+
+        def mostra_erro(self, d):
+            codigo = d.get("codigo")
+            if codigo == "abertos":
+                nomes = ", ".join(self.nome_de(k) for k in (d.get("detalhe") or "").split(",") if k)
+                self.erro(T["e_abertos"].format(p=nomes))
+            elif codigo == "espaco":
+                try:
+                    p, l = (int(x) for x in d.get("detalhe", "0 0").split())
+                except ValueError:
+                    p = l = 0
+                self.erro(T["e_espaco"].format(p=tamanho(p), l=tamanho(l)))
+                self.a_sincronizar = False
+                self.mostra("lista")
+            elif "e_" + str(codigo) in T:
+                self.erro(T["e_" + codigo])
+            else:
+                self.erro(T["e_interno"].format(d=d.get("detalhe") or codigo))
+            if codigo in ("password", "sem_pen", "sem_dados", "sem_imagem", "montar"):
+                # back to the first stage with the same helper: the user can try again (the helper unmounts what it
+                # had mounted before opening again)
+                self.mostra("procura")
+                if codigo == "password":
+                    self.pw.grab_focus()
+            if self.a_sincronizar:
+                self.a_sincronizar = False
+                self.mostra("lista")
+
+        def erro(self, texto):
+            dlg = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.WARNING,
+                                    buttons=Gtk.ButtonsType.OK, text=texto)
+            dlg.run()
+            dlg.destroy()
+
+        def nome_de(self, chave):
+            for x in (self.analise or {}).get("programas", []):
+                if x["chave"] == chave:
+                    return nome_prog(chave, x["nome"])
+            return nome_prog(chave, m.POR_CHAVE.get(chave, {}).get("nome", chave))
+
+        # --- the list
+        def enche(self, a):
+            self.modelo.clear()
+            self.linhas = {x["chave"]: x for x in a.get("programas", [])}
+            for x in a.get("programas", []):
+                sit = x["situacao"]
+                muda = T["aberto"] if x["aberto"] else T["s_" + sit]
+                cor = "#d29922" if sit == "conflito" or x["aberto"] else ("#8b949e" if sit == "igual" else "")
+                marcado = bool(x["marcado"]) and not x["aberto"] and sit != "conflito"
+                self.modelo.append([x["chave"], marcado, not x["aberto"], nome_prog(x["chave"], x["nome"]), muda,
+                                    texto_qsos(x["logbooks"]), "", sit == "conflito" and not x["aberto"], cor or None])
+            par = a.get("par")
+            if par == "igual":
+                data = data_hora((getattr(self, "aberta", None) or {}).get("ultima"))
+                self.aviso.set_text(T["par_igual"].format(data=data) if data else "")
+            else:
+                self.aviso.set_text(T["par_" + par])
+            self.estado.set_text("")
+            self.detalhe.set_text("")
+            self.mostra("lista")
+
+        def ao_marcar(self, _r, caminho):
+            linha = self.modelo[caminho]
+            x = self.linhas.get(linha[C_CHAVE], {})
+            if not linha[C_MARC] and x.get("situacao") == "conflito" and not linha[C_FICA]:
+                self.erro(T["escolha_primeiro"])
+                return
+            linha[C_MARC] = not linha[C_MARC]
+
+        def ao_escolher(self, _r, caminho, texto):
+            linha = self.modelo[caminho]
+            linha[C_FICA] = texto
+            linha[C_MARC] = bool(texto)
+
+        def ao_seleccionar(self, sel):
+            mod, it = sel.get_selected()
+            if it is None:
+                self.detalhe.set_text("")
+                return
+            x = self.linhas.get(mod[it][C_CHAVE], {})
+            partes = []
+            if x.get("conflitos"):
+                nomes = [T["d_registo"] if c == "registo" else c.split(":", 1)[-1] for c in x["conflitos"]]
+                partes.append(T["d_conflito"].format(f=", ".join(nomes[:6]) + (" …" if len(nomes) > 6 else "")))
+            for lv in x.get("logbooks", []):
+                q = texto_qsos([lv])
+                if q:
+                    partes.append(T["d_livro"].format(f=os.path.basename(lv["chave"].split(":", 1)[1]), q=q))
+            if x.get("aviso"):
+                partes.append(T["d_" + x["aviso"]])
+            for lado in ("pc", "pen"):
+                if x.get("sem_wine_" + lado):
+                    partes.append(T["d_sem_wine_" + lado])
+            self.detalhe.set_text("\n".join(partes))
+
+        # --- synchronising
+        def sincronizar(self):
+            escolhas, marcados = {}, {}
+            for linha in self.modelo:
+                ch = linha[C_CHAVE]
+                x = self.linhas.get(ch, {})
+                if linha[C_ACTIVA]:
+                    marcados[ch] = bool(linha[C_MARC])
+                if not linha[C_MARC] or x.get("situacao") == "igual":
+                    continue
+                fica = None
+                if linha[C_FICA]:
+                    fica = "pc" if linha[C_FICA] == T["fica_pc"] else "pen"
+                escolhas[ch] = fica
+            if not escolhas:
+                self.erro(T["nada"])
+                return
+            par = (self.analise or {}).get("par")
+            if par != "igual":
+                dlg = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                                        buttons=Gtk.ButtonsType.OK_CANCEL, text=T["confirma_par"])
+                dlg.format_secondary_text(T["par_" + par])
+                r = dlg.run()
+                dlg.destroy()
+                if r != Gtk.ResponseType.OK:
+                    return
+            self.a_sincronizar = True
+            self.mostra("sincronizar")
+            self.ocupado(T["a_sincronizar"].format(p=""))
+            self.pede(cmd="sincronizar", escolhas=escolhas, marcados=marcados, confirmar_par=par != "igual")
+
+        def reinicia_radio(self):
+            r = (self.resumo_fim or {}).get("radio") or {}
+            if r.get("copiados_pc") or r.get("apagados_pc"):
+                subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True)
+                subprocess.run(["systemctl", "--user", "try-restart", *SERVICOS_RADIO], capture_output=True)
+
+        def escreve_resumo(self):
+            b = self.relatorio.get_buffer()
+            linhas = []
+            erros = []
+            for ch, r in (self.resumo_fim or {}).items():
+                partes = []
+                if r.get("copiados_pen"):
+                    partes.append(T["r_pen"].format(n=r["copiados_pen"]))
+                if r.get("copiados_pc"):
+                    partes.append(T["r_pc"].format(n=r["copiados_pc"]))
+                apag = r.get("apagados_pc", 0) + r.get("apagados_pen", 0)
+                if apag:
+                    partes.append(T["r_apag1"] if apag == 1 else T["r_apag"].format(n=apag))
+                q = texto_qsos([x for x in r.get("logbooks", []) if "para_pen" in x])
+                if q:
+                    partes.append(T["r_qsos"].format(q=q))
+                linhas.append("%s: %s" % (self.nome_de(ch), ", ".join(partes) if partes else T["r_nada"]))
+                for lv in r.get("logbooks", []):
+                    inc = lv.get("incompativeis")
+                    for d in (inc if isinstance(inc, list) else []):      # CQRLOG logs of different versions
+                        linhas.append("  " + T["r_incomp_cqr"].format(d=d))
+                    for lado in ("pc", "pen"):
+                        if lv.get("nao_juntados_" + lado):
+                            linhas.append("  " + T["r_nao_juntados"].format(
+                                n=lv["nao_juntados_" + lado], f=self.nome_de(ch),
+                                lado=T["no_pc" if lado == "pc" else "na_pen_l"]))
+                        if lv.get("adif_" + lado):
+                            d, n = lv["adif_" + lado]
+                            pasta = d.split(":", 1)[1]
+                            linhas.append("  " + T["r_adif"].format(f=self.nome_de(ch), d=pasta, n=n,
+                                                                    lado=T["no_pc" if lado == "pc" else "na_pen_l"]))
+                erros += ["%s — %s" % (self.nome_de(ch), e) for e in r.get("erros", [])]
+            texto = "\n".join(linhas)
+            if erros:
+                texto += "\n\n" + T["r_erros"] + "\n" + "\n".join(erros)
+            if self.resumo_fim:
+                texto += "\n\n" + T["r_copias"]
+            b.set_text(texto)
+
+        # --- closing: the drive is unmounted first
+        def ao_fechar(self, *_):
+            if self.a_sincronizar:
+                self.erro(T["a_sincronizar_fechar"])
+                return True
+            if self.ajudante:
+                self.fechando = True
+                self.ocupado(T["a_desligar"])
+                self.pede(cmd="fechar")
+                return True
+            return False
+
+    j = Janela()
+    j.connect("destroy", Gtk.main_quit)
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    janela()

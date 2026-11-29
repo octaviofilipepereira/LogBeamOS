@@ -8,7 +8,7 @@
 
 *Linux distribution for radio amateurs*
 
-This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-2).
+This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-3).
 
 [Português](manual-pt.md) · **English** · [Español](manual-es.md) · [Français](manual-fr.md)
 
@@ -17,9 +17,10 @@ This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-2).
 - [3. Which program for what](#3-which-program-for-what)
 - [4. Installing and removing programs](#4-installing-and-removing-programs)
 - [5. Updating](#5-updating)
-- [6. Alongside Windows](#6-installing-alongside-windows)
-- [7. Common problems](#7-common-problems)
-- [8. Reporting a problem](#8-reporting-a-problem)
+- [6. The same environment on the PC and on the USB drive (LogBeamOS Mobility)](#6-the-same-environment-on-the-pc-and-on-the-usb-drive-logbeamos-mobility)
+- [7. Alongside Windows](#7-installing-alongside-windows)
+- [8. Common problems](#8-common-problems)
+- [9. Reporting a problem](#9-reporting-a-problem)
 
 ## 1. First steps
 
@@ -89,7 +90,20 @@ This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-2).
 - On the USB drive no password is asked; on an installed LogBeamOS, the user's password is asked.
 - Ten minutes after logging in, a notice appears if there are updates.
 
-## 6. Installing alongside Windows
+## 6. The same environment on the PC and on the USB drive (LogBeamOS Mobility)
+
+- **LogBeamOS Mobility** keeps the LogBeamOS installed on the PC and the LogBeamOS USB drive the same: the programs' settings and data, the logbooks and the documents. What changed on the PC goes to the drive, and what changed on the drive goes to the PC.
+- It works on the LogBeamOS installed on the PC, with the drive connected (without starting from it). When you click *Continue*, the password of the PC's user is asked; if the drive's data is protected by a password, the drive's one is asked too.
+- Each program has a line with what changed since the last synchronisation: *Changed on the PC*, *Changed on the drive* or *Changed on both devices*. Tick the ones to synchronise and click *Synchronise*. The ticked boxes are remembered for next time.
+- If the same file changed on the PC and on the drive, the line starts unticked: choose *Keep the PC's* or *Keep the drive's*. The other version is kept in the backups.
+- The QSOs of the logbooks are joined: the new ones of each device go to the other, and a QSO deleted on one device is deleted on the other too. This is so for WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG and KLog.
+- The programs must be closed on the PC, LogBeam Uplink included.
+- Before a file is replaced or deleted, a copy is kept in `~/.local/share/logbeamos/mobility/backups`, on the PC and on the drive. The copies of the last 5 synchronisations are kept.
+- The first synchronisation pairs the PC and the drive. If the drive was synchronised with another PC, a confirmation is asked.
+- Firefox and TQSL (which holds the LoTW certificate and key) start unticked: tick them to take them on the drive.
+- At the end, wait for the message *You can remove the USB drive* before removing it.
+
+## 7. Installing alongside Windows
 
 ### First, in Windows
 
@@ -111,7 +125,7 @@ This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-2).
    - if `S:\EFI\Boot\fbx64.efi` exists, the installer replaced the disk's fallback boot file: `copy /Y S:\EFI\Microsoft\Boot\bootmgfw.efi S:\EFI\Boot\bootx64.efi` and `del S:\EFI\Boot\fbx64.efi S:\EFI\Boot\mmx64.efi`;
    - finally, `mountvol S: /D`.
 
-## 7. Common problems
+## 8. Common problems
 
 **The USB drive does not start: "Unable to find a medium containing a live file system"**  
 Remove the USB drive, wait 5 seconds, plug it back in and start again.
@@ -143,7 +157,7 @@ In Radio and Equipment → *Set up the programs…*, choose the radio sound.
 **Direwolf closes straight away**  
 The window stays open with the explanation. The settings are in the `direwolf.conf` file in your home folder.
 
-## 8. Reporting a problem
+## 9. Reporting a problem
 
 When something fails, a report made with these three steps is enough to understand what happened.
 

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=LogBeamOS Mobility
+Comment=Keeps the programs, logbooks and documents of the PC and of the LogBeamOS USB drive the same
+Comment[pt]=Mantém iguais os programas, os logbooks e os documentos do PC e da pen do LogBeamOS
+Comment[es]=Mantiene iguales los programas, los libros y los documentos del PC y de la memoria USB de LogBeamOS
+Comment[fr]=Garde identiques les logiciels, les carnets et les documents du PC et de la clé USB LogBeamOS
+Exec=logbeamos-mobility
+Icon=/usr/share/logbeamos/mobility.png
+Terminal=false
+Categories=HamRadio;

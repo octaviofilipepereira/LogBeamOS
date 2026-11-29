@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Code & Powered by: Octávio Filipe Pereira Gonçalves / CT7BFV
+  © 2026 Octávio Filipe Pereira Gonçalves — Todos os direitos reservados
+  Licença GPL v3 (https://www.gnu.org/licenses/gpl-3.0.pt-br.html | https://www.gnu.org/licenses/gpl-3.0.html.en)
+-->
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- LogBeamOS: autorização para o assistente do "LogBeamOS Mobility" (abre e monta a pen, copia os dados) -->
+<policyconfig>
+  <vendor>LogBeamOS</vendor>
+  <vendor_url>https://logbeam.org</vendor_url>
+  <action id="org.logbeamos.mobility">
+    <description>Synchronise the PC with a LogBeamOS USB drive</description>
+    <description xml:lang="pt">Sincronizar o PC com uma pen do LogBeamOS</description>
+    <description xml:lang="es">Sincronizar el PC con una memoria USB de LogBeamOS</description>
+    <description xml:lang="fr">Synchroniser le PC avec une clé USB LogBeamOS</description>
+    <message>Authentication is required to open the LogBeamOS USB drive and synchronise it with this PC</message>
+    <message xml:lang="pt">Indique a sua password para abrir a pen do LogBeamOS e sincronizá-la com este PC</message>
+    <message xml:lang="es">Introduzca su contraseña para abrir la memoria USB de LogBeamOS y sincronizarla con este PC</message>
+    <message xml:lang="fr">Saisissez votre mot de passe pour ouvrir la clé USB LogBeamOS et la synchroniser avec ce PC</message>
+    <icon_name>drive-removable-media</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/lib/logbeamos/mobility/mobility-raiz</annotate>
+  </action>
+</policyconfig>

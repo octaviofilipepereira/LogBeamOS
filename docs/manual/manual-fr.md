@@ -8,7 +8,7 @@
 
 *Distribution Linux pour radioamateurs*
 
-C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-2).
+C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-3).
 
 [Português](manual-pt.md) · [English](manual-en.md) · [Español](manual-es.md) · **Français**
 
@@ -17,9 +17,10 @@ C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-2).
 - [3. Quel logiciel pour quoi](#3-quel-logiciel-pour-quoi)
 - [4. Installer et supprimer des logiciels](#4-installer-et-supprimer-des-logiciels)
 - [5. Mettre à jour](#5-mettre-à-jour)
-- [6. À côté de Windows](#6-installer-à-côté-de-windows)
-- [7. Problèmes courants](#7-problèmes-courants)
-- [8. Signaler un problème](#8-signaler-un-problème)
+- [6. Le même environnement sur le PC et sur la clé USB (LogBeamOS Mobility)](#6-le-même-environnement-sur-le-pc-et-sur-la-clé-usb-logbeamos-mobility)
+- [7. À côté de Windows](#7-installer-à-côté-de-windows)
+- [8. Problèmes courants](#8-problèmes-courants)
+- [9. Signaler un problème](#9-signaler-un-problème)
 
 ## 1. Premiers pas
 
@@ -89,7 +90,20 @@ C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-2).
 - Sur la clé USB, aucun mot de passe n'est demandé ; sur LogBeamOS installé, celui de l'utilisateur est demandé.
 - Dix minutes après l'ouverture de la session, un avis apparaît s'il y a des mises à jour.
 
-## 6. Installer à côté de Windows
+## 6. Le même environnement sur le PC et sur la clé USB (LogBeamOS Mobility)
+
+- **LogBeamOS Mobility** garde identiques le LogBeamOS installé sur le PC et la clé USB LogBeamOS : les réglages et les données des logiciels, les carnets de trafic et les documents. Ce qui a changé sur le PC passe sur la clé, et ce qui a changé sur la clé passe sur le PC.
+- Il fonctionne sur le LogBeamOS installé sur le PC, avec la clé branchée (sans démarrer dessus). En cliquant sur *Continuer*, le mot de passe de l'utilisateur du PC est demandé ; si les données de la clé sont protégées par un mot de passe, celui de la clé est aussi demandé.
+- Chaque logiciel a une ligne avec ce qui a changé depuis la dernière synchronisation : *Changé sur le PC*, *Changé sur la clé* ou *Changé sur les deux appareils*. Cochez ceux à synchroniser et cliquez sur *Synchroniser*. Les cases cochées sont retenues pour la fois suivante.
+- Si le même fichier a changé sur le PC et sur la clé, la ligne apparaît décochée : choisissez *Garder celui du PC* ou *Garder celui de la clé*. L'autre version est conservée dans les copies de sécurité.
+- Les QSO des carnets de trafic sont réunis : les nouveaux de chaque appareil passent sur l'autre, et un QSO supprimé sur un appareil est aussi supprimé sur l'autre. C'est le cas pour WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG et KLog.
+- Les logiciels doivent être fermés sur le PC, LogBeam Uplink compris.
+- Avant qu'un fichier soit remplacé ou supprimé, une copie est conservée dans `~/.local/share/logbeamos/mobility/backups`, sur le PC et sur la clé. Les copies des 5 dernières synchronisations sont conservées.
+- La première synchronisation associe le PC et la clé. Si la clé a été synchronisée avec un autre PC, une confirmation est demandée.
+- Firefox et TQSL (qui contient le certificat et la clé privée de LoTW) sont décochés : cochez-les pour les emporter sur la clé.
+- À la fin, attendez le message *Vous pouvez retirer la clé USB* avant de la retirer.
+
+## 7. Installer à côté de Windows
 
 ### D'abord, dans Windows
 
@@ -111,7 +125,7 @@ C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-2).
    - si `S:\EFI\Boot\fbx64.efi` existe, l'installateur a remplacé le démarrage de secours du disque : `copy /Y S:\EFI\Microsoft\Boot\bootmgfw.efi S:\EFI\Boot\bootx64.efi` et `del S:\EFI\Boot\fbx64.efi S:\EFI\Boot\mmx64.efi` ;
    - pour finir, `mountvol S: /D`.
 
-## 7. Problèmes courants
+## 8. Problèmes courants
 
 **La clé USB ne démarre pas : « Unable to find a medium containing a live file system »**  
 Retirez la clé, attendez 5 secondes, rebranchez-la et redémarrez.
@@ -143,7 +157,7 @@ Dans Radio et Matériel → *Configurer les logiciels…*, choisissez le son de 
 **Direwolf se ferme tout de suite**  
 La fenêtre reste ouverte avec l'explication. Les réglages sont dans le fichier `direwolf.conf` de votre dossier personnel.
 
-## 8. Signaler un problème
+## 9. Signaler un problème
 
 Quand quelque chose ne fonctionne pas, un signalement fait avec ces trois étapes suffit pour comprendre ce qui s'est passé.
 
