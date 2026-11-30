@@ -1,0 +1,554 @@
+[
+ {
+  "v": "1.0.0-4",
+  "data": "30/11/2026",
+  "itens": {
+   "pt": [
+    "Actualizar LogBeamOS: a lista tem sempre dois grupos, «Programas de rádio» e «Sistema operativo», e abre-se o grupo que tem actualizações. O Flatpak e as Extensões do Cinnamon passam para o grupo do sistema.",
+    "Actualizar LogBeamOS: quando a última versão de um programa do GitHub não traz o ficheiro para este computador (aconteceu com o Decodium 1.0.1018 e 1.0.1019), é oferecida a versão mais recente que o traz. Antes, o programa ficava «Actualizado» numa versão antiga.",
+    "Depois de instalar um novo kernel do Linux, o Actualizar LogBeamOS diz qual é e pede para reiniciar o computador. Antes, só pedia para terminar a sessão.",
+    "Depois de uma actualização do LogBeamOS, abre uma janela com o que há de novo e o que foi corrigido.",
+    "LogBeamOS Mobility: quando o mesmo ficheiro mudou nos dois dispositivos, a linha mostra «Escolher…» e, ao marcá-la, é perguntado qual fica: o do PC ou o da pen. Nos programas com logbook, a coluna QSOs mostra «0 QSOs» quando não há QSOs a passar.",
+    "LogBeamOS Mobility: os ficheiros de apoio do N1MM+ (N1MM Admin e N1MM Packet Spots) deixam de dar o erro «no such table: DXLOG» e passam para o outro dispositivo como os outros ficheiros.",
+    "LogBeamOS Mobility: botão «Actualizar a pen». Se a pen tiver um LogBeamOS Update mais antigo do que o PC, a janela avisa, e a pen actualiza-se a partir do PC, pela Internet dele, sem arrancar por ela. Escolhe-se o que actualizar: o LogBeamOS e os programas de rádio (minutos) e, se se quiser, também o sistema operativo (numa pen pode demorar mais de uma hora). A barra mostra a percentagem, o pacote, os MB, a velocidade e o tempo que falta. O kernel e o arranque da pen não mudam. Só numa pen já sincronizada com este PC.",
+    "LogBeamOS Mobility: no fim, a pen é desligada antes do aviso «Pode retirar a pen». No LogBeamOS instalado, a partição dos dados da pen deixa de abrir sozinha quando se liga a pen.",
+    "LogBeamOS Mobility: passa a ter ícone no ambiente de trabalho, como as outras ferramentas do LogBeamOS. Quem não o quiser pode apagá-lo: não volta a aparecer.",
+    "Manual: texto novo do capítulo do LogBeamOS Mobility; o capítulo do Actualizar explica os grupos, a janela das novidades e o aviso do kernel."
+   ],
+   "en": [
+    "Update LogBeamOS: the list always has two groups, “Radio programs” and “Operating system”, and the group with updates opens. Flatpak and the Cinnamon extensions move to the system group.",
+    "Update LogBeamOS: when the latest release of a program from GitHub does not bring the file for this computer (as happened with Decodium 1.0.1018 and 1.0.1019), the most recent release that brings it is offered. Before, the program stayed “Up to date” on an old version.",
+    "After installing a new Linux kernel, Update LogBeamOS says which one and asks to restart the computer. Before, it only asked to log out.",
+    "After a LogBeamOS update, a window opens with what is new and what was corrected.",
+    "LogBeamOS Mobility: when the same file changed on both devices, the line says “Choose…” and, when it is ticked, you are asked which one stays: the PC’s or the drive’s. For programs with a logbook, the QSOs column says “0 QSOs” when there are no QSOs to pass.",
+    "LogBeamOS Mobility: the N1MM+ support files (N1MM Admin and N1MM Packet Spots) no longer give the “no such table: DXLOG” error and go to the other device like the other files.",
+    "LogBeamOS Mobility: “Update the drive” button. If the drive has an older LogBeamOS Update than the PC, the window says so, and the drive is updated from the PC, through its Internet connection, without starting from it. You choose what to update: LogBeamOS and the radio programs (minutes) and, if you want, also the operating system (on a USB drive it can take more than an hour). The bar shows the percentage, the package, the MB, the speed and the time left. The drive’s kernel and start-up do not change. Only on a drive already synchronised with this PC.",
+    "LogBeamOS Mobility: at the end, the drive is powered off before the “You can remove the USB drive” notice. On the installed LogBeamOS, the drive’s data partition no longer opens by itself when the drive is connected.",
+    "LogBeamOS Mobility: it now has its icon on the desktop, like the other LogBeamOS tools. If you do not want it, delete it: it does not come back.",
+    "Manual: new text in the LogBeamOS Mobility chapter; the Update chapter explains the groups, the what’s new window and the kernel notice."
+   ],
+   "es": [
+    "Actualizar LogBeamOS: la lista tiene siempre dos grupos, «Programas de radio» y «Sistema operativo», y se abre el grupo que tiene actualizaciones. Flatpak y las Extensiones de Cinnamon pasan al grupo del sistema.",
+    "Actualizar LogBeamOS: cuando la última versión de un programa de GitHub no trae el archivo para este ordenador (pasó con Decodium 1.0.1018 y 1.0.1019), se ofrece la versión más reciente que lo trae. Antes, el programa quedaba «Actualizado» en una versión antigua.",
+    "Después de instalar un nuevo kernel de Linux, Actualizar LogBeamOS indica cuál es y pide reiniciar el ordenador. Antes, solo pedía cerrar la sesión.",
+    "Después de una actualización de LogBeamOS, se abre una ventana con las novedades y lo que se ha corregido.",
+    "LogBeamOS Mobility: cuando el mismo archivo cambió en los dos dispositivos, la línea muestra «Elegir…» y, al marcarla, se pregunta cuál se queda: el del PC o el de la memoria. En los programas con libro de guardia, la columna QSOs muestra «0 QSOs» cuando no hay QSOs que pasar.",
+    "LogBeamOS Mobility: los archivos de apoyo de N1MM+ (N1MM Admin y N1MM Packet Spots) ya no dan el error «no such table: DXLOG» y pasan al otro dispositivo como los demás archivos.",
+    "LogBeamOS Mobility: botón «Actualizar la memoria». Si la memoria tiene un LogBeamOS Update más antiguo que el PC, la ventana lo indica, y la memoria se actualiza desde el PC, a través de su conexión a Internet, sin arrancar desde ella. Se elige qué actualizar: LogBeamOS y los programas de radio (minutos) y, si se quiere, también el sistema operativo (en una memoria USB puede tardar más de una hora). La barra muestra el porcentaje, el paquete, los MB, la velocidad y el tiempo que falta. El kernel y el arranque de la memoria no cambian. Solo en una memoria ya sincronizada con este PC.",
+    "LogBeamOS Mobility: al final, la memoria se apaga antes del aviso «Puede retirar la memoria USB». En el LogBeamOS instalado, la partición de datos de la memoria ya no se abre sola al conectar la memoria.",
+    "LogBeamOS Mobility: ahora tiene icono en el escritorio, como las demás herramientas de LogBeamOS. Quien no lo quiera puede borrarlo: no vuelve a aparecer.",
+    "Manual: texto nuevo del capítulo de LogBeamOS Mobility; el capítulo de Actualizar explica los grupos, la ventana de novedades y el aviso del kernel."
+   ],
+   "fr": [
+    "Mettre à jour LogBeamOS : la liste a toujours deux groupes, « Logiciels radio » et « Système d’exploitation », et le groupe qui a des mises à jour s’ouvre. Flatpak et les Extensions de Cinnamon passent dans le groupe du système.",
+    "Mettre à jour LogBeamOS : quand la dernière version d’un logiciel de GitHub n’apporte pas le fichier pour cet ordinateur (c’est arrivé avec Decodium 1.0.1018 et 1.0.1019), la version la plus récente qui l’apporte est proposée. Avant, le logiciel restait « À jour » dans une ancienne version.",
+    "Après l’installation d’un nouveau noyau Linux, Mettre à jour LogBeamOS indique lequel et demande de redémarrer l’ordinateur. Avant, il demandait seulement de fermer la session.",
+    "Après une mise à jour de LogBeamOS, une fenêtre s’ouvre avec les nouveautés et ce qui a été corrigé.",
+    "LogBeamOS Mobility : quand le même fichier a changé sur les deux appareils, la ligne indique « Choisir… » et, en la cochant, on demande lequel garder : celui du PC ou celui de la clé. Pour les logiciels avec un carnet de trafic, la colonne QSO indique « 0 QSO » quand il n’y a aucun QSO à passer.",
+    "LogBeamOS Mobility : les fichiers annexes de N1MM+ (N1MM Admin et N1MM Packet Spots) ne donnent plus l’erreur « no such table: DXLOG » et passent sur l’autre appareil comme les autres fichiers.",
+    "LogBeamOS Mobility : bouton « Mettre à jour la clé ». Si la clé a un LogBeamOS Update plus ancien que le PC, la fenêtre l’indique, et la clé est mise à jour depuis le PC, par sa connexion Internet, sans démarrer dessus. On choisit ce qu’il faut mettre à jour : LogBeamOS et les logiciels radio (quelques minutes) et, si on le souhaite, aussi le système d’exploitation (sur une clé USB, cela peut prendre plus d’une heure). La barre affiche le pourcentage, le paquet, les Mo, la vitesse et le temps restant. Le noyau et le démarrage de la clé ne changent pas. Seulement sur une clé déjà synchronisée avec ce PC.",
+    "LogBeamOS Mobility : à la fin, la clé est éteinte avant l’avis « Vous pouvez retirer la clé USB ». Sur le LogBeamOS installé, la partition des données de la clé ne s’ouvre plus toute seule quand on branche la clé.",
+    "LogBeamOS Mobility : il a désormais son icône sur le bureau, comme les autres outils de LogBeamOS. Si vous n’en voulez pas, supprimez-la : elle ne revient pas.",
+    "Manuel : nouveau texte du chapitre de LogBeamOS Mobility ; le chapitre Mettre à jour explique les groupes, la fenêtre des nouveautés et l’avis du noyau."
+   ]
+  }
+ },
+ {
+  "v": "1.0.0-3",
+  "data": "29/11/2026",
+  "itens": {
+   "pt": [
+    "LogBeamOS Mobility: o mesmo LogBeamOS em casa e fora de casa. Quem tem o LogBeamOS instalado no PC de casa e leva a pen do LogBeamOS para fora (em portátil, numa activação, no radioclube) passa a ter nos dois o mesmo ambiente: as definições dos programas, os logbooks e os documentos.",
+    "O que se faz fora chega ao PC no regresso, e o que muda no PC vai para a pen antes de sair.",
+    "Onde funciona: no LogBeamOS instalado no PC, com a pen do LogBeamOS ligada. Se se arrancar pela pen, não sincroniza e pede para arrancar o LogBeamOS instalado no PC.",
+    "Como funciona: a janela mostra a lista dos programas, cada um com o que mudou desde a última sincronização: no PC, na pen ou nos dois dispositivos. Marcam-se os programas a sincronizar (por exemplo, o N1MM+ sim e o WSJT-X não), e a escolha fica guardada para a vez seguinte. Se o mesmo ficheiro mudou no PC e na pen, escolhe-se qual fica, e o outro é guardado numa cópia de segurança.",
+    "Os QSOs não se perdem: no WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG e KLog, os logbooks não são copiados um por cima do outro, juntam-se. Os QSOs novos de cada dispositivo passam para o outro, e um QSO apagado num dispositivo é apagado também no outro.",
+    "Manual: capítulo novo, «6. O mesmo ambiente no PC e na pen (LogBeamOS Mobility)», com o botão que abre o programa."
+   ],
+   "en": [
+    "LogBeamOS Mobility: the same LogBeamOS at home and away. If you have LogBeamOS installed on your home PC and take the LogBeamOS USB drive away (operating portable, on an activation, at the radio club), you now have the same environment on both: the programs’ settings, the logbooks and the documents.",
+    "What you do away reaches the PC when you return, and what changes on the PC goes to the drive before you leave.",
+    "Where it works: on the LogBeamOS installed on the PC, with the LogBeamOS USB drive connected. Started from the drive, it does not synchronise and asks you to start the LogBeamOS installed on the PC.",
+    "How it works: the window lists the programs, each with what changed since the last synchronisation: on the PC, on the drive or on both devices. You tick the programs to synchronise (for example, N1MM+ yes and WSJT-X no), and the choice is remembered for next time. If the same file changed on the PC and on the drive, you choose which one stays, and the other is kept in a backup.",
+    "No QSO is lost: in WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG and KLog, the logbooks are not copied over each other: they are joined. The new QSOs of each device go to the other, and a QSO deleted on one device is deleted on the other too.",
+    "Manual: new chapter, “6. The same environment on the PC and on the USB drive (LogBeamOS Mobility)”, with the button that opens the program."
+   ],
+   "es": [
+    "LogBeamOS Mobility: el mismo LogBeamOS en casa y fuera de casa. Quien tiene LogBeamOS instalado en el PC de casa y se lleva fuera la memoria USB de LogBeamOS (en portátil, en una activación, en el radioclub) tiene ahora en los dos el mismo entorno: los ajustes de los programas, los libros de guardia y los documentos.",
+    "Lo que se hace fuera llega al PC al volver, y lo que cambia en el PC pasa a la memoria antes de salir.",
+    "Dónde funciona: en el LogBeamOS instalado en el PC, con la memoria USB de LogBeamOS conectada. Si se arranca desde la memoria, no sincroniza y pide arrancar el LogBeamOS instalado en el PC.",
+    "Cómo funciona: la ventana muestra la lista de los programas, cada uno con lo que cambió desde la última sincronización: en el PC, en la memoria o en los dos dispositivos. Se marcan los programas que se quieren sincronizar (por ejemplo, N1MM+ sí y WSJT-X no), y la elección se recuerda para la próxima vez. Si el mismo archivo cambió en el PC y en la memoria, se elige cuál se queda, y el otro se guarda en una copia de seguridad.",
+    "Los QSOs no se pierden: en WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG y KLog, los libros de guardia no se copian uno encima del otro: se unen. Los QSOs nuevos de cada dispositivo pasan al otro, y un QSO borrado en un dispositivo se borra también en el otro.",
+    "Manual: capítulo nuevo, «6. El mismo entorno en el PC y en la memoria USB (LogBeamOS Mobility)», con el botón que abre el programa."
+   ],
+   "fr": [
+    "LogBeamOS Mobility : le même LogBeamOS à la maison et en déplacement. Si LogBeamOS est installé sur le PC de la maison et que la clé USB LogBeamOS part en déplacement (en portable, en activation, au radio-club), les deux ont désormais le même environnement : les réglages des logiciels, les carnets de trafic et les documents.",
+    "Ce qui est fait en déplacement arrive sur le PC au retour, et ce qui change sur le PC passe sur la clé avant le départ.",
+    "Où il fonctionne : sur le LogBeamOS installé sur le PC, avec la clé USB LogBeamOS branchée. Démarré depuis la clé, il ne synchronise pas et demande de démarrer le LogBeamOS installé sur le PC.",
+    "Comment il fonctionne : la fenêtre affiche la liste des logiciels, chacun avec ce qui a changé depuis la dernière synchronisation : sur le PC, sur la clé ou sur les deux appareils. On coche les logiciels à synchroniser (par exemple, N1MM+ oui et WSJT-X non), et le choix est retenu pour la fois suivante. Si le même fichier a changé sur le PC et sur la clé, on choisit celui qui reste, et l’autre est conservé dans une copie de sécurité.",
+    "Aucun QSO n’est perdu : dans WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG et KLog, les carnets de trafic ne sont pas copiés l’un sur l’autre : ils sont réunis. Les nouveaux QSO de chaque appareil passent sur l’autre, et un QSO supprimé sur un appareil est aussi supprimé sur l’autre.",
+    "Manuel : nouveau chapitre, « 6. Le même environnement sur le PC et sur la clé USB (LogBeamOS Mobility) », avec le bouton qui ouvre le logiciel."
+   ]
+  }
+ },
+ {
+  "v": "1.0.0-2",
+  "data": "27/11/2026",
+  "itens": {
+   "pt": [
+    "O QDMR passa a encontrar os rádios que se ligam ao computador como porta de série: os Anytone (D878UV, D868UV, D578UV e outros), os rádios com firmware OpenGD77, o DR-1801UV e o DM-32UV. Até agora respondia «No matching devices found», mesmo com o rádio ligado. Se o QDMR já estiver instalado, a correcção chega através do Actualizar LogBeamOS; se for instalado pelo Gestor de Programas, fica corrigido desde o início. Erro descoberto e relatado por Bráulio Sousa, CT7APZ."
+   ],
+   "en": [
+    "QDMR now finds the radios that connect to the computer as a serial port: Anytone (D878UV, D868UV, D578UV and others), radios with OpenGD77 firmware, and the DR-1801UV and DM-32UV. Until now it answered “No matching devices found”, even with the radio connected. The correction reaches the QDMR already installed through Update LogBeamOS, and it also applies when QDMR is installed through the Software Manager. Error found and reported by Bráulio Sousa, CT7APZ."
+   ],
+   "es": [
+    "QDMR ya encuentra las radios que se conectan al ordenador como puerto serie: las Anytone (D878UV, D868UV, D578UV y otras), las radios con firmware OpenGD77, la DR-1801UV y la DM-32UV. Hasta ahora respondía «No matching devices found», incluso con la radio conectada. La corrección llega a través de Actualizar LogBeamOS al QDMR que ya está instalado y vale también al instalarlo desde el Gestor de Programas. Error descubierto y comunicado por Bráulio Sousa, CT7APZ."
+   ],
+   "fr": [
+    "QDMR trouve désormais les radios qui se connectent à l’ordinateur comme port série : les Anytone (D878UV, D868UV, D578UV et autres), les radios avec le firmware OpenGD77, la DR-1801UV et la DM-32UV. Jusqu’ici, il répondait « No matching devices found », même avec la radio branchée. La correction arrive par Mettre à jour LogBeamOS au QDMR déjà installé et vaut aussi quand QDMR est installé depuis le Gestionnaire de logiciels. Erreur découverte et signalée par Bráulio Sousa, CT7APZ."
+   ]
+  }
+ },
+ {
+  "v": "1.0.0-1",
+  "data": "22/11/2026",
+  "itens": {
+   "pt": [
+    "No Gestor de Programas LogBeamOS, «Programas instalados» deixa de bloquear a janela: mostra os programas de rádio instalados e, a seguir, os outros programas que estão no menu e os Flatpak instalados.",
+    "Na categoria Flatpak, a página de um programa que ainda não está instalado já abre, com o botão para o instalar.",
+    "O manual e a explicação do botão «Instalar tudo» foram corrigidos: o botão instala de uma só vez todos os programas a pedido, para ficarem disponíveis mesmo sem ligação à Internet."
+   ],
+   "en": [
+    "In the LogBeamOS Software Manager, “Installed programs” no longer freezes the window: it shows the installed radio programs and then the other programs in the menu and the installed flatpaks.",
+    "In the Flatpak category, the page of a program that is not installed yet now opens, with the button to install it.",
+    "The manual and the explanation of the “Install all” button were corrected: the button installs all the on-demand programs at once, so that they are available even without an Internet connection."
+   ],
+   "es": [
+    "En el Gestor de Programas LogBeamOS, «Programas instalados» ya no bloquea la ventana: muestra los programas de radio instalados y, a continuación, los demás programas del menú y los Flatpak instalados.",
+    "En la categoría Flatpak, la página de un programa que aún no está instalado ya se abre, con el botón para instalarlo.",
+    "Se corrigieron el manual y la explicación del botón «Instalar todo»: el botón instala de una sola vez todos los programas bajo demanda, para que estén disponibles incluso sin conexión a Internet."
+   ],
+   "fr": [
+    "Dans le Gestionnaire de logiciels LogBeamOS, « Logiciels installés » ne bloque plus la fenêtre : il affiche les logiciels radio installés, puis les autres logiciels du menu et les Flatpak installés.",
+    "Dans la catégorie Flatpak, la page d’un logiciel qui n’est pas encore installé s’ouvre désormais, avec le bouton pour l’installer.",
+    "Le manuel et l’explication du bouton « Tout installer » ont été corrigés : le bouton installe d’un coup tous les logiciels à la demande, pour qu’ils soient disponibles même sans connexion à Internet."
+   ]
+  }
+ },
+ {
+  "v": "1.0.0",
+  "data": "22/11/2026",
+  "imagem": "1.0.0",
+  "itens": {
+   "pt": [
+    "Gestor de Programas LogBeamOS: procura, instala e remove programas. Primeiro os programas de radioamador, por grupos e cada um com a sua página; depois todo o outro software, por categorias.",
+    "Programas a pedido: o qdmr, o SatDump, o Not1MM, o Gqrx, o GNU Radio, o GridTracker2, o Decodium, o wfview e o VoxDMR têm sempre o ícone; se o programa não estiver instalado, é perguntado se é para o instalar. O botão «Instalar tudo» instala de uma só vez todos os programas a pedido, para ficarem disponíveis mesmo sem ligação à Internet. Quem actualiza fica com os que já tinha.",
+    "«Desinstalar» no menu: num programa de rádio abre o Gestor de Programas na página desse programa; numa ferramenta do LogBeamOS avisa que faz parte do sistema. Antes, no WIRES-X e nas ferramentas, propunha remover o LogBeamOS Update inteiro.",
+    "O N1MM+, o Log4OM e o WIRES-X (programas do Windows, através do Wine) também se removem e voltam a instalar no Gestor de Programas.",
+    "Na pen, a remoção e a actualização do qdmr deixam de falhar com «Invalid cross-device link». No disco instalado este erro não acontecia.",
+    "O GridTracker2 instala-se sempre na versão mais recente, a partir da página oficial.",
+    "O Actualizar LogBeamOS deixa de mostrar como «Versão nova» programas que não estão instalados."
+   ],
+   "en": [
+    "LogBeamOS Software Manager: searches for, installs and removes programs. The amateur radio programs first, in groups and each with its own page; then all the other software, in categories.",
+    "On-demand programs: qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium, wfview and VoxDMR always have their icon; when the program is not installed, you are asked whether to install it. The “Install all” button installs all the on-demand programs at once, so that they are available even without an Internet connection. Those who update keep the ones they had.",
+    "“Uninstall” in the menu: on a radio program it opens the Software Manager on that program’s page; on a LogBeamOS tool it says it is part of the system. Before, on WIRES-X and on the tools, it offered to remove the whole LogBeamOS Update.",
+    "N1MM+, Log4OM and WIRES-X (Windows programs, through Wine) are also removed and installed again in the Software Manager.",
+    "On the USB drive, removing and updating qdmr no longer fail with “Invalid cross-device link”. On a disk installation this error did not happen.",
+    "GridTracker2 is always installed in its newest version, from its official page.",
+    "Update LogBeamOS no longer shows programs that are not installed as a “New version”."
+   ],
+   "es": [
+    "Gestor de Programas LogBeamOS: busca, instala y elimina programas. Primero los programas de radioaficionado, por grupos y cada uno con su página; después todo el demás software, por categorías.",
+    "Programas bajo demanda: qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium, wfview y VoxDMR tienen siempre su icono; si el programa no está instalado, se pregunta si instalarlo. El botón «Instalar todo» instala de una sola vez todos los programas bajo demanda, para que estén disponibles incluso sin conexión a Internet. Quien actualiza conserva los que tenía.",
+    "«Desinstalar» en el menú: en un programa de radio abre el Gestor de Programas en la página de ese programa; en una herramienta de LogBeamOS avisa de que forma parte del sistema. Antes, en WIRES-X y en las herramientas, proponía eliminar todo LogBeamOS Update.",
+    "N1MM+, Log4OM y WIRES-X (programas de Windows, mediante Wine) también se eliminan y se vuelven a instalar en el Gestor de Programas.",
+    "En el USB, eliminar y actualizar qdmr ya no falla con «Invalid cross-device link». En una instalación en disco este error no ocurría.",
+    "GridTracker2 se instala siempre en su versión más reciente, desde su página oficial.",
+    "Actualizar LogBeamOS ya no muestra como «Versión nueva» programas que no están instalados."
+   ],
+   "fr": [
+    "Gestionnaire de logiciels LogBeamOS : recherche, installe et supprime des logiciels. D’abord les logiciels radioamateur, par groupes et chacun avec sa page ; ensuite tous les autres logiciels, par catégories.",
+    "Logiciels à la demande : qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium, wfview et VoxDMR ont toujours leur icône ; si le logiciel n’est pas installé, il est demandé s’il faut l’installer. Le bouton « Tout installer » installe d’un coup tous les logiciels à la demande, pour qu’ils soient disponibles même sans connexion à Internet. Ceux qui mettent à jour gardent ceux qu’ils avaient.",
+    "« Désinstaller » dans le menu : sur un logiciel radio, il ouvre le Gestionnaire de logiciels sur la page de ce logiciel ; sur un outil de LogBeamOS, il indique qu’il fait partie du système. Avant, sur WIRES-X et sur les outils, il proposait de supprimer tout LogBeamOS Update.",
+    "N1MM+, Log4OM et WIRES-X (logiciels Windows, via Wine) se suppriment et se réinstallent aussi dans le Gestionnaire de logiciels.",
+    "Sur la clé USB, la suppression et la mise à jour de qdmr n’échouent plus avec « Invalid cross-device link ». Sur une installation sur disque, cette erreur ne se produisait pas.",
+    "GridTracker2 s’installe toujours dans sa version la plus récente, depuis sa page officielle.",
+    "Mettre à jour LogBeamOS n’affiche plus comme « Nouvelle version » des logiciels qui ne sont pas installés."
+   ]
+  }
+ },
+ {
+  "v": "0.9.0-1",
+  "data": "22/11/2026",
+  "itens": {
+   "pt": [
+    "O Actualizar LogBeamOS deixa de dizer «Sem ligação à Internet» quando falha uma fonte de pacotes de outro programa: mostra as actualizações das outras fontes, incluindo as do LogBeamOS, e diz nos detalhes qual é a fonte que falhou. Descoberto e relatado por Bráulio Sousa, CT7APZ.",
+    "O aviso para terminar a sessão e voltar a entrar só aparece quando a actualização termina de facto, e não a meio.",
+    "As Informações do sistema mostram um só número de versão.",
+    "O relatório de diagnóstico mostra qual é a fonte de pacotes que falha."
+   ],
+   "en": [
+    "Update LogBeamOS no longer says “No Internet connection” when a package source of another program fails: it shows the updates of the other sources, LogBeamOS included, and says in the details which source failed. Found and reported by Bráulio Sousa, CT7APZ.",
+    "The notice to log out and log in again only appears once the update has really ended, and no longer in the middle of it.",
+    "System information shows a single version number.",
+    "The diagnostic report shows which package source fails."
+   ],
+   "es": [
+    "Actualizar LogBeamOS deja de decir «Sin conexión a Internet» cuando falla una fuente de paquetes de otro programa: muestra las actualizaciones de las demás fuentes, incluidas las de LogBeamOS, e indica en los detalles qué fuente ha fallado. Descubierto y comunicado por Bráulio Sousa, CT7APZ.",
+    "El aviso para cerrar la sesión y volver a entrar solo aparece cuando la actualización termina de verdad, y ya no a mitad.",
+    "La información del sistema muestra un solo número de versión.",
+    "El informe de diagnóstico muestra qué fuente de paquetes falla."
+   ],
+   "fr": [
+    "Mettre à jour LogBeamOS ne dit plus « Pas de connexion Internet » quand une source de paquets d’un autre logiciel échoue : il affiche les mises à jour des autres sources, celles de LogBeamOS comprises, et indique dans les détails quelle source a échoué. Découvert et signalé par Bráulio Sousa, CT7APZ.",
+    "L’avis pour fermer la session et se reconnecter n’apparaît que lorsque la mise à jour est vraiment terminée, et plus au milieu.",
+    "Les informations système affichent un seul numéro de version.",
+    "Le rapport de diagnostic indique quelle source de paquets échoue."
+   ]
+  }
+ },
+ {
+  "v": "0.9.0",
+  "data": "21/11/2026",
+  "imagem": "0.9.0",
+  "itens": {
+   "pt": [
+    "O LogBeamOS passa a ter um só número de versão: ao actualizar, o sistema passa a LogBeamOS 0.9.0, o mesmo número da nova imagem ISO. As actualizações seguintes serão a 0.9.0-1, a 0.9.0-2, e assim sucessivamente.",
+    "No fim de cada actualização para uma versão nova volta a aparecer o aviso para terminar a sessão e voltar a entrar. Nas últimas versões só aparecia a quem vinha de uma versão anterior à 0.3.27."
+   ],
+   "en": [
+    "LogBeamOS now has a single version number: when updating, the system becomes LogBeamOS 0.9.0, the same number as the new ISO image. The following updates will be 0.9.0-1, 0.9.0-2, and so on.",
+    "At the end of every update to a new version, the notice to log out and log in again appears once more. In the latest versions it only appeared to those coming from a version earlier than 0.3.27."
+   ],
+   "es": [
+    "LogBeamOS pasa a tener un solo número de versión: al actualizar, el sistema pasa a LogBeamOS 0.9.0, el mismo número de la nueva imagen ISO. Las actualizaciones siguientes serán la 0.9.0-1, la 0.9.0-2, y así sucesivamente.",
+    "Al final de cada actualización a una versión nueva vuelve a aparecer el aviso para cerrar la sesión y volver a entrar. En las últimas versiones solo aparecía a quien venía de una versión anterior a la 0.3.27."
+   ],
+   "fr": [
+    "LogBeamOS n’a plus qu’un seul numéro de version : lors de la mise à jour, le système devient LogBeamOS 0.9.0, le même numéro que la nouvelle image ISO. Les mises à jour suivantes seront 0.9.0-1, 0.9.0-2, et ainsi de suite.",
+    "À la fin de chaque mise à jour vers une nouvelle version, l’avis invitant à fermer la session et à se reconnecter réapparaît. Dans les dernières versions, il n’apparaissait qu’à ceux qui venaient d’une version antérieure à 0.3.27."
+   ]
+  }
+ },
+ {
+  "v": "0.3.30",
+  "data": "21/11/2026",
+  "itens": {
+   "pt": [
+    "A instalação automática dos codecs multimédia deixa de falhar: o LogBeamOS Update passa a instalar a versão da biblioteca de vídeo que serve, ao mesmo tempo, aos codecs e ao Wine.",
+    "O qdmr deixa de fechar logo ao abrir: o LogBeamOS Update passa a dar-lhe acesso ao som.",
+    "O relatório de diagnóstico passa a mostrar a biblioteca Hamlib com o nome certo, e os codecs multimédia."
+   ],
+   "en": [
+    "The automatic installation of the multimedia codecs no longer fails: LogBeamOS Update now installs the version of the video library that suits both the codecs and Wine.",
+    "qdmr no longer closes as soon as it opens: LogBeamOS Update now gives it access to the sound.",
+    "The diagnostic report shows the Hamlib library under its right name, and the multimedia codecs."
+   ],
+   "es": [
+    "La instalación automática de los códecs multimedia deja de fallar: LogBeamOS Update instala ahora la versión de la biblioteca de vídeo que sirve, a la vez, a los códecs y a Wine.",
+    "qdmr deja de cerrarse nada más abrirse: LogBeamOS Update le da ahora acceso al sonido.",
+    "El informe de diagnóstico muestra la biblioteca Hamlib con su nombre correcto, y los códecs multimedia."
+   ],
+   "fr": [
+    "L’installation automatique des codecs multimédia n’échoue plus : LogBeamOS Update installe maintenant la version de la bibliothèque vidéo qui convient à la fois aux codecs et à Wine.",
+    "qdmr ne se ferme plus dès son ouverture : LogBeamOS Update lui donne maintenant accès au son.",
+    "Le rapport de diagnostic affiche la bibliothèque Hamlib sous son vrai nom, ainsi que les codecs multimédia."
+   ]
+  }
+ },
+ {
+  "v": "0.3.29",
+  "data": "21/11/2026",
+  "itens": {
+   "pt": [
+    "O WIRES-X deixa de fechar quando o rádio, em modo PDN, começa a transmitir: o LogBeamOS passa a trazer, só para o WIRES-X, uma segunda correcção do Wine, no codec de voz GSM 6.10. Erro descoberto e relatado por Bráulio Sousa, CT7APZ, tal como o da 0.3.28. Abra o WIRES-X pelo atalho do LogBeamOS."
+   ],
+   "en": [
+    "WIRES-X no longer closes when the radio, in PDN mode, starts transmitting: LogBeamOS now brings, for WIRES-X alone, a second Wine correction, in the GSM 6.10 voice codec. Error found and reported by Bráulio Sousa, CT7APZ, like the one of 0.3.28. Open WIRES-X from its LogBeamOS shortcut."
+   ],
+   "es": [
+    "WIRES-X deja de cerrarse cuando la radio, en modo PDN, empieza a transmitir: LogBeamOS trae ahora, solo para WIRES-X, una segunda corrección de Wine, en el códec de voz GSM 6.10. Error descubierto y comunicado por Bráulio Sousa, CT7APZ, como el de la 0.3.28. Abra WIRES-X desde el acceso directo de LogBeamOS."
+   ],
+   "fr": [
+    "WIRES-X ne se ferme plus lorsque la radio, en mode PDN, commence à émettre : LogBeamOS apporte maintenant, pour WIRES-X seulement, une deuxième correction de Wine, dans le codec vocal GSM 6.10. Erreur découverte et signalée par Bráulio Sousa, CT7APZ, comme celle de la 0.3.28. Ouvrez WIRES-X depuis le raccourci de LogBeamOS."
+   ]
+  }
+ },
+ {
+  "v": "0.3.28",
+  "data": "21/11/2026",
+  "itens": {
+   "pt": [
+    "O WIRES-X passa a ligar-se aos servidores da Yaesu. Até agora ficava «OFFLINE» e a activação do ID respondia «Server or ID Not Found.»: o LogBeamOS passa a trazer, só para o WIRES-X, uma correcção do Wine. Abra o WIRES-X pelo atalho do LogBeamOS. Erro descoberto e relatado por Bráulio Sousa, CT7APZ.",
+    "O aviso no fim da actualização (terminar a sessão e voltar a entrar) indica a versão instalada."
+   ],
+   "en": [
+    "WIRES-X now connects to the Yaesu servers. Until now it stayed “OFFLINE” and the ID activation answered “Server or ID Not Found.”: LogBeamOS now brings a Wine correction for WIRES-X alone. Open WIRES-X from its LogBeamOS shortcut. Error found and reported by Bráulio Sousa, CT7APZ.",
+    "The notice at the end of the update (log out and log in again) shows the version being installed."
+   ],
+   "es": [
+    "WIRES-X pasa a conectarse a los servidores de Yaesu. Hasta ahora se quedaba «OFFLINE» y la activación del ID respondía «Server or ID Not Found.»: LogBeamOS trae ahora, solo para WIRES-X, una corrección de Wine. Abra WIRES-X desde el acceso directo de LogBeamOS. Error descubierto y comunicado por Bráulio Sousa, CT7APZ.",
+    "El aviso al final de la actualización (cerrar la sesión y volver a entrar) indica la versión instalada."
+   ],
+   "fr": [
+    "WIRES-X se connecte désormais aux serveurs de Yaesu. Jusqu’ici, il restait « OFFLINE » et l’activation de l’ID répondait « Server or ID Not Found. » : LogBeamOS apporte maintenant, pour WIRES-X seulement, une correction de Wine. Ouvrez WIRES-X depuis le raccourci de LogBeamOS. Erreur découverte et signalée par Bráulio Sousa, CT7APZ.",
+    "L’avis à la fin de la mise à jour (fermer la session et se reconnecter) indique la version installée."
+   ]
+  }
+ },
+ {
+  "v": "0.3.27",
+  "data": "20/11/2026",
+  "itens": {
+   "pt": [
+    "As pastas da barra lateral do gestor de ficheiros (Documentos, Música, Imagens, Vídeos e Transferências) voltam a abrir em quem instalou o LogBeamOS no disco copiando os dados da pen. Até agora apareciam com um ponto de interrogação.",
+    "A cópia dos dados da pen na instalação passa a levar estas pastas já certas para o novo utilizador.",
+    "No fim da actualização, aparece um aviso para terminar a sessão e voltar a entrar."
+   ],
+   "en": [
+    "The folders in the file manager sidebar (Documents, Music, Pictures, Videos and Downloads) open again for those who installed LogBeamOS on disk copying the data from the USB drive. Until now they showed a question mark.",
+    "Copying the USB drive data at installation time now brings these folders already right for the new user.",
+    "At the end of the update, a notice asks you to log out and log in again."
+   ],
+   "es": [
+    "Las carpetas de la barra lateral del gestor de archivos (Documentos, Música, Imágenes, Vídeos y Descargas) vuelven a abrirse para quien instaló LogBeamOS en el disco copiando los datos de la memoria USB. Hasta ahora aparecían con un signo de interrogación.",
+    "La copia de los datos de la memoria USB en la instalación pasa a llevar estas carpetas ya correctas al nuevo usuario.",
+    "Al final de la actualización, aparece un aviso para cerrar la sesión y volver a entrar."
+   ],
+   "fr": [
+    "Les dossiers du panneau latéral du gestionnaire de fichiers (Documents, Musique, Images, Vidéos et Téléchargements) s’ouvrent de nouveau pour ceux qui ont installé LogBeamOS sur le disque en copiant les données de la clé USB. Jusqu’ici, ils affichaient un point d’interrogation.",
+    "La copie des données de la clé USB lors de l’installation transfère désormais ces dossiers déjà corrects vers le nouvel utilisateur.",
+    "À la fin de la mise à jour, un avis demande de fermer la session et de se reconnecter."
+   ]
+  }
+ },
+ {
+  "v": "0.3.26",
+  "data": "20/11/2026",
+  "itens": {
+   "pt": [
+    "Num LogBeamOS instalado no disco, a verificação dos ficheiros da pen deixa de falhar em cada arranque. Na pen, a verificação continua a correr."
+   ],
+   "en": [
+    "On a LogBeamOS installed on disk, the check of the USB drive files no longer fails at every start. On the USB drive, the check still runs."
+   ],
+   "es": [
+    "En un LogBeamOS instalado en el disco, la comprobación de los archivos de la memoria USB deja de fallar en cada arranque. En la memoria USB, la comprobación se sigue haciendo."
+   ],
+   "fr": [
+    "Sur un LogBeamOS installé sur le disque, la vérification des fichiers de la clé USB n’échoue plus à chaque démarrage. Sur la clé USB, la vérification continue de se faire."
+   ]
+  }
+ },
+ {
+  "v": "0.3.25",
+  "data": "19/11/2026",
+  "itens": {
+   "pt": [
+    "O fundo do LogBeamOS volta a ser o fundo do ambiente de trabalho e do ecrã de entrada. Quem escolheu outro fundo mantém a sua escolha.",
+    "O fundo da autoria de CR7BQY passa a estar só nos «Fundos» do Cinnamon (colecção LogBeamOS), ao lado do fundo do LogBeamOS, para quem o quiser escolher."
+   ],
+   "en": [
+    "The LogBeamOS background is again the desktop and login screen background. If you chose another background, it stays.",
+    "The background by CR7BQY is now only in the Cinnamon “Backgrounds” settings (LogBeamOS collection), next to the LogBeamOS background, for those who want to choose it."
+   ],
+   "es": [
+    "El fondo de LogBeamOS vuelve a ser el fondo del escritorio y de la pantalla de inicio de sesión. Quien eligió otro fondo lo conserva.",
+    "El fondo obra de CR7BQY pasa a estar solo en los «Fondos» de Cinnamon (colección LogBeamOS), junto al fondo de LogBeamOS, para quien quiera elegirlo."
+   ],
+   "fr": [
+    "Le fond de LogBeamOS redevient le fond d’écran du bureau et de l’écran de connexion. Si vous en avez choisi un autre, il est conservé.",
+    "Le fond réalisé par CR7BQY figure désormais uniquement dans les « Fonds d’écran » de Cinnamon (collection LogBeamOS), à côté du fond de LogBeamOS, pour qui souhaite le choisir."
+   ]
+  }
+ },
+ {
+  "v": "0.3.24",
+  "data": "19/11/2026",
+  "itens": {
+   "pt": [
+    "Fundo novo do ambiente de trabalho e do ecrã de entrada, da autoria de CR7BQY. Quem manteve o fundo do LogBeamOS passa a ver o novo; quem escolheu outro fundo mantém a sua escolha.",
+    "O fundo do LogBeamOS passa a estar nos «Fundos» do Cinnamon (colecção LogBeamOS), onde pode ser escolhido de novo depois de uma mudança.",
+    "Manual: na tabela dos programas, o 4ham Spectrum Analysis passa a «Análise de espectro e análises académicas do espectro radioeléctrico»."
+   ],
+   "en": [
+    "New desktop and login screen background, by CR7BQY. If you kept the LogBeamOS background, you now see the new one; if you chose another background, it stays.",
+    "The LogBeamOS background is now listed in the Cinnamon “Backgrounds” settings (LogBeamOS collection), where it can be chosen again after a change.",
+    "Manual: in the programs table, 4ham Spectrum Analysis is now described as “Spectrum analysis and academic analysis of the radio spectrum”."
+   ],
+   "es": [
+    "Nuevo fondo del escritorio y de la pantalla de inicio de sesión, obra de CR7BQY. Quien mantuvo el fondo de LogBeamOS pasa a ver el nuevo; quien eligió otro fondo lo conserva.",
+    "El fondo de LogBeamOS pasa a estar en los «Fondos» de Cinnamon (colección LogBeamOS), donde puede elegirse de nuevo después de un cambio.",
+    "Manual: en la tabla de programas, 4ham Spectrum Analysis pasa a describirse como «Análisis de espectro y análisis académicos del espectro radioeléctrico»."
+   ],
+   "fr": [
+    "Nouveau fond d’écran du bureau et de l’écran de connexion, réalisé par CR7BQY. Si vous avez gardé le fond de LogBeamOS, vous voyez désormais le nouveau ; si vous en avez choisi un autre, il est conservé.",
+    "Le fond de LogBeamOS figure désormais dans les « Fonds d’écran » de Cinnamon (collection LogBeamOS), où il peut être choisi de nouveau après un changement.",
+    "Manuel : dans le tableau des logiciels, 4ham Spectrum Analysis est désormais décrit comme « Analyse de spectre et analyses académiques du spectre radioélectrique »."
+   ]
+  }
+ },
+ {
+  "v": "0.3.23",
+  "data": "16/11/2026",
+  "itens": {
+   "pt": [
+    "Novo nome: LogBeamOS Update é a parte do LogBeamOS que chega através do Actualizar LogBeamOS (o próprio Actualizar, o Rádio e Equipamento, o manual e os lançadores). Até agora chamava-se «Ferramentas». A janela do Actualizar LogBeamOS e o ecrã «Informações do sistema» passam a mostrar a versão do LogBeamOS e a do LogBeamOS Update.",
+    "Na pen, os programas em AppImage, como o Decodium, voltam a actualizar-se. Até agora, a actualização terminava com o erro «Invalid cross-device link».",
+    "Quando o Actualizar LogBeamOS instala uma versão nova do LogBeamOS Update, passa a usá-la logo na mesma actualização, para os programas que faltam. Quem vem de uma versão anterior pode ainda ver, na pen, o erro do Decodium uma última vez: basta voltar a actualizar.",
+    "WIRES-X: é retirado o atalho do Windows (Wires-X.lnk) que a instalação deixava no ambiente de trabalho. O WIRES-X abre-se pelo atalho da pasta Programas Radioamador."
+   ],
+   "en": [
+    "New name: LogBeamOS Update is the part of LogBeamOS that arrives through Update LogBeamOS (Update LogBeamOS itself, Radio and Equipment, the manual and the launchers). Until now it was called “Tools”. The Update LogBeamOS window and the “System Information” screen now show the LogBeamOS version and the LogBeamOS Update version.",
+    "On the USB drive, programs distributed as AppImage, such as Decodium, are updated again. Until now, the update ended with the error “Invalid cross-device link”.",
+    "When Update LogBeamOS installs a new version of LogBeamOS Update, it now uses it straight away, in the same update, for the remaining programs. If you come from an earlier version, the Decodium error may still appear one last time on the USB drive: simply update again.",
+    "WIRES-X: the Windows shortcut (Wires-X.lnk) that the installation left on the desktop is removed. WIRES-X opens from its shortcut in the Ham Radio Programs folder."
+   ],
+   "es": [
+    "Nuevo nombre: LogBeamOS Update es la parte de LogBeamOS que llega a través de Actualizar LogBeamOS (el propio Actualizar, Radio y Equipo, el manual y los lanzadores). Hasta ahora se llamaba «Herramientas». La ventana de Actualizar LogBeamOS y la pantalla «Información del sistema» pasan a mostrar la versión de LogBeamOS y la de LogBeamOS Update.",
+    "En la memoria USB, los programas distribuidos como AppImage, como Decodium, vuelven a actualizarse. Hasta ahora, la actualización terminaba con el error «Invalid cross-device link».",
+    "Cuando Actualizar LogBeamOS instala una versión nueva de LogBeamOS Update, pasa a usarla en la misma actualización, para los programas que faltan. Quien venga de una versión anterior puede ver aún, en la memoria USB, el error de Decodium una última vez: basta con volver a actualizar.",
+    "WIRES-X: se retira el acceso directo de Windows (Wires-X.lnk) que la instalación dejaba en el escritorio. WIRES-X se abre desde su acceso directo en la carpeta Programas de Radioaficionado."
+   ],
+   "fr": [
+    "Nouveau nom : LogBeamOS Update est la partie de LogBeamOS qui arrive par Mettre à jour LogBeamOS (Mettre à jour LogBeamOS lui-même, Radio et Matériel, le manuel et les lanceurs). Jusqu’ici, elle s’appelait « Outils ». La fenêtre de Mettre à jour LogBeamOS et l’écran « Renseignements sur le système » affichent désormais la version de LogBeamOS et celle de LogBeamOS Update.",
+    "Sur la clé USB, les logiciels distribués en AppImage, comme Decodium, se mettent de nouveau à jour. Jusqu’ici, la mise à jour se terminait par l’erreur « Invalid cross-device link ».",
+    "Lorsque Mettre à jour LogBeamOS installe une nouvelle version de LogBeamOS Update, il l’utilise désormais dans la même mise à jour, pour les logiciels restants. Si vous venez d’une version antérieure, l’erreur de Decodium peut encore apparaître une dernière fois sur la clé USB : il suffit de relancer la mise à jour.",
+    "WIRES-X : le raccourci Windows (Wires-X.lnk) que l’installation laissait sur le bureau est retiré. WIRES-X s’ouvre depuis son raccourci dans le dossier Logiciels Radioamateur."
+   ]
+  }
+ },
+ {
+  "v": "0.3.22",
+  "data": "16/11/2026",
+  "itens": {
+   "pt": [
+    "No Rádio e Equipamento passa a escolher-se como o N1MM+ e o Log4OM usam o rádio: só o programa, ou em conjunto com os outros programas (WSJT-X, Fldigi e outros) através da partilha do rádio. A escolha pode ser mudada a qualquer momento.",
+    "As portas COM do rádio no Wine (N1MM+, Log4OM e WIRES-X) passam a ser as indicadas pelo Rádio e Equipamento (COM3, COM4…). Até agora, o cabo USB podia ficar na COM33, e a porta indicada não era a que o programa via.",
+    "Relatório de diagnóstico: junta num ficheiro de texto o necessário para relatar um problema, sem palavras-passe. Está no menu e no comando logbeamos-diagnostico.",
+    "O Rádio e Equipamento só mostra a partilha do rádio como activa quando o rádio responde; caso contrário, indica que se confirme o modelo, a velocidade do CAT e o cabo. O teste do CAT abre com o modelo e a velocidade gravados.",
+    "WaveLogGate: passa a receber os QSOs na porta 2335, para não ocupar a porta 2333 do LogBeam Uplink, e o seu certificado passa a ser aceite pelo Firefox sem passos manuais nem palavra-passe.",
+    "Correcção do ambiente de trabalho Cinnamon, que podia ir abaixo ao fechar e voltar a abrir o N1MM+ ou o Log4OM. A correcção vem com as actualizações do sistema operativo.",
+    "O manual passa a explicar a escolha do rádio no N1MM+ e no Log4OM, tem um capítulo novo, «Relatar um problema», e novas entradas nos problemas comuns. Passa também a estar disponível no site."
+   ],
+   "en": [
+    "Radio and Equipment now lets you choose how N1MM+ and Log4OM use the radio: on their own, or together with the other programs (WSJT-X, Fldigi and others) through radio sharing. The choice can be changed at any time.",
+    "The radio COM ports in Wine (N1MM+, Log4OM and WIRES-X) are now the ones shown by Radio and Equipment (COM3, COM4…). Until now, the USB cable could end up on COM33, and the port shown was not the one the program saw.",
+    "Diagnostic report: gathers in one text file what is needed to report a problem, without passwords. It is in the menu and in the logbeamos-diagnostic command.",
+    "Radio and Equipment only shows radio sharing as active when the radio answers; otherwise it asks you to check the model, the CAT speed and the cable. The CAT test opens with the saved model and speed.",
+    "WaveLogGate: now receives QSOs on port 2335, so that it does not take port 2333 of LogBeam Uplink, and its certificate is now trusted by Firefox without manual steps or a password.",
+    "Correction of the Cinnamon desktop, which could crash when N1MM+ or Log4OM was closed and opened again. The correction comes with the operating system updates.",
+    "The manual now explains the radio choice in N1MM+ and Log4OM, has a new chapter, “Reporting a problem”, and new entries in the common problems. It is now also available on the website."
+   ],
+   "es": [
+    "En Radio y Equipo pasa a elegirse cómo usan la radio N1MM+ y Log4OM: solo el programa, o junto con los demás programas (WSJT-X, Fldigi y otros) a través de la radio compartida. La elección puede cambiarse en cualquier momento.",
+    "Los puertos COM de la radio en Wine (N1MM+, Log4OM y WIRES-X) pasan a ser los que indica Radio y Equipo (COM3, COM4…). Hasta ahora, el cable USB podía quedar en COM33, y el puerto indicado no era el que veía el programa.",
+    "Informe de diagnóstico: reúne en un archivo de texto lo necesario para informar de un problema, sin contraseñas. Está en el menú y en el comando logbeamos-diagnostico.",
+    "Radio y Equipo solo muestra la radio compartida como activa cuando la radio responde; si no, indica que se compruebe el modelo, la velocidad CAT y el cable. La prueba del CAT se abre con el modelo y la velocidad guardados.",
+    "WaveLogGate: pasa a recibir los QSO en el puerto 2335, para no ocupar el puerto 2333 de LogBeam Uplink, y su certificado pasa a ser aceptado por Firefox sin pasos manuales ni contraseña.",
+    "Corrección del escritorio Cinnamon, que podía caerse al cerrar y volver a abrir N1MM+ o Log4OM. La corrección llega con las actualizaciones del sistema operativo.",
+    "El manual pasa a explicar la elección de la radio en N1MM+ y Log4OM, tiene un capítulo nuevo, «Informar de un problema», y nuevas entradas en los problemas habituales. También está disponible en el sitio web."
+   ],
+   "fr": [
+    "Radio et Matériel permet désormais de choisir comment N1MM+ et Log4OM utilisent la radio : seuls, ou avec les autres logiciels (WSJT-X, Fldigi et d’autres) grâce au partage de la radio. Le choix peut être modifié à tout moment.",
+    "Les ports COM de la radio dans Wine (N1MM+, Log4OM et WIRES-X) sont désormais ceux qu’indique Radio et Matériel (COM3, COM4…). Jusqu’ici, le câble USB pouvait se retrouver sur COM33, et le port indiqué n’était pas celui que voyait le logiciel.",
+    "Rapport de diagnostic : rassemble dans un fichier texte ce qu’il faut pour signaler un problème, sans mots de passe. Il se trouve dans le menu et dans la commande logbeamos-diagnostic.",
+    "Radio et Matériel n’indique le partage de la radio comme actif que lorsque la radio répond ; sinon, il invite à vérifier le modèle, la vitesse CAT et le câble. Le test du CAT s’ouvre avec le modèle et la vitesse enregistrés.",
+    "WaveLogGate : reçoit désormais les QSO sur le port 2335, pour ne pas occuper le port 2333 de LogBeam Uplink, et son certificat est désormais accepté par Firefox sans étapes manuelles ni mot de passe.",
+    "Correction du bureau Cinnamon, qui pouvait planter à la fermeture puis à la réouverture de N1MM+ ou de Log4OM. La correction arrive avec les mises à jour du système d’exploitation.",
+    "Le manuel explique désormais le choix de la radio dans N1MM+ et Log4OM, comporte un nouveau chapitre, « Signaler un problème », et de nouvelles entrées dans les problèmes courants. Il est aussi disponible sur le site."
+   ]
+  }
+ },
+ {
+  "v": "0.3.21",
+  "data": "15/11/2026",
+  "imagem": "0.3.17",
+  "itens": {
+   "pt": [
+    "O Actualizar LogBeamOS passa a tratar de todas as actualizações do sistema.",
+    "O Actualizar LogBeamOS passa a actualizar as aplicações instaladas em Flatpak e os componentes de que estas dependem.",
+    "O Actualizar LogBeamOS passa a actualizar as extensões do ambiente de trabalho Cinnamon (applets, desklets, extensões e temas), sem pedir a palavra-passe.",
+    "Nas instalações em disco, os núcleos (kernels) antigos são removidos automaticamente. Mantêm-se o núcleo em utilização e o mais recente. Na pen, os núcleos não são alterados.",
+    "TQSL 2.8.7, da ARRL, para assinar os registos enviados ao LoTW. Foi compilado a partir do código-fonte oficial.",
+    "WIRES-X, da Yaesu, através do Wine. O programa não vem incluído: o lançador instala-o a partir do ficheiro que o utilizador descarrega do site da Yaesu e indica a porta COM da interface HRI-200 ou do rádio ligado por USB.",
+    "Se o computador arrancar com o brilho do ecrã no mínimo, o brilho é ajustado para 80 %.",
+    "Nos computadores de secretária, o teclado numérico (NumLock) fica activo desde o arranque. Nos portáteis, mantém-se a definição existente.",
+    "Nas instalações em disco, o ecrã de arranque passa a apresentar o nome e a versão do LogBeamOS.",
+    "Na instalação ao lado do Windows, o instalador da pen passa a exigir um mínimo de 50 GB para o LogBeamOS.",
+    "O guia «Antes de instalar» foi revisto. Deixou de referir a unidade LOGBEAMOS, que foi retirada na versão 0.3.14.",
+    "O manual passa a incluir o TQSL e o WIRES-X.",
+    "O ecrã «Informações do sistema» passa a apresentar o logótipo, o nome e a versão do LogBeamOS."
+   ],
+   "en": [
+    "Update LogBeamOS now handles all system updates.",
+    "Update LogBeamOS now updates the applications installed as Flatpak and the components they depend on.",
+    "Update LogBeamOS now updates the extensions of the Cinnamon desktop (applets, desklets, extensions and themes), without asking for the password.",
+    "On disk installations, old kernels are removed automatically. The kernel in use and the most recent one are kept. On the USB drive, kernels are left unchanged.",
+    "TQSL 2.8.7, from the ARRL, to sign the logs sent to LoTW. It was built from the official source code.",
+    "WIRES-X, from Yaesu, through Wine. The program is not included: the launcher installs it from the file the user downloads from the Yaesu website and shows the COM port of the HRI-200 interface or of the radio connected by USB.",
+    "If the computer starts with the screen brightness at the minimum, the brightness is set to 80 %.",
+    "On desktop computers, the numeric keypad (NumLock) is on from start-up. On laptops, the existing setting is kept.",
+    "On disk installations, the start screen now shows the LogBeamOS name and version.",
+    "When installing alongside Windows, the installer on the USB drive now requires at least 50 GB for LogBeamOS.",
+    "The “Antes de instalar” (Before installing) guide was revised. It no longer refers to the LOGBEAMOS drive, which was removed in version 0.3.14.",
+    "The manual now covers TQSL and WIRES-X.",
+    "The “System Information” screen now shows the LogBeamOS logo, name and version."
+   ],
+   "es": [
+    "Actualizar LogBeamOS pasa a encargarse de todas las actualizaciones del sistema.",
+    "Actualizar LogBeamOS pasa a actualizar las aplicaciones instaladas como Flatpak y los componentes de los que dependen.",
+    "Actualizar LogBeamOS pasa a actualizar las extensiones del escritorio Cinnamon (applets, desklets, extensiones y temas), sin pedir la contraseña.",
+    "En las instalaciones en disco, los núcleos (kernels) antiguos se eliminan automáticamente. Se conservan el núcleo en uso y el más reciente. En la memoria USB, los núcleos no se modifican.",
+    "TQSL 2.8.7, de la ARRL, para firmar los registros enviados a LoTW. Se ha compilado a partir del código fuente oficial.",
+    "WIRES-X, de Yaesu, a través de Wine. El programa no viene incluido: el lanzador lo instala a partir del archivo que el usuario descarga del sitio de Yaesu e indica el puerto COM de la interfaz HRI-200 o de la radio conectada por USB.",
+    "Si el ordenador arranca con el brillo de la pantalla al mínimo, el brillo se ajusta al 80 %.",
+    "En los ordenadores de sobremesa, el teclado numérico (Bloq Num) queda activado desde el arranque. En los portátiles se mantiene la configuración existente.",
+    "En las instalaciones en disco, la pantalla de arranque pasa a mostrar el nombre y la versión de LogBeamOS.",
+    "Al instalar junto a Windows, el instalador de la memoria USB pasa a exigir un mínimo de 50 GB para LogBeamOS.",
+    "La guía «Antes de instalar» se ha revisado. Ya no hace referencia a la unidad LOGBEAMOS, eliminada en la versión 0.3.14.",
+    "El manual pasa a incluir TQSL y WIRES-X.",
+    "La pantalla «Información del sistema» pasa a mostrar el logotipo, el nombre y la versión de LogBeamOS."
+   ],
+   "fr": [
+    "Mettre à jour LogBeamOS prend désormais en charge toutes les mises à jour du système.",
+    "Mettre à jour LogBeamOS met désormais à jour les applications installées en Flatpak et les composants dont elles dépendent.",
+    "Mettre à jour LogBeamOS met désormais à jour les extensions du bureau Cinnamon (applets, desklets, extensions et thèmes), sans demander le mot de passe.",
+    "Sur les installations sur disque, les anciens noyaux sont supprimés automatiquement. Le noyau en cours d’utilisation et le plus récent sont conservés. Sur la clé USB, les noyaux ne sont pas modifiés.",
+    "TQSL 2.8.7, de l’ARRL, pour signer les journaux envoyés à LoTW. Il a été compilé à partir du code source officiel.",
+    "WIRES-X, de Yaesu, via Wine. Le programme n’est pas inclus : le lanceur l’installe à partir du fichier que l’utilisateur télécharge sur le site de Yaesu et indique le port COM de l’interface HRI-200 ou de la radio branchée en USB.",
+    "Si l’ordinateur démarre avec la luminosité de l’écran au minimum, la luminosité est réglée à 80 %.",
+    "Sur les ordinateurs de bureau, le pavé numérique (Verr Num) est activé dès le démarrage. Sur les portables, le réglage existant est conservé.",
+    "Sur les installations sur disque, l’écran de démarrage affiche désormais le nom et la version de LogBeamOS.",
+    "Lors de l’installation à côté de Windows, l’installateur de la clé USB exige désormais au moins 50 Go pour LogBeamOS.",
+    "Le guide « Antes de instalar » (Avant d’installer) a été révisé. Il ne mentionne plus le lecteur LOGBEAMOS, supprimé dans la version 0.3.14.",
+    "Le manuel couvre désormais TQSL et WIRES-X.",
+    "L’écran « Renseignements sur le système » affiche désormais le logo, le nom et la version de LogBeamOS."
+   ]
+  }
+ },
+ {
+  "v": "0.3.15",
+  "data": "11/11/2026",
+  "imagem": "0.3.14",
+  "itens": {
+   "pt": [
+    "Um ficheiro de marcadores danificado, por exemplo após um corte de energia, deixou de impedir o arranque do painel do ambiente de trabalho.",
+    "O manual foi actualizado."
+   ],
+   "en": [
+    "A damaged bookmarks file, for example after a power cut, no longer prevents the desktop panel from starting.",
+    "The manual was updated."
+   ],
+   "es": [
+    "Un archivo de marcadores dañado, por ejemplo tras un corte de luz, ya no impide que se inicie el panel del escritorio.",
+    "El manual se ha actualizado."
+   ],
+   "fr": [
+    "Un fichier de signets endommagé, par exemple après une coupure de courant, n’empêche plus le panneau du bureau de démarrer.",
+    "Le manuel a été mis à jour."
+   ]
+  }
+ }
+]

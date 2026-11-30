@@ -1,0 +1,4 @@
+# LogBeamOS: the data partition of a LogBeamOS USB drive is not mounted nor shown by the desktop (LogBeamOS Mobility
+# opens it by itself)
+SUBSYSTEM=="block", ENV{ID_FS_TYPE}=="ext4", ENV{ID_FS_LABEL}=="writable", ENV{UDISKS_IGNORE}="1"
+SUBSYSTEM=="block", ENV{ID_FS_TYPE}=="crypto_LUKS", ENV{ID_FS_LABEL}=="logbeamos-dados", ENV{UDISKS_IGNORE}="1"

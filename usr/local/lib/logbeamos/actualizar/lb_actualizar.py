@@ -172,6 +172,17 @@ def info_github(item):
         if re.search(padrao, a["name"]):
             versao = a["updated_at"][:10] if etiqueta else rel["tag_name"].lstrip("vV")
             return versao, a
+    if etiqueta:
+        return None, None
+    # 1.0.0-4 (seen on the author's PC, 29/11/2026): the latest release does not always bring the file for this
+    # computer (Decodium 1.0.1018 and 1.0.1019 came only for aarch64 and Windows) and the program stayed "Up to date"
+    # on an old version. The most recent release that brings it is used instead (drafts and pre-releases never)
+    for r in obter_json(f"https://api.github.com/repos/{repo}/releases?per_page=20"):
+        if r.get("draft") or r.get("prerelease"):
+            continue
+        for a in r.get("assets", []):
+            if re.search(padrao, a["name"]):
+                return r["tag_name"].lstrip("vV"), a
     return None, None
 
 
@@ -449,6 +460,28 @@ def nucleos_velhos():
     pacotes = [l.split()[0] for l in r.stdout.splitlines() if l.endswith(" installed")]
     versoes = [p[len("linux-image-"):] for p in pacotes if re.match(r"^linux-image-\d", p)]
     return sorted({p for v in nucleos_a_retirar(versoes, os.uname().release) for p in pacotes_do_nucleo(v, pacotes)})
+
+
+def kernel_por_usar(instalados, em_uso):
+    """The newest of the installed kernel versions when it is newer than the one in use, else ''."""
+    if not instalados:
+        return ""
+    novo = sorted(instalados, key=numeros)[-1]
+    return novo if numeros(novo) > numeros(em_uso) else ""
+
+
+def kernel_novo():
+    """Installed system: a kernel newer than the one running is installed, and only a restart starts using it
+    (1.0.0-4, seen on the author's PC on 29/11/2026: after a new kernel the update only asked to log out, because the
+    flag /var/run/reboot-required is written by an Ubuntu package that LogBeamOS does not have). On the pen the kernel
+    always comes from the image."""
+    if na_pen():
+        return ""
+    try:
+        versoes = [n[len("vmlinuz-"):] for n in os.listdir("/boot") if n.startswith("vmlinuz-")]
+    except OSError:
+        return ""
+    return kernel_por_usar(versoes, os.uname().release)
 
 
 # --- System identity (tools 0.3.18, author's decision of 14/11/2026). A LogBeamOS that is updated through "Update

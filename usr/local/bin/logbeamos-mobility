@@ -51,8 +51,9 @@ TXT = {
         "par_outro_pc": "Esta pen foi sincronizada com outro PC, ou este PC com outra pen. Ao sincronizar, a pen e "
                         "este PC passam a ficar emparelhados.",
         "confirma_par": "Sincronizar esta pen com este PC?",
-        "escolha_primeiro": "Este programa mudou nos dois dispositivos. Escolha primeiro qual fica: o do PC ou o da pen. "
-                            "O outro fica guardado nas cópias de segurança.",
+        "escolha_primeiro": "«{p}» mudou nos dois dispositivos. Qual fica? O outro fica guardado nas cópias de "
+                            "segurança.",
+        "escolher": "Escolher…", "b_cancelar": "Cancelar", "q_zero": "0 QSOs",
         "nada": "Não há nada marcado para sincronizar.",
         "a_sincronizar": "A sincronizar: {p}", "a_desligar": "A desligar a pen…",
         "pode_tirar": "A sincronização terminou. Pode retirar a pen.",
@@ -62,8 +63,10 @@ TXT = {
         "r_adif": "Os QSOs de {f} não se juntaram, porque o programa tem versões diferentes no PC e na pen. "
                   "Importe no programa o ficheiro «{d}» ({n} QSOs), {lado}.",
         "no_pc": "no PC", "na_pen_l": "na pen",
+        "no_pc_e_pen": "no PC e na pen",
+        "pen_antiga_ensaio": "A pen tem o LogBeamOS Update {pen} e este PC tem a versão de ensaio {pc}: a pen só recebe as versões publicadas.",
         "r_copias": "O que foi substituído ou apagado ficou guardado em «~/.local/share/logbeamos/mobility/backups», "
-                    "no PC e na pen.",
+                    "{onde}.",
         "d_conflito": "Ficheiros diferentes nos dois dispositivos: {f}",
         "d_registo": "as definições guardadas no registo do Wine",
         "d_tqsl": "Inclui o certificado e a chave privada do LoTW.",
@@ -83,6 +86,36 @@ TXT = {
         "e_autorizacao": "A autorização de administrador não foi dada.",
         "e_interno": "Ocorreu um erro inesperado: {d}", "e_ajudante": "O assistente terminou inesperadamente.",
         "a_sincronizar_fechar": "Aguarde o fim da sincronização.",
+        "b_act_pen": "Actualizar a pen",
+        "pen_antiga": "A pen tem o LogBeamOS Update {pen} e este PC tem o {pc}. Actualize a pen antes de sincronizar: "
+                      "as definições dos programas mais novos podem não servir aos mais antigos.",
+        "act_so_par": "Disponível depois da primeira sincronização da pen com este PC.",
+        "act_pergunta": "Actualizar a pen a partir deste PC?",
+        "act_explica": "O LogBeamOS da pen é actualizado pela Internet deste PC. Escolha o que actualizar. O kernel e o arranque da pen não mudam. Não retire a pen até ao fim.",
+        "a_ver_pen": "A ver o que a pen tem para actualizar…",
+        "act_grupo_radio": "LogBeamOS e programas de rádio",
+        "act_grupo_sis": "Sistema operativo: {n} pacotes, {t}",
+        "act_sis_aviso": "Numa pen pode demorar mais de uma hora. Também se pode actualizar arrancando pela pen e abrindo o Actualizar LogBeamOS.",
+        "act_nada": "Nada para actualizar.",
+        "act_versoes": "LogBeamOS Update: pen {pen} · este PC {pc}",
+        "act_actualizada": "A pen está actualizada.",
+        "act_ver_erros": "Não foi possível ver tudo o que a pen tem para actualizar: {e}",
+        "baixar": "A descarregar {p} ({i} de {n})",
+        "baixar1": "A descarregar {p}",
+        "instalar": "A instalar {p}",
+        "de": "{a} de {b}",
+        "falta": "faltam {t}",
+        "falta_cerca": "faltam cerca de {t}",
+        "listas": "A actualizar a lista de pacotes ({i} de {n})",
+        "a_act_pen": "A actualizar a pen: {p}", "act_preparar": "a preparar", "act_sistema": "sistema operativo",
+        "act_radio": "programas de rádio",
+        "act_feita": "A pen foi actualizada: LogBeamOS Update {v}.",
+        "act_erros": "A actualização da pen terminou com erros:",
+        "a_act_fechar": "Aguarde o fim da actualização da pen.",
+        "e_nao_emparelhada": "Só se actualiza uma pen já sincronizada com este PC. Sincronize primeiro.",
+        "e_sem_actualizar": "A pen não tem o Actualizar LogBeamOS.",
+        "nao_desligada": "Não foi possível desligar a pen. Feche as janelas que a usam e use «Ejectar» no gestor de "
+                         "ficheiros antes de a retirar.",
     },
     "en": {
         "titulo": "LogBeamOS Mobility", "sub": "The same working environment on the PC and on the USB drive",
@@ -109,8 +142,8 @@ TXT = {
         "par_outro_pc": "This USB drive was synchronised with another PC, or this PC with another drive. When you "
                         "synchronise, the drive and this PC become a pair.",
         "confirma_par": "Synchronise this USB drive with this PC?",
-        "escolha_primeiro": "This program changed on both devices. First choose which one stays: the PC's or the "
-                            "drive's. The other one is kept in the backups.",
+        "escolha_primeiro": "“{p}” changed on both devices. Which one stays? The other one is kept in the backups.",
+        "escolher": "Choose…", "b_cancelar": "Cancel", "q_zero": "0 QSOs",
         "nada": "Nothing is ticked to synchronise.",
         "a_sincronizar": "Synchronising: {p}", "a_desligar": "Disconnecting the USB drive…",
         "pode_tirar": "The synchronisation has finished. You can remove the USB drive.",
@@ -120,8 +153,10 @@ TXT = {
         "r_adif": "The QSOs of {f} were not joined, because the program has different versions on the PC and on the "
                   "drive. Import the file \"{d}\" ({n} QSOs) in the program, {lado}.",
         "no_pc": "on the PC", "na_pen_l": "on the drive",
-        "r_copias": "What was replaced or deleted is kept in \"~/.local/share/logbeamos/mobility/backups\", on the PC "
-                    "and on the drive.",
+        "no_pc_e_pen": "on the PC and on the drive",
+        "pen_antiga_ensaio": "The drive has LogBeamOS Update {pen} and this PC has the test version {pc}: the drive only gets the published versions.",
+        "r_copias": "What was replaced or deleted is kept in \"~/.local/share/logbeamos/mobility/backups\", "
+                    "{onde}.",
         "d_conflito": "Files different on both devices: {f}",
         "d_registo": "the settings kept in the Wine registry",
         "d_tqsl": "Includes the LoTW certificate and private key.",
@@ -141,6 +176,36 @@ TXT = {
         "e_autorizacao": "The administrator authorisation was not given.",
         "e_interno": "An unexpected error occurred: {d}", "e_ajudante": "The helper stopped unexpectedly.",
         "a_sincronizar_fechar": "Wait for the synchronisation to finish.",
+        "b_act_pen": "Update the drive",
+        "pen_antiga": "The drive has LogBeamOS Update {pen} and this PC has {pc}. Update the drive before synchronising: "
+                      "settings of newer programs may not suit older ones.",
+        "act_so_par": "Available after the drive's first synchronisation with this PC.",
+        "act_pergunta": "Update the drive from this PC?",
+        "act_explica": "The drive's LogBeamOS is updated through this PC's Internet connection. Choose what to update. The drive's kernel and start-up do not change. Do not remove the drive until the end.",
+        "a_ver_pen": "Checking what the drive has to update…",
+        "act_grupo_radio": "LogBeamOS and radio programs",
+        "act_grupo_sis": "Operating system: {n} packages, {t}",
+        "act_sis_aviso": "On a USB drive this can take more than an hour. It can also be updated by starting from the drive and opening Update LogBeamOS.",
+        "act_nada": "Nothing to update.",
+        "act_versoes": "LogBeamOS Update: drive {pen} · this PC {pc}",
+        "act_actualizada": "The drive is up to date.",
+        "act_ver_erros": "Could not check everything the drive has to update: {e}",
+        "baixar": "Downloading {p} ({i} of {n})",
+        "baixar1": "Downloading {p}",
+        "instalar": "Installing {p}",
+        "de": "{a} of {b}",
+        "falta": "{t} left",
+        "falta_cerca": "about {t} left",
+        "listas": "Updating the package lists ({i} of {n})",
+        "a_act_pen": "Updating the drive: {p}", "act_preparar": "preparing", "act_sistema": "operating system",
+        "act_radio": "radio programs",
+        "act_feita": "The drive was updated: LogBeamOS Update {v}.",
+        "act_erros": "The drive update finished with errors:",
+        "a_act_fechar": "Wait for the drive update to finish.",
+        "e_nao_emparelhada": "Only a drive already synchronised with this PC can be updated. Synchronise first.",
+        "e_sem_actualizar": "The drive does not have Update LogBeamOS.",
+        "nao_desligada": "The drive could not be powered off. Close the windows that use it and use “Eject” in the file "
+                         "manager before removing it.",
     },
     "es": {
         "titulo": "LogBeamOS Mobility", "sub": "El mismo entorno de trabajo en el PC y en la memoria USB",
@@ -168,8 +233,9 @@ TXT = {
         "par_outro_pc": "Esta memoria USB se sincronizó con otro PC, o este PC con otra memoria. Al sincronizar, la "
                         "memoria y este PC quedan emparejados.",
         "confirma_par": "¿Sincronizar esta memoria USB con este PC?",
-        "escolha_primeiro": "Este programa cambió en los dos dispositivos. Elija primero cuál queda: el del PC o el de la "
-                            "memoria. El otro queda guardado en las copias de seguridad.",
+        "escolha_primeiro": "«{p}» cambió en los dos dispositivos. ¿Cuál se queda? El otro queda guardado en las "
+                            "copias de seguridad.",
+        "escolher": "Elegir…", "b_cancelar": "Cancelar", "q_zero": "0 QSOs",
         "nada": "No hay nada marcado para sincronizar.",
         "a_sincronizar": "Sincronizando: {p}", "a_desligar": "Desconectando la memoria USB…",
         "pode_tirar": "La sincronización ha terminado. Puede retirar la memoria USB.",
@@ -179,8 +245,10 @@ TXT = {
         "r_adif": "Los QSOs de {f} no se han unido, porque el programa tiene versiones distintas en el PC y en la "
                   "memoria. Importe en el programa el archivo «{d}» ({n} QSOs), {lado}.",
         "no_pc": "en el PC", "na_pen_l": "en la memoria",
-        "r_copias": "Lo sustituido o borrado queda guardado en «~/.local/share/logbeamos/mobility/backups», en el PC "
-                    "y en la memoria.",
+        "no_pc_e_pen": "en el PC y en la memoria",
+        "pen_antiga_ensaio": "La memoria tiene LogBeamOS Update {pen} y este PC tiene la versión de prueba {pc}: la memoria solo recibe las versiones publicadas.",
+        "r_copias": "Lo sustituido o borrado queda guardado en «~/.local/share/logbeamos/mobility/backups», "
+                    "{onde}.",
         "d_conflito": "Archivos distintos en los dos dispositivos: {f}",
         "d_registo": "los ajustes guardados en el registro de Wine",
         "d_tqsl": "Incluye el certificado y la clave privada de LoTW.",
@@ -201,6 +269,36 @@ TXT = {
         "e_autorizacao": "No se ha dado la autorización de administrador.",
         "e_interno": "Se ha producido un error inesperado: {d}", "e_ajudante": "El asistente se ha detenido inesperadamente.",
         "a_sincronizar_fechar": "Espere a que termine la sincronización.",
+        "b_act_pen": "Actualizar la memoria",
+        "pen_antiga": "La memoria tiene LogBeamOS Update {pen} y este PC tiene {pc}. Actualice la memoria antes de "
+                      "sincronizar: los ajustes de los programas más nuevos pueden no servir a los más antiguos.",
+        "act_so_par": "Disponible después de la primera sincronización de la memoria con este PC.",
+        "act_pergunta": "¿Actualizar la memoria desde este PC?",
+        "act_explica": "El LogBeamOS de la memoria se actualiza a través de la conexión a Internet de este PC. Elija qué actualizar. El kernel y el arranque de la memoria no cambian. No retire la memoria hasta el final.",
+        "a_ver_pen": "Comprobando qué tiene la memoria para actualizar…",
+        "act_grupo_radio": "LogBeamOS y programas de radio",
+        "act_grupo_sis": "Sistema operativo: {n} paquetes, {t}",
+        "act_sis_aviso": "En una memoria USB puede tardar más de una hora. También se puede actualizar arrancando desde la memoria y abriendo Actualizar LogBeamOS.",
+        "act_nada": "Nada que actualizar.",
+        "act_versoes": "LogBeamOS Update: memoria {pen} · este PC {pc}",
+        "act_actualizada": "La memoria está actualizada.",
+        "act_ver_erros": "No se pudo comprobar todo lo que la memoria tiene para actualizar: {e}",
+        "baixar": "Descargando {p} ({i} de {n})",
+        "baixar1": "Descargando {p}",
+        "instalar": "Instalando {p}",
+        "de": "{a} de {b}",
+        "falta": "faltan {t}",
+        "falta_cerca": "faltan unos {t}",
+        "listas": "Actualizando la lista de paquetes ({i} de {n})",
+        "a_act_pen": "Actualizando la memoria: {p}", "act_preparar": "preparando", "act_sistema": "sistema operativo",
+        "act_radio": "programas de radio",
+        "act_feita": "La memoria se ha actualizado: LogBeamOS Update {v}.",
+        "act_erros": "La actualización de la memoria terminó con errores:",
+        "a_act_fechar": "Espere a que termine la actualización de la memoria.",
+        "e_nao_emparelhada": "Solo se puede actualizar una memoria ya sincronizada con este PC. Sincronice primero.",
+        "e_sem_actualizar": "La memoria no tiene Actualizar LogBeamOS.",
+        "nao_desligada": "No se pudo apagar la memoria. Cierre las ventanas que la usan y use «Expulsar» en el gestor de "
+                         "archivos antes de retirarla.",
     },
     "fr": {
         "titulo": "LogBeamOS Mobility", "sub": "Le même environnement de travail sur le PC et sur la clé USB",
@@ -228,8 +326,9 @@ TXT = {
         "par_outro_pc": "Cette clé USB a été synchronisée avec un autre PC, ou ce PC avec une autre clé. En "
                         "synchronisant, la clé et ce PC forment une paire.",
         "confirma_par": "Synchroniser cette clé USB avec ce PC ?",
-        "escolha_primeiro": "Ce logiciel a changé sur les deux appareils. Choisissez d'abord lequel garder : celui du PC ou "
-                            "celui de la clé. L'autre est conservé dans les copies de sécurité.",
+        "escolha_primeiro": "« {p} » a changé sur les deux appareils. Lequel garder ? L'autre est conservé dans les "
+                            "copies de sécurité.",
+        "escolher": "Choisir…", "b_cancelar": "Annuler", "q_zero": "0 QSO",
         "nada": "Rien n'est coché pour la synchronisation.",
         "a_sincronizar": "Synchronisation : {p}", "a_desligar": "Déconnexion de la clé USB…",
         "pode_tirar": "La synchronisation est terminée. Vous pouvez retirer la clé USB.",
@@ -239,8 +338,10 @@ TXT = {
         "r_adif": "Les QSO de {f} n'ont pas été réunis, car le logiciel a des versions différentes sur le PC et sur la "
                   "clé. Importez dans le logiciel le fichier « {d} » ({n} QSO), {lado}.",
         "no_pc": "sur le PC", "na_pen_l": "sur la clé",
+        "no_pc_e_pen": "sur le PC et sur la clé",
+        "pen_antiga_ensaio": "La clé a LogBeamOS Update {pen} et ce PC a la version d'essai {pc} : la clé ne reçoit que les versions publiées.",
         "r_copias": "Ce qui a été remplacé ou supprimé est conservé dans « ~/.local/share/logbeamos/mobility/backups », "
-                    "sur le PC et sur la clé.",
+                    "{onde}.",
         "d_conflito": "Fichiers différents sur les deux appareils : {f}",
         "d_registo": "les réglages enregistrés dans le registre de Wine",
         "d_tqsl": "Comprend le certificat et la clé privée de LoTW.",
@@ -261,6 +362,36 @@ TXT = {
         "e_autorizacao": "L'autorisation d'administrateur n'a pas été donnée.",
         "e_interno": "Une erreur inattendue s'est produite : {d}", "e_ajudante": "L'assistant s'est arrêté de façon inattendue.",
         "a_sincronizar_fechar": "Attendez la fin de la synchronisation.",
+        "b_act_pen": "Mettre à jour la clé",
+        "pen_antiga": "La clé a LogBeamOS Update {pen} et ce PC a {pc}. Mettez la clé à jour avant de synchroniser : "
+                      "les réglages des logiciels plus récents peuvent ne pas convenir aux plus anciens.",
+        "act_so_par": "Disponible après la première synchronisation de la clé avec ce PC.",
+        "act_pergunta": "Mettre la clé à jour depuis ce PC ?",
+        "act_explica": "Le LogBeamOS de la clé est mis à jour par la connexion Internet de ce PC. Choisissez ce qu'il faut mettre à jour. Le noyau et le démarrage de la clé ne changent pas. Ne retirez pas la clé avant la fin.",
+        "a_ver_pen": "Recherche de ce que la clé a à mettre à jour…",
+        "act_grupo_radio": "LogBeamOS et logiciels radio",
+        "act_grupo_sis": "Système d'exploitation : {n} paquets, {t}",
+        "act_sis_aviso": "Sur une clé USB, cela peut prendre plus d'une heure. On peut aussi la mettre à jour en démarrant sur la clé et en ouvrant Mettre à jour LogBeamOS.",
+        "act_nada": "Rien à mettre à jour.",
+        "act_versoes": "LogBeamOS Update : clé {pen} · ce PC {pc}",
+        "act_actualizada": "La clé est à jour.",
+        "act_ver_erros": "Impossible de vérifier tout ce que la clé a à mettre à jour : {e}",
+        "baixar": "Téléchargement de {p} ({i} sur {n})",
+        "baixar1": "Téléchargement de {p}",
+        "instalar": "Installation de {p}",
+        "de": "{a} sur {b}",
+        "falta": "encore {t}",
+        "falta_cerca": "encore environ {t}",
+        "listas": "Mise à jour de la liste des paquets ({i} sur {n})",
+        "a_act_pen": "Mise à jour de la clé : {p}", "act_preparar": "préparation",
+        "act_sistema": "système d'exploitation", "act_radio": "logiciels radio",
+        "act_feita": "La clé a été mise à jour : LogBeamOS Update {v}.",
+        "act_erros": "La mise à jour de la clé s'est terminée avec des erreurs :",
+        "a_act_fechar": "Attendez la fin de la mise à jour de la clé.",
+        "e_nao_emparelhada": "Seule une clé déjà synchronisée avec ce PC peut être mise à jour. Synchronisez d'abord.",
+        "e_sem_actualizar": "La clé n'a pas Mettre à jour LogBeamOS.",
+        "nao_desligada": "La clé n'a pas pu être éteinte. Fermez les fenêtres qui l'utilisent et utilisez « Éjecter » "
+                         "dans le gestionnaire de fichiers avant de la retirer.",
     },
 }
 LINGUA = (os.environ.get("LANGUAGE") or os.environ.get("LANG") or "en")[:2]
@@ -286,7 +417,36 @@ def nome_prog(chave, nome):
     return T.get("p_" + chave, nome)
 
 
-def texto_qsos(livros):
+def tempo_texto(s):
+    if s < 0:
+        return ""
+    if s < 60:
+        return "%d s" % s
+    if s < 3600:
+        return "%d min %02d s" % (s // 60, s % 60)
+    return "%d h %02d min" % (s // 3600, s % 3600 // 60)
+
+
+def regista(texto):
+    """The window's log (1.0.0-4~rc4): what each analysis received and any error inside the window."""
+    try:
+        d = os.path.expanduser("~/.cache/logbeamos")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "mobility.log"), "a", encoding="utf-8") as f:
+            f.write("%s %s\n" % (datetime.datetime.now().strftime("%d/%m/%Y %H:%M:%S"), texto))
+    except OSError:
+        pass
+
+
+def mais_antiga(a, b):
+    """dpkg order: is version a older than b?"""
+    try:
+        return subprocess.run(["dpkg", "--compare-versions", a, "lt", b]).returncode == 0
+    except OSError:
+        return False
+
+
+def texto_qsos(livros, zero=True):
     pen = sum(x.get("para_pen", 0) for x in livros)
     pc = sum(x.get("para_pc", 0) for x in livros)
     apag = sum(x.get("apagados_pc", 0) + x.get("apagados_pen", 0) for x in livros)
@@ -299,6 +459,9 @@ def texto_qsos(livros):
         partes.append(T["q_apag1"] if apag == 1 else T["q_apag"].format(n=apag))
     if any(not x.get("compativeis", True) for x in livros):
         partes.append(T["q_adif"])
+    # 1.0.0-4 (author, 29/11/2026): a program with a logbook and no QSO to pass says "0 QSOs", not an empty cell
+    if zero and livros and not partes:
+        partes.append(T["q_zero"])
     return " · ".join(partes)
 
 
@@ -308,7 +471,7 @@ def janela():
     gi.require_version("GdkPixbuf", "2.0")
     from gi.repository import GdkPixbuf, GLib, Gtk, Pango
 
-    C_CHAVE, C_MARC, C_ACTIVA, C_NOME, C_MUDA, C_QSOS, C_FICA, C_FICA_EDIT, C_COR = range(9)
+    C_CHAVE, C_MARC, C_ACTIVA, C_NOME, C_MUDA, C_QSOS, C_FICA, C_FICA_EDIT, C_COR, C_FICA_COR = range(10)
 
     class Janela(Gtk.Window):
         def __init__(self):
@@ -318,6 +481,7 @@ def janela():
             if os.path.exists(ICONE):
                 self.set_icon_from_file(ICONE)
             self.ajudante, self.pen, self.analise, self.a_sincronizar, self.fechando = None, None, None, False, False
+            self.a_act = False        # the drive is being updated (1.0.0-4)
             self.resumo_fim = None
             self.connect("delete-event", self.ao_fechar)
             caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
@@ -342,8 +506,8 @@ def janela():
             self.caixa_pw.pack_start(self.pw, False, False, 0)
             caixa.pack_start(self.caixa_pw, False, False, 0)
 
-            # key, ticked, box active, name, what changed, QSOs, choice, choice editable, colour
-            self.modelo = Gtk.ListStore(str, bool, bool, str, str, str, str, bool, str)
+            # key, ticked, box active, name, what changed, QSOs, choice, choice editable, colour, colour of the choice
+            self.modelo = Gtk.ListStore(str, bool, bool, str, str, str, str, bool, str, str)
             self.vista = Gtk.TreeView(model=self.modelo)
             rt = Gtk.CellRendererToggle()
             rt.connect("toggled", self.ao_marcar)
@@ -362,7 +526,10 @@ def janela():
                 opcoes.append([x])
             rc = Gtk.CellRendererCombo(model=opcoes, text_column=0, has_entry=False)
             rc.connect("edited", self.ao_escolher)
-            self.vista.append_column(Gtk.TreeViewColumn(T["fica"], rc, text=C_FICA, editable=C_FICA_EDIT))
+            # 1.0.0-4 (author, 29/11/2026: the empty cell did not show that there was a choice to make): a line that
+            # changed on both devices says "Choose…" in orange until the user chooses
+            self.vista.append_column(Gtk.TreeViewColumn(T["fica"], rc, text=C_FICA, editable=C_FICA_EDIT,
+                                                        foreground=C_FICA_COR))
             self.vista.get_selection().connect("changed", self.ao_seleccionar)
             self.rol = Gtk.ScrolledWindow(vexpand=True)
             self.rol.add(self.vista)
@@ -392,7 +559,10 @@ def janela():
             self.b_sinc.connect("clicked", lambda *_: self.sincronizar())
             self.b_fechar = Gtk.Button(label=T["b_fechar"])
             self.b_fechar.connect("clicked", lambda *_: self.close())
+            self.b_act_pen = Gtk.Button(label=T["b_act_pen"])
+            self.b_act_pen.connect("clicked", lambda *_: self.actualizar_pen())
             bot.pack_start(self.b_verificar, False, False, 0)
+            bot.pack_start(self.b_act_pen, False, False, 0)
             bot.pack_end(self.b_fechar, False, False, 0)
             bot.pack_end(self.b_sinc, False, False, 12)
             bot.pack_end(self.b_continuar, False, False, 12)
@@ -410,7 +580,8 @@ def janela():
         def mostra(self, fase):
             lista = fase in ("lista", "sincronizar")
             for w, ver in ((self.rol, lista), (self.detalhe, fase == "lista"), (self.b_verificar, fase == "lista"),
-                           (self.b_sinc, fase == "lista"), (self.b_continuar, fase == "procura"),
+                           (self.b_sinc, fase == "lista"), (self.b_act_pen, fase == "lista"),
+                           (self.b_continuar, fase == "procura"),
                            (self.caixa_pw, fase == "procura" and bool(self.pen and self.pen.get("cifrada")
                                                                      and not self.pen.get("aberta"))),
                            (self.barra, fase in ("ocupado", "sincronizar")), (self.rol_rel, fase == "fim"),
@@ -421,7 +592,7 @@ def janela():
         def ocupado(self, texto):
             self.estado.set_text(texto)
             self.barra.show()
-            for b in (self.b_verificar, self.b_sinc, self.b_continuar):
+            for b in (self.b_verificar, self.b_sinc, self.b_continuar, self.b_act_pen):
                 b.set_sensitive(False)
             if not getattr(self, "pulso", None):
                 self.pulso = GLib.timeout_add(120, lambda: (self.barra.pulse(), True)[1])
@@ -433,6 +604,13 @@ def janela():
             self.barra.hide()
             for b in (self.b_verificar, self.b_sinc, self.b_continuar):
                 b.set_sensitive(True)
+            self.acerta_act()
+
+        def acerta_act(self):
+            """"Update the drive" only for a drive paired with this PC (1.0.0-4)."""
+            par = (self.analise or {}).get("par") == "igual"
+            self.b_act_pen.set_sensitive(par)
+            self.b_act_pen.set_tooltip_text(None if par else T["act_so_par"])
 
         # --- looking for the drive (no password)
         def procura(self):
@@ -517,6 +695,18 @@ def janela():
             GLib.timeout_add_seconds(2, self.procura)
 
         def evento(self, d):
+            """Every answer of the helper. An error inside the window is no longer lost (1.0.0-4~rc4: the warning of an
+            older drive did not appear and nothing said why): it is shown and written to the window's log."""
+            try:
+                self._evento(d)
+            except Exception:
+                import traceback
+                regista("erro na janela (%s): %s" % (d.get("ev"), traceback.format_exc()))
+                self.livre()
+                self.erro(T["e_interno"].format(d=traceback.format_exc().strip().splitlines()[-1]))
+            return False
+
+        def _evento(self, d):
             ev = d.get("ev")
             if ev == "erro":
                 self.livre()
@@ -527,13 +717,34 @@ def janela():
                 self.pede(cmd="analisar")
                 self.ocupado(T["a_analisar"])
             elif ev == "analise":
+                regista("análise: par %s · versões %s" % (d.get("par"), d.get("versoes")))
                 self.livre()
                 self.analise = d
                 self.enche(d)
+            elif ev == "pen_pendentes":
+                regista("a actualizar na pen: %s" % {k: d.get(k) for k in ("radio", "sistema", "erros")})
+                self.a_act = False
+                self.livre()
+                self.escolhe_act(d)
             elif ev == "passo":
                 passo = d.get("passo") or []
                 if passo and passo[0] == "programa":
                     self.estado.set_text(T["a_sincronizar"].format(p=self.nome_de(passo[1])))
+            elif ev == "act":
+                self.progresso_act(d)
+            elif ev == "pen_actualizada":
+                self.a_act = False
+                self.livre()
+                erros = d.get("erros") or []
+                texto = T["act_feita"].format(v=d.get("versao") or "?")
+                if erros:
+                    texto = T["act_erros"] + "\n" + "\n".join(erros[:12])
+                dlg = Gtk.MessageDialog(transient_for=self, modal=True, buttons=Gtk.ButtonsType.OK, text=texto,
+                                        message_type=Gtk.MessageType.WARNING if erros else Gtk.MessageType.INFO)
+                dlg.run()
+                dlg.destroy()
+                self.pede(cmd="analisar")        # versions and settings of the drive changed
+                self.ocupado(T["a_analisar"])
             elif ev == "fim":
                 self.a_sincronizar = False
                 self.resumo_fim = d.get("resumo") or {}
@@ -548,7 +759,10 @@ def janela():
                 self.mostra("fim")
                 self.aviso.set_text("")
                 self.escreve_resumo()
-                self.estado.set_text(T["pode_tirar"] if self.resumo_fim is not None else T["pode_tirar_so"])
+                if d.get("erros"):       # 1.0.0-4: the drive is powered off before "You can remove the drive"
+                    self.estado.set_text(T["nao_desligada"])
+                else:
+                    self.estado.set_text(T["pode_tirar"] if self.resumo_fim is not None else T["pode_tirar_so"])
                 self.b_continuar.hide()
 
         def mostra_erro(self, d):
@@ -574,8 +788,8 @@ def janela():
                 self.mostra("procura")
                 if codigo == "password":
                     self.pw.grab_focus()
-            if self.a_sincronizar:
-                self.a_sincronizar = False
+            if self.a_sincronizar or self.a_act:
+                self.a_sincronizar = self.a_act = False
                 self.mostra("lista")
 
         def erro(self, texto):
@@ -599,30 +813,168 @@ def janela():
                 muda = T["aberto"] if x["aberto"] else T["s_" + sit]
                 cor = "#d29922" if sit == "conflito" or x["aberto"] else ("#8b949e" if sit == "igual" else "")
                 marcado = bool(x["marcado"]) and not x["aberto"] and sit != "conflito"
+                escolhe = sit == "conflito" and not x["aberto"]
                 self.modelo.append([x["chave"], marcado, not x["aberto"], nome_prog(x["chave"], x["nome"]), muda,
-                                    texto_qsos(x["logbooks"]), "", sit == "conflito" and not x["aberto"], cor or None])
+                                    texto_qsos(x["logbooks"]), T["escolher"] if escolhe else "", escolhe, cor or None,
+                                    "#d29922" if escolhe else None])
             par = a.get("par")
             if par == "igual":
                 data = data_hora((getattr(self, "aberta", None) or {}).get("ultima"))
                 self.aviso.set_text(T["par_igual"].format(data=data) if data else "")
             else:
                 self.aviso.set_text(T["par_" + par])
+            # 1.0.0-4: a drive with an older LogBeamOS Update than this PC is said, with the way out ("Update the drive")
+            v = a.get("versoes") or {}
+            if v.get("pen") and v.get("pc") and mais_antiga(v["pen"], v["pc"]):
+                antes = self.aviso.get_text()
+                # a test version on this PC ("~rc"): the drive only gets the published versions, so it is not told to
+                # update (1.0.0-4: "Update the drive" then answered "The drive is up to date")
+                chave = "pen_antiga_ensaio" if "~" in v["pc"] else "pen_antiga"
+                self.aviso.set_text((antes + "\n" if antes else "") + T[chave].format(pen=v["pen"], pc=v["pc"]))
             self.estado.set_text("")
             self.detalhe.set_text("")
             self.mostra("lista")
+            self.acerta_act()
+
+        # --- updating the drive from this PC (1.0.0-4)
+        def actualizar_pen(self):
+            # 1.0.0-4~rc4 (author, 30/11/2026: the whole operating system took more than an hour on the drive): first
+            # what the drive has to update, then the user chooses
+            self.a_act = True
+            self.ocupado(T["a_ver_pen"])
+            self.pede(cmd="ver_pen")
+
+        def escolhe_act(self, d):
+            """The choice: "LogBeamOS and radio programs" ticked, "Operating system" not ticked, with its size and the
+            warning that on a USB drive it can take more than an hour."""
+            radio = d.get("radio") or []
+            sis = d.get("sistema") or {}
+            n_sis = int(sis.get("n") or 0)
+            if not radio and not n_sis and not d.get("erros"):
+                info = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.INFO,
+                                         buttons=Gtk.ButtonsType.OK, text=T["act_actualizada"])
+                info.run()
+                info.destroy()
+                return
+            dlg = Gtk.Dialog(title=T["b_act_pen"], transient_for=self, modal=True)
+            dlg.add_buttons(T["b_cancelar"], Gtk.ResponseType.CANCEL, T["b_act_pen"], Gtk.ResponseType.OK)
+            dlg.set_default_size(620, -1)
+            c = dlg.get_content_area()
+            c.set_spacing(8)
+            c.set_border_width(14)
+            esc = GLib.markup_escape_text
+            t = Gtk.Label(xalign=0, wrap=True)
+            t.set_markup("<b>%s</b>" % esc(T["act_pergunta"]))
+            c.add(t)
+            c.add(Gtk.Label(label=T["act_explica"], xalign=0, wrap=True, max_width_chars=80))
+            v = (self.analise or {}).get("versoes") or {}
+            if v.get("pen") or v.get("pc"):
+                c.add(Gtk.Label(label=T["act_versoes"].format(pen=v.get("pen") or "?", pc=v.get("pc") or "?"), xalign=0))
+            c_radio = Gtk.CheckButton(label=T["act_grupo_radio"])
+            c_radio.set_active(bool(radio))
+            c_radio.set_sensitive(bool(radio))
+            c.add(c_radio)
+            linhas = ["%s: %s → %s%s" % (x.get("nome"), x.get("inst") or "—", x.get("nova") or "?",
+                                         " (%s)" % tamanho(x["tam"]) if x.get("tam") else "") for x in radio]
+            lr = Gtk.Label(label="\n".join(linhas) if linhas else T["act_nada"], xalign=0, wrap=True, margin_start=28)
+            c.add(lr)
+            c_sis = Gtk.CheckButton(label=T["act_grupo_sis"].format(n=n_sis, t=tamanho(int(sis.get("tam") or 0))))
+            c_sis.set_active(False)
+            c_sis.set_sensitive(n_sis > 0)
+            c.add(c_sis)
+            la = Gtk.Label(xalign=0, wrap=True, margin_start=28, max_width_chars=80)
+            la.set_markup("<span foreground='#d29922'>%s</span>" % esc(T["act_sis_aviso"] if n_sis else T["act_nada"]))
+            c.add(la)
+            if d.get("erros"):
+                c.add(Gtk.Label(label=T["act_ver_erros"].format(e="; ".join(d["erros"])[:400]), xalign=0, wrap=True,
+                                max_width_chars=80))
+            dlg.show_all()
+            r = dlg.run()
+            radio_sim, sis_sim = c_radio.get_active(), c_sis.get_active()
+            dlg.destroy()
+            if r != Gtk.ResponseType.OK or not (radio_sim or sis_sim):
+                return
+            self.a_act = True
+            self.mostra("sincronizar")
+            self.ocupado(T["a_act_pen"].format(p=T["act_preparar"]))
+            self.pede(cmd="actualizar_pen", radio=radio_sim, sistema=sis_sim)
+
+        def progresso_act(self, d):
+            """As Update LogBeamOS shows it (1.0.0-4~rc4): the real percentage on the bar, the package, MB done of the
+            total, speed and time left while downloading; while installing, the package, the percentage and an
+            approximate time left from the pace so far."""
+            import time
+            nomes = {"preparar": T["act_preparar"], "sistema": T["act_sistema"], "radio": T["act_radio"],
+                     "pacotes": T["act_sistema"]}
+            tipo = d.get("tipo")
+            passo = getattr(self, "passo_act", "")
+            pct = float(d.get("pct") or 0)
+            if tipo == "passo":
+                self.passo_act = nomes.get(d.get("chave"), d.get("chave") or "")
+                self.inst_t0 = None
+                self.estado.set_text(T["a_act_pen"].format(p=self.passo_act))
+                if not getattr(self, "pulso", None):          # back to "working" until there is a percentage
+                    self.pulso = GLib.timeout_add(120, lambda: (self.barra.pulse(), True)[1])
+                return
+            if tipo == "listas":
+                partes = [T["listas"].format(i=d.get("i"), n=d.get("n"))]
+            elif tipo == "baixar":
+                pac = d.get("pac") if d.get("pac") not in (None, "-") else "…"
+                um = str(d.get("n")) in ("0", "1")
+                partes = [T["baixar1"].format(p=pac) if um else T["baixar"].format(p=pac, i=d.get("i"), n=d.get("n"))]
+                feito, total = int(d.get("feito") or -1), int(d.get("total") or -1)
+                if total > 0 and feito >= 0:
+                    partes.append(T["de"].format(a=tamanho(feito), b=tamanho(total)))
+                if int(d.get("vel") or 0) > 0:
+                    partes.append(tamanho(int(d["vel"])) + "/s")
+                if int(d.get("eta") if d.get("eta") is not None else -1) >= 0 and pct < 100:
+                    partes.append(T["falta"].format(t=tempo_texto(int(d["eta"]))))
+                partes.append("%d %%" % pct)
+            elif tipo == "instalar":
+                agora = time.time()
+                if getattr(self, "inst_t0", None) is None or pct < getattr(self, "inst_pct", 0):
+                    self.inst_t0, self.inst_pct0 = agora, pct
+                self.inst_pct = pct
+                partes = [T["instalar"].format(p=d.get("pac") or "…"), "%d %%" % pct]
+                feito_pct = pct - self.inst_pct0
+                if feito_pct >= 3 and pct < 100:
+                    resto = (agora - self.inst_t0) * (100 - pct) / feito_pct
+                    partes.append(T["falta_cerca"].format(t=tempo_texto(int(resto))))
+            else:
+                return
+            self.estado.set_text(T["a_act_pen"].format(p=passo + " · " + " · ".join(partes)))
+            if getattr(self, "pulso", None):
+                GLib.source_remove(self.pulso)
+                self.pulso = None
+            self.barra.set_fraction(max(0.0, min(1.0, pct / 100)))
+
+        def escolhido(self, linha):
+            return linha[C_FICA] in (T["fica_pc"], T["fica_pen"])
 
         def ao_marcar(self, _r, caminho):
             linha = self.modelo[caminho]
             x = self.linhas.get(linha[C_CHAVE], {})
-            if not linha[C_MARC] and x.get("situacao") == "conflito" and not linha[C_FICA]:
-                self.erro(T["escolha_primeiro"])
+            if not linha[C_MARC] and x.get("situacao") == "conflito" and not self.escolhido(linha):
+                # 1.0.0-4: ticking such a line asks which one stays, with the two answers as buttons
+                dlg = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                                        buttons=Gtk.ButtonsType.NONE,
+                                        text=T["escolha_primeiro"].format(p=linha[C_NOME]))
+                dlg.add_buttons(T["b_cancelar"], Gtk.ResponseType.CANCEL, T["fica_pen"], 2, T["fica_pc"], 1)
+                r = dlg.run()
+                dlg.destroy()
+                if r not in (1, 2):
+                    return
+                self.ao_escolher(None, caminho, T["fica_pc"] if r == 1 else T["fica_pen"])
                 return
             linha[C_MARC] = not linha[C_MARC]
 
         def ao_escolher(self, _r, caminho, texto):
             linha = self.modelo[caminho]
+            if texto not in (T["fica_pc"], T["fica_pen"]):
+                return
             linha[C_FICA] = texto
-            linha[C_MARC] = bool(texto)
+            linha[C_FICA_COR] = None
+            linha[C_MARC] = True
 
         def ao_seleccionar(self, sel):
             mod, it = sel.get_selected()
@@ -656,7 +1008,7 @@ def janela():
                 if not linha[C_MARC] or x.get("situacao") == "igual":
                     continue
                 fica = None
-                if linha[C_FICA]:
+                if self.escolhido(linha):
                     fica = "pc" if linha[C_FICA] == T["fica_pc"] else "pen"
                 escolhas[ch] = fica
             if not escolhas:
@@ -695,7 +1047,7 @@ def janela():
                 apag = r.get("apagados_pc", 0) + r.get("apagados_pen", 0)
                 if apag:
                     partes.append(T["r_apag1"] if apag == 1 else T["r_apag"].format(n=apag))
-                q = texto_qsos([x for x in r.get("logbooks", []) if "para_pen" in x])
+                q = texto_qsos([x for x in r.get("logbooks", []) if "para_pen" in x], zero=False)
                 if q:
                     partes.append(T["r_qsos"].format(q=q))
                 linhas.append("%s: %s" % (self.nome_de(ch), ", ".join(partes) if partes else T["r_nada"]))
@@ -717,14 +1069,22 @@ def janela():
             texto = "\n".join(linhas)
             if erros:
                 texto += "\n\n" + T["r_erros"] + "\n" + "\n".join(erros)
-            if self.resumo_fim:
-                texto += "\n\n" + T["r_copias"]
+            # 1.0.0-4: only the device(s) where a backup was really made (a file replaced or deleted there)
+            lados = set()
+            for r in (self.resumo_fim or {}).values():
+                lados.update(r.get("copias") or [])
+            if lados:
+                onde = T["no_pc_e_pen"] if lados == {"pc", "pen"} else T["no_pc"] if "pc" in lados else T["na_pen_l"]
+                texto += "\n\n" + T["r_copias"].format(onde=onde)
             b.set_text(texto)
 
         # --- closing: the drive is unmounted first
         def ao_fechar(self, *_):
             if self.a_sincronizar:
                 self.erro(T["a_sincronizar_fechar"])
+                return True
+            if self.a_act:
+                self.erro(T["a_act_fechar"])
                 return True
             if self.ajudante:
                 self.fechando = True

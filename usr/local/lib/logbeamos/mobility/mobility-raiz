@@ -12,11 +12,17 @@
 # It refuses to run on a LogBeamOS started from a USB drive (author, 28/11/2026: only on the installed LogBeamOS).
 # Commands: {"cmd": "procurar"} · {"cmd": "abrir", "disco": "/dev/sdX", "password": "…"} · {"cmd": "analisar"} ·
 #   {"cmd": "sincronizar", "escolhas": {key: "pc"|"pen"|null}, "marcados": {key: bool}, "confirmar_par": bool} ·
-#   {"cmd": "fechar"}
+#   {"cmd": "ver_pen"} · {"cmd": "actualizar_pen", "radio": bool, "sistema": bool} · {"cmd": "fechar"}
 # Answers: {"ev": "pronto"} · {"ev": "pens", "pens": […]} · {"ev": "aberta", …} · {"ev": "analise", …} ·
-#   {"ev": "passo", …} · {"ev": "fim", "resumo": …} · {"ev": "fechada"} · {"ev": "erro", "codigo": …, "detalhe": …}
+#   {"ev": "passo", …} · {"ev": "fim", "resumo": …} · {"ev": "act", "tipo": …} · {"ev": "pen_actualizada", …} ·
+#   {"ev": "fechada", "erros": […]} · {"ev": "erro", "codigo": …, "detalhe": …}
+# "Update the drive" (1.0.0-4, author's decision of 29/11/2026): the drive's own updater runs inside the drive mounted
+# here (chroot), as if the drive had started, so that the settings copied from an updated PC meet the same program
+# versions. Only for a drive paired with this PC. The drive's kernel, GRUB and shim stay, as on the drive.
+# At the end every partition of the drive is unmounted, also those the desktop mounted, and the drive is powered off.
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -29,7 +35,78 @@ import lb_mobility as m  # noqa: E402
 BASE = "/run/logbeamos-mobility"
 MAPA = "logbeamos-mobility-pen"
 PONTOS = {n: os.path.join(BASE, n) for n in ("iso", "squash", "dados", "pen")}
-ESTADO = {"montados": [], "mapa_nosso": False, "pc": None, "pen": None, "disco": None}
+ESTADO = {"montados": [], "mapa_nosso": False, "pc": None, "pen": None, "disco": None, "filho": None}
+AJ_PEN = "/usr/local/lib/logbeamos/actualizar/actualizar-raiz"
+AMBIENTE = ["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "HOME=/root", "LANG=C.UTF-8",
+            "LC_ALL=C.UTF-8", "DEBIAN_FRONTEND=noninteractive", "TERM=dumb"]
+# A kernel command line of the drive: the drive's updater knows it is on a drive by "boot=casper" and keeps kernel,
+# GRUB and shim (lb_actualizar.na_pen, PEN_FIXOS)
+CMDLINE_PEN = "BOOT_IMAGE=/casper/vmlinuz boot=casper quiet splash ---\n"
+LIVRE_MIN = 3 * 1024 ** 3      # free space the drive needs for an update
+# The GitHub programs (and Not1MM) of the drive that have a new version, asked to the drive's own code
+PROGRAMAS_PEN = """import sys
+sys.path.insert(0, '/usr/local/lib/logbeamos/actualizar')
+import lb_actualizar as lb
+for i in lb.GITHUB:
+    try:
+        inst = lb.instalada_github(i)
+        if inst and lb.mais_recente(lb.info_github(i)[0], inst):
+            print('chave', i[0])
+    except Exception:
+        pass
+try:
+    inst = lb.versao_not1mm()
+    if inst and lb.mais_recente(lb.disponivel_not1mm(), inst):
+        print('chave not1mm')
+except Exception:
+    pass
+"""
+# What the drive has to update (1.0.0-4~rc4, author, 30/11/2026: the whole operating system took more than an hour on
+# the drive; the user chooses): asked to the drive's own code, in two groups, "LogBeamOS and radio programs" (the radio
+# packages, which include LogBeamOS Update, LogBeam Uplink and TQSL, the GitHub programs and Not1MM) and "operating
+# system" (how many packages and their size). The kernel, GRUB and shim of the drive are never counted.
+PROCURA_PEN = """import json, sys
+sys.path.insert(0, '/usr/local/lib/logbeamos/actualizar')
+import lb_actualizar as lb
+C = '/root/.cache/logbeamos-actualizar'
+r = {'radio': [], 'sistema': {'n': 0, 'tam': 0}, 'erros': []}
+try:
+    lb.apt_actualiza_listas(C)
+    pend = lb.apt_pendentes(C, listas=False)
+    try:
+        tam = lb.apt_tamanhos(C)
+    except Exception:
+        tam = {}
+    for p, i, n in pend:
+        if lb.fixo_na_pen(p):
+            continue
+        if p in lb.PACOTES_RADIO:
+            r['radio'].append({'nome': lb.PACOTES_RADIO[p], 'inst': i, 'nova': n, 'tam': tam.get(p) or 0})
+        else:
+            r['sistema']['n'] += 1
+            r['sistema']['tam'] += tam.get(p) or 0
+except Exception as e:
+    r['erros'].append('apt: %s' % e)
+for i in lb.GITHUB:
+    try:
+        inst = lb.instalada_github(i)
+        if not inst:
+            continue
+        disp, asset = lb.info_github(i)
+        if lb.mais_recente(disp, inst):
+            r['radio'].append({'nome': i[1], 'inst': inst, 'nova': disp, 'tam': (asset or {}).get('size') or 0})
+    except Exception as e:
+        r['erros'].append('%s: %s' % (i[1], e))
+try:
+    inst = lb.versao_not1mm()
+    if inst:
+        d = lb.disponivel_not1mm()
+        if lb.mais_recente(d, inst):
+            r['radio'].append({'nome': 'Not1MM', 'inst': inst, 'nova': d, 'tam': 0})
+except Exception:
+    pass
+print('JSON ' + json.dumps(r))
+"""
 
 
 def diz(**d):
@@ -56,6 +133,8 @@ def abre(disco, password):
         raise m.ErroMobility("sem_pen")
     pen = pens[0]
     os.makedirs(BASE, mode=0o700, exist_ok=True)
+    if not ESTADO["montados"]:
+        limpa_restos()
     monta(pen["iso"], PONTOS["iso"], "iso9660", "ro,nosuid,nodev")
     sq = os.path.join(PONTOS["iso"], "casper", "filesystem.squashfs")
     if not os.path.isfile(sq):
@@ -98,8 +177,9 @@ def _montado_em_algum_lado(dev):
         return False
 
 
-def fecha():
+def fecha(desligar=False):
     erros = []
+    mata_na_pen()
     os.sync()
     for ponto in reversed(ESTADO["montados"]):
         cod, out = corre(["umount", ponto])
@@ -112,6 +192,286 @@ def fecha():
             erros.append(out)
         ESTADO["mapa_nosso"] = False
     os.sync()
+    if desligar and ESTADO["disco"] and not erros:
+        erros += desliga_pen(ESTADO["disco"])
+    return erros
+
+
+def desliga_pen(disco):
+    """End of the session (1.0.0-4: "You can remove the drive" was shown while the desktop still had the drive
+    mounted): every partition of the drive unmounted, also those the desktop mounted, an encryption the file manager
+    opened closed, and the drive powered off. A failure is reported; the power-off itself may fail (a loop device)."""
+    try:
+        r = subprocess.run(["lsblk", "-J", "-o", "PATH,TYPE,MOUNTPOINTS", disco], capture_output=True, text=True)
+        raiz = json.loads(r.stdout)["blockdevices"][0]
+    except Exception as e:
+        return ["lsblk: %s" % e]
+
+    def todos(n):
+        yield n
+        for c in n.get("children") or []:
+            yield from todos(c)
+    erros = []
+    for n in reversed(list(todos(raiz))):        # what is inside first (the encryption before its partition)
+        for ponto in [p for p in (n.get("mountpoints") or []) if p]:
+            cod, out = corre(["umount", ponto])
+            if cod != 0:
+                erros.append(out)
+        if n.get("type") == "crypt":
+            cod, out = corre(["cryptsetup", "close", n["path"]])
+            if cod != 0:
+                erros.append(out)
+    os.sync()
+    if not erros and shutil.which("udisksctl"):
+        corre(["udisksctl", "power-off", "-b", disco], tempo=60)
+    return erros
+
+
+def prepara_chroot(R, montados, criados):
+    """The drive's system ready to run its own updater from here: /dev, /proc with the drive's kernel command line,
+    /sys, an empty /run with the name server of this PC (same network), /tmp in memory, and no service may start
+    (policy-rc.d), as in the image build."""
+    def liga(args, ponto):
+        cod, out = corre(["mount", *args, ponto])
+        if cod != 0:
+            raise m.ErroMobility("montar", "%s: %s" % (ponto, out))
+        montados.append(ponto)
+    liga(["--bind", "/dev"], R + "/dev")
+    liga(["-t", "devpts", "devpts"], R + "/dev/pts")
+    liga(["-t", "proc", "proc"], R + "/proc")
+    cmd = os.path.join(BASE, "cmdline-pen")
+    with open(cmd, "w") as f:
+        f.write(CMDLINE_PEN)
+    liga(["--bind", cmd], R + "/proc/cmdline")
+    liga(["-t", "sysfs", "sysfs"], R + "/sys")
+    liga(["-t", "tmpfs", "-o", "mode=755", "tmpfs"], R + "/run")
+    liga(["-t", "tmpfs", "-o", "mode=1777", "tmpfs"], R + "/tmp")
+    os.makedirs(R + "/run/lock", exist_ok=True)
+    with open("/etc/resolv.conf", encoding="utf-8") as f:
+        dns = f.read()
+    rc = R + "/etc/resolv.conf"
+    if os.path.islink(rc):
+        alvo = os.readlink(rc)
+        alvo = os.path.normpath(os.path.join("/etc", alvo)) if not alvo.startswith("/") else alvo
+        if alvo.startswith("/run/"):
+            os.makedirs(os.path.dirname(R + alvo), exist_ok=True)
+            with open(R + alvo, "w", encoding="utf-8") as f:
+                f.write(dns)
+    pr = R + "/usr/sbin/policy-rc.d"
+    if not os.path.lexists(pr):
+        with open(pr, "w") as f:
+            f.write("#!/bin/sh\nexit 101\n")
+        os.chmod(pr, 0o755)
+        criados.append(pr)
+
+
+def limpa_chroot(montados, criados):
+    for f in criados:
+        try:
+            os.remove(f)
+        except OSError:
+            pass
+    for ponto in reversed(montados):
+        cod, _ = corre(["umount", ponto])
+        if cod != 0:
+            corre(["umount", "-l", ponto])
+    montados.clear()
+
+
+def no_chroot(R, args, avisa=None, erros=None):
+    """Runs a command inside the drive. With avisa, the lines of the drive's updater (@passo, @baixar, @instalar,
+    @ok, @erro) become events; its process group goes away with the helper (the window closed, a signal)."""
+    p = subprocess.Popen(["chroot", R, "/usr/bin/env", "-i", *AMBIENTE, *args], stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)
+    ESTADO["filho"] = p
+    saida = []
+    try:
+        for ln in p.stdout:
+            ln = ln.rstrip("\n")
+            saida.append(ln)
+            if avisa is None:
+                continue
+            if ln.startswith("@passo "):
+                avisa(tipo="passo", chave=ln.split()[1])
+            elif ln.startswith("@listas "):
+                x = ln.split(maxsplit=4)
+                if len(x) >= 4:
+                    avisa(tipo="listas", pct=float(x[1]), i=x[2], n=x[3])
+            elif ln.startswith("@baixar "):
+                # "@baixar pct done total speed eta i n package" (bytes, bytes/s, seconds; -1 unknown): all of it goes
+                # to the window, which shows it as Update LogBeamOS does (1.0.0-4~rc4)
+                x = ln.split(maxsplit=8)
+                if len(x) == 9:
+                    try:
+                        avisa(tipo="baixar", pct=float(x[1]), feito=int(x[2]), total=int(x[3]), vel=int(x[4]),
+                              eta=int(x[5]), i=x[6], n=x[7], pac=x[8])
+                    except ValueError:
+                        pass
+            elif ln.startswith("@instalar "):
+                x = ln.split(maxsplit=2)
+                if len(x) == 3:
+                    avisa(tipo="instalar", pct=float(x[1]), pac=x[2])
+            elif ln.startswith("@erro "):
+                erros.append(ln[len("@erro "):])
+            elif ln.startswith("@ok "):
+                avisa(tipo="ok", chave=ln.split()[1])
+        return p.wait(), saida
+    finally:
+        mata_filho()
+
+
+def mata_filho():
+    p, ESTADO["filho"] = ESTADO["filho"], None
+    if p is not None and p.poll() is None:
+        for s in (signal.SIGTERM, signal.SIGKILL):
+            try:
+                os.killpg(p.pid, s)
+                p.wait(timeout=20)
+                break
+            except (ProcessLookupError, subprocess.TimeoutExpired, PermissionError):
+                continue
+    mata_na_pen()
+
+
+def processos_na_pen():
+    """Every process whose root is the drive (chroot), whatever its process group: apt runs dpkg in a session of its
+    own, which the process group does not reach (test of 29/11/2026: the drive stayed busy after an interruption)."""
+    R = os.path.realpath(PONTOS["pen"])
+    res = []
+    for p in os.listdir("/proc"):
+        if p.isdigit() and int(p) != os.getpid():
+            try:
+                r = os.readlink("/proc/%s/root" % p)
+            except OSError:
+                continue
+            if r == R or r.startswith(R + "/"):
+                res.append(int(p))
+    return res
+
+
+def mata_na_pen():
+    import time
+    for s in (signal.SIGTERM, signal.SIGKILL):
+        pids = processos_na_pen()
+        if not pids:
+            return
+        for pid in pids:
+            try:
+                os.kill(pid, s)
+            except OSError:
+                pass
+        fim = time.time() + 15
+        while time.time() < fim and processos_na_pen():
+            time.sleep(0.5)
+
+
+def limpa_restos():
+    """Mounts left by a helper that died (the window killed, the drive taken out in the middle): unmounted before
+    opening again, unless another helper is running."""
+    eu = {os.getpid(), os.getppid()}
+    r = subprocess.run(["pgrep", "-f", "mobility-raiz"], capture_output=True, text=True).stdout.split()
+    if any(int(p) not in eu for p in r):
+        return
+    alvos = subprocess.run(["findmnt", "-rn", "-o", "TARGET"], capture_output=True, text=True).stdout.split()
+    restos = sorted((t for t in alvos if t == BASE or t.startswith(BASE + "/")), key=len, reverse=True)
+    if restos:
+        mata_na_pen()
+        for t in restos:
+            cod, _ = corre(["umount", t])
+            if cod != 0:
+                corre(["umount", "-l", t])
+    if os.path.exists("/dev/mapper/" + MAPA):
+        corre(["cryptsetup", "close", MAPA])
+
+
+def _retidos(status):
+    res, p = set(), None
+    try:
+        with open(status, encoding="utf-8", errors="replace") as f:
+            for ln in f:
+                if ln.startswith("Package: "):
+                    p = ln.split()[1]
+                elif ln.startswith("Status: hold") and p:
+                    res.add(p)
+    except OSError:
+        pass
+    return res
+
+
+def solta_restos(R):
+    """Packages held on the drive but not in its image: left by an update that was interrupted before releasing what it
+    holds while it runs (kernel, GRUB, shim, installer; test of 29/11/2026). Held, they would also be held on a system
+    installed from this drive. What the image itself holds (Wine) stays held."""
+    a_mais = sorted(_retidos(R + "/var/lib/dpkg/status") - _retidos(PONTOS["squash"] + "/var/lib/dpkg/status"))
+    if a_mais:
+        no_chroot(R, ["apt-mark", "unhold", *a_mais])
+
+
+def ve_pen():
+    """What the drive has to update, asked to the drive's own code (PROCURA_PEN); nothing is installed."""
+    R = PONTOS["pen"]
+    if R not in ESTADO["montados"] or PONTOS["dados"] not in ESTADO["montados"]:
+        raise m.ErroMobility("sem_pen")
+    if not os.path.isfile(R + AJ_PEN):
+        raise m.ErroMobility("sem_actualizar")
+    montados, criados = [], []
+    try:
+        prepara_chroot(R, montados, criados)
+        _cod, saida = no_chroot(R, ["python3", "-c", PROCURA_PEN])
+        for ln in saida:
+            if ln.startswith("JSON "):
+                return json.loads(ln[5:])
+        return {"radio": [], "sistema": {"n": 0, "tam": 0}, "erros": ["\n".join(saida[-4:])]}
+    finally:
+        mata_na_pen()
+        limpa_chroot(montados, criados)
+
+
+def actualiza_pen(avisa, radio=True, sistema=False):
+    """The drive updates itself with its own updater: first an interrupted installation is finished (a drive taken
+    out in the middle), then what the user chose: the operating system (which includes the radio packages) or only the
+    radio packages (LogBeamOS Update, LogBeam Uplink and TQSL among them); then, with the drive's code already updated,
+    its GitHub programs and Not1MM that have a new version. Flatpak stays for the drive itself."""
+    R = PONTOS["pen"]
+    if R not in ESTADO["montados"] or PONTOS["dados"] not in ESTADO["montados"]:
+        raise m.ErroMobility("sem_pen")            # the drive must be open by this helper
+    if not os.path.isfile(R + AJ_PEN):
+        raise m.ErroMobility("sem_actualizar")
+    livre = shutil.disk_usage(PONTOS["dados"]).free
+    if livre < LIVRE_MIN:
+        raise m.ErroMobility("espaco", "%d %d" % (LIVRE_MIN, livre))
+    montados, criados, erros = [], [], []
+    try:
+        prepara_chroot(R, montados, criados)
+        avisa(tipo="passo", chave="preparar")
+        # An installation interrupted in the middle (the drive taken out, the window closed): dpkg finishes what it
+        # had unpacked, and apt installs the dependencies left missing (test of 29/11/2026: without this, apt refused
+        # with "Unmet dependencies" and the drive stayed on the old version)
+        no_chroot(R, ["dpkg", "--configure", "-a"])
+        no_chroot(R, ["apt-get", "-y", "-q", "-o", "Dpkg::Options::=--force-confdef", "-o",
+                      "Dpkg::Options::=--force-confold", "-f", "install"])
+        solta_restos(R)
+        args = ["sistema", "radio"] if sistema else ["radio"] if radio else []
+        if args:
+            cod, _ = no_chroot(R, [AJ_PEN, *args], avisa, erros)
+            if cod != 0 and not erros:
+                erros.append("%s: %d" % (",".join(args), cod))
+        if radio:
+            cod, saida = no_chroot(R, ["python3", "-c", PROGRAMAS_PEN])
+            chaves = [ln.split()[1] for ln in saida if re.fullmatch(r"chave [a-z0-9]+", ln)]
+            if chaves:
+                cod, _ = no_chroot(R, [AJ_PEN, *chaves], avisa, erros)
+                if cod != 0 and not erros:
+                    erros.append("%s: %d" % (",".join(chaves), cod))
+    finally:
+        if montados:
+            try:
+                mata_na_pen()             # an interrupted updater first, then what it left held
+                solta_restos(R)
+            except Exception:
+                pass
+        limpa_chroot(montados, criados)
+        os.sync()
     return erros
 
 
@@ -183,8 +543,22 @@ def principal():
                         shutil.rmtree(trabalho, ignore_errors=True)
                     os.sync()
                     diz(ev="fim", resumo=resumo)
+                elif cmd == "ver_pen":
+                    pc, lp = lados(uid)
+                    if m.par(m.le_estado(pc), m.le_estado(lp)) != "igual":
+                        raise m.ErroMobility("nao_emparelhada")
+                    diz(ev="pen_pendentes", **ve_pen())
+                elif cmd == "actualizar_pen":
+                    pc, lp = lados(uid)
+                    if m.par(m.le_estado(pc), m.le_estado(lp)) != "igual":
+                        raise m.ErroMobility("nao_emparelhada")
+                    erros = actualiza_pen(lambda **d: diz(ev="act", **d), radio=bool(pedido.get("radio", True)),
+                                          sistema=bool(pedido.get("sistema", False)))
+                    ESTADO["pc"] = ESTADO["pen"] = None    # the drive's files changed: read both sides again
+                    pc, lp = lados(uid)
+                    diz(ev="pen_actualizada", erros=erros, versao=m.versao_update(lp))
                 elif cmd == "fechar":
-                    erros = fecha()
+                    erros = fecha(desligar=True)
                     diz(ev="fechada", erros=erros)
                     return 0
             except m.ErroMobility as e:
@@ -192,6 +566,7 @@ def principal():
             except Exception as e:  # anything unexpected: reported, and the session goes on
                 diz(ev="erro", codigo="interno", detalhe="%s: %s" % (type(e).__name__, e))
     finally:
+        mata_filho()
         if ESTADO["montados"] or ESTADO["mapa_nosso"]:
             fecha()
     return 0

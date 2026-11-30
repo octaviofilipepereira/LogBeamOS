@@ -53,6 +53,9 @@ TXT = {
         "fontes_erro1": "Uma fonte de pacotes falhou: veja os detalhes.",
         "fontes_erro": "{n} fontes de pacotes falharam: veja os detalhes.",
         "sessao": "Para concluir a actualização, termine a sessão e volte a entrar.",
+        "g_radio": "Programas de rádio", "pacotes_sis": "Pacotes do sistema",
+        "sem_versao": "Sem versão para este computador",
+        "kernel": "O LogBeamOS instalou um novo kernel do Linux ({v}). Reinicie o computador assim que possível.",
     },
     "en": {
         "titulo": "Update LogBeamOS", "sub": "Ham Radio Programs and operating system",
@@ -83,6 +86,9 @@ TXT = {
         "fontes_erro1": "One package source failed: see the details.",
         "fontes_erro": "{n} package sources failed: see the details.",
         "sessao": "To complete the update, log out and log in again.",
+        "g_radio": "Radio programs", "pacotes_sis": "System packages",
+        "sem_versao": "No version for this computer",
+        "kernel": "LogBeamOS installed a new Linux kernel ({v}). Restart the computer as soon as possible.",
     },
     "es": {
         "titulo": "Actualizar LogBeamOS", "sub": "Programas de Radioaficionado y sistema operativo",
@@ -113,6 +119,9 @@ TXT = {
         "fontes_erro1": "Una fuente de paquetes ha fallado: vea los detalles.",
         "fontes_erro": "{n} fuentes de paquetes han fallado: vea los detalles.",
         "sessao": "Para completar la actualización, cierre la sesión y vuelva a entrar.",
+        "g_radio": "Programas de radio", "pacotes_sis": "Paquetes del sistema",
+        "sem_versao": "Sin versión para este ordenador",
+        "kernel": "LogBeamOS ha instalado un nuevo kernel de Linux ({v}). Reinicie el ordenador lo antes posible.",
     },
     "fr": {
         "titulo": "Mettre à jour LogBeamOS", "sub": "Logiciels Radioamateur et système d'exploitation",
@@ -143,6 +152,9 @@ TXT = {
         "fontes_erro1": "Une source de paquets a échoué : voir les détails.",
         "fontes_erro": "{n} sources de paquets ont échoué : voir les détails.",
         "sessao": "Pour terminer la mise à jour, fermez la session et reconnectez-vous.",
+        "g_radio": "Logiciels radio", "pacotes_sis": "Paquets du système",
+        "sem_versao": "Pas de version pour cet ordinateur",
+        "kernel": "LogBeamOS a installé un nouveau noyau Linux ({v}). Redémarrez l'ordinateur dès que possible.",
     },
 }
 LINGUA = (os.environ.get("LANGUAGE") or os.environ.get("LANG") or "en")[:2]
@@ -227,7 +239,9 @@ def procura():
                 continue
             nova = lb.mais_recente(disp, inst)
             tam = (asset or {}).get("size") if nova else None
-            linhas.append((chave, nome, inst, disp or "", T["nova"] if nova else T["actualizado"], nova, tam))
+            # 1.0.0-4: no published release brings the file for this computer: said so, not "Up to date"
+            est = T["nova"] if nova else T["actualizado"] if disp else T["sem_versao"]
+            linhas.append((chave, nome, inst, disp or "", est, nova, tam))
         except Exception as e:
             linhas.append((chave, nome, inst, "", falha(e), False, None))
     # Not1MM
@@ -382,7 +396,7 @@ def janela():
     from gi.repository import GLib, GObject, Gtk, Pango
 
     # Colunas do modelo
-    C_CHAVE, C_MARC, C_ACTIVA, C_INCONS, C_NOME, C_INST, C_DISP, C_TAM, C_EST, C_COR, C_BYTES = range(11)
+    C_CHAVE, C_MARC, C_ACTIVA, C_INCONS, C_NOME, C_INST, C_DISP, C_TAM, C_EST, C_COR, C_BYTES, C_PESO = range(12)
 
     class Janela(Gtk.Window):
         def __init__(self):
@@ -416,8 +430,10 @@ def janela():
                 cab.pack_end(lv, False, False, 0)
             caixa.pack_start(cab, False, False, 0)
 
-            # chave, marcado, tem caixa, meio marcado, nome, instalada, disponível, tamanho, estado, cor, bytes
-            self.modelo = Gtk.TreeStore(str, bool, bool, bool, str, str, str, str, str, str, GObject.TYPE_INT64)
+            # chave, marcado, tem caixa, meio marcado, nome, instalada, disponível, tamanho, estado, cor, bytes, peso
+            # (weight of the name: bold for the two groups, 1.0.0-4)
+            self.modelo = Gtk.TreeStore(str, bool, bool, bool, str, str, str, str, str, str, GObject.TYPE_INT64,
+                                        GObject.TYPE_INT)
             self.vista = Gtk.TreeView(model=self.modelo)
             rt = Gtk.CellRendererToggle()
             rt.connect("toggled", self.ao_marcar)
@@ -431,6 +447,8 @@ def janela():
                 col = Gtk.TreeViewColumn(titulo, r, text=c)
                 if c == C_EST:
                     col.add_attribute(r, "foreground", C_COR)
+                if c == C_NOME:
+                    col.add_attribute(r, "weight", C_PESO)
                 col.set_min_width(larg)
                 col.set_resizable(True)
                 self.vista.append_column(col)
@@ -501,40 +519,57 @@ def janela():
             self.linhas, self.sistema = linhas, sistema
             self.opcionais = {x[0] for x in linhas if x[5] == "opcional"}
             self.modelo.clear()
+            # 1.0.0-4 (author, 29/11/2026): two fixed groups, always shown, "Radio programs" and "Operating system"
+            # (system packages, Flatpak, Cinnamon extensions). Before, the "Operating system" line went to the end of
+            # the list when everything was up to date, and Flatpak and the Cinnamon extensions were mixed with the radio
+            # programs. Inside each group the order of procura() stays (new versions first). A group opens only when it
+            # has something to update (author, 29/11/2026, after the test of 1.0.0-4~rc1): everything up to date shows
+            # just the two groups; the system packages stay closed, as before
+            grupos = {}
+            for g, titulo in (("radio", T["g_radio"]), ("sistema", T["sistema"])):
+                if any(grupo(x[0]) == g for x in linhas):
+                    grupos[g] = self.modelo.append(None, ["grupo:" + g, False, False, False, titulo, "", "", "", "",
+                                                          None, 0, 700])
             for chave, nome, inst, disp, est, nova, tam in linhas:
                 cor = "#58a6ff" if nova == "opcional" else "#2ea043" if nova else \
-                    ("#d29922" if est in (T["sem_rede"], T["erro"], T["limite"]) else "#8b949e")
-                it = self.modelo.append(None, [chave, nova is True, bool(nova), False, nome, inst or "—", disp or "—",
-                                               bytes_texto(tam), est, cor, tam or 0])
+                    ("#d29922" if est in (T["sem_rede"], T["erro"], T["limite"], T["sem_versao"]) else "#8b949e")
+                if chave == "sistema":
+                    nome = T["pacotes_sis"]
+                it = self.modelo.append(grupos[grupo(chave)], [chave, nova is True, bool(nova), False, nome,
+                                                               inst or "—", disp or "—", bytes_texto(tam), est, cor,
+                                                               tam or 0, 400])
                 if chave == "sistema":
                     for pac, i, n, t in sistema:
                         # Nos pacotes, a versão inteira (sem época): a diferença está muitas vezes só no sufixo
                         self.modelo.append(it, ["pac:" + pac, True, True, False, pac, i.split(":")[-1], n.split(":")[-1],
-                                                bytes_texto(t), T["nova"], "#2ea043", t or 0])
+                                                bytes_texto(t), T["nova"], "#2ea043", t or 0, 400])
+            com_nova = {grupo(x[0]) for x in linhas if x[5] is True}
+            for g, it in grupos.items():
+                if g in com_nova:
+                    self.vista.expand_row(self.modelo.get_path(it), False)
             self.estado.set_text((T["ha1"] if total == 1 else T["ha"].format(n=total)) if total else T["nada"])
             self.barra.set_fraction(0)
             self.detalhe.set_text("")
             self.actualiza_resumo()
             self.botoes(True)
 
-        def linhas_modelo(self):
-            """Todas as linhas com caixa de escolha: (iterador, chave)."""
+        def todas(self, pai=None):
+            """Every line of the list, at any depth (groups, lines, packages), in order."""
             res = []
-            it = self.modelo.get_iter_first()
+            it = self.modelo.iter_children(pai)
             while it:
-                if self.modelo[it][C_ACTIVA]:
-                    res.append((it, self.modelo[it][C_CHAVE]))
-                f = self.modelo.iter_children(it)
-                while f:
-                    res.append((f, self.modelo[f][C_CHAVE]))
-                    f = self.modelo.iter_next(f)
+                res.append(it)
+                res += self.todas(it)
                 it = self.modelo.iter_next(it)
             return res
 
+        def linhas_modelo(self):
+            """Todas as linhas com caixa de escolha: (iterador, chave)."""
+            return [(it, self.modelo[it][C_CHAVE]) for it in self.todas() if self.modelo[it][C_ACTIVA]]
+
         def acerta_sistema(self):
-            """A linha "Sistema operativo" fica marcada, desmarcada ou a meio, conforme os pacotes."""
-            it = self.modelo.get_iter_first()
-            while it:
+            """A linha dos pacotes do sistema fica marcada, desmarcada ou a meio, conforme os pacotes."""
+            for it in self.todas():
                 if self.modelo[it][C_CHAVE] == "sistema" and self.modelo.iter_has_child(it):
                     filhos = []
                     f = self.modelo.iter_children(it)
@@ -543,7 +578,6 @@ def janela():
                         f = self.modelo.iter_next(f)
                     self.modelo[it][C_MARC] = all(filhos)
                     self.modelo[it][C_INCONS] = any(filhos) and not all(filhos)
-                it = self.modelo.iter_next(it)
 
         def ao_marcar(self, _r, caminho):
             it = self.modelo.get_iter(caminho)
@@ -633,6 +667,7 @@ def janela():
             self.botoes(False)
             self.erros = 0
             self.reiniciar = False
+            self.kernel = ""          # new kernel installed and not yet in use (1.0.0-4)
             self.vu_antes = lb.versao_update()   # to know at the end whether the LogBeamOS Update itself was updated
             passos = len(args) + len(locais)
             self.feitos = 0
@@ -702,6 +737,8 @@ def janela():
                     self.escreve(t[1:])
                 elif t == "@reiniciar":
                     self.reiniciar = True
+                elif t.startswith("@kernel "):
+                    self.kernel = t.split()[1]
                 elif not t.startswith("@"):
                     self.escreve(t)
 
@@ -737,9 +774,14 @@ def janela():
                 msg = T["feito_erros"]
             else:
                 msg = T["feito"]
-            if self.reiniciar:
+            novo_update = codigo not in (126, 127) and lb.versao_update() != self.vu_antes
+            if self.kernel:
+                # 1.0.0-4: the new kernel by name ("6.14.0-38", without the flavour)
+                v = self.kernel[:-len("-generic")] if self.kernel.endswith("-generic") else self.kernel
+                msg += "\n" + T["kernel"].format(v=v)
+            elif self.reiniciar:
                 msg += "\n" + T["reiniciar"]
-            elif codigo not in (126, 127) and lb.versao_update() != self.vu_antes:
+            elif novo_update:
                 # The LogBeamOS Update itself was updated: say it here, after "Update finished." (0.9.0-1). The
                 # notification of the package comes at the same time: it waits until the update has really ended
                 msg += "\n" + T["sessao"]
@@ -747,6 +789,13 @@ def janela():
                                   buttons=Gtk.ButtonsType.OK, text=msg)
             d.run()
             d.destroy()
+            if novo_update and self.vu_antes:
+                # 1.0.0-4 (author, 29/11/2026): what is new and what was corrected since the version that was installed
+                try:
+                    subprocess.Popen(["logbeamos-novidades", "--desde", self.vu_antes], start_new_session=True,
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                except OSError:
+                    pass
             self.procurar()
 
         def ao_fechar(self, *_):

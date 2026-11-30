@@ -1,0 +1,148 @@
+#!/usr/bin/python3
+# Code & Powered by: Octávio Filipe Pereira Gonçalves / CT7BFV
+# © 2026 Octávio Filipe Pereira Gonçalves — Todos os direitos reservados
+# Licença GPL v3 (https://www.gnu.org/licenses/gpl-3.0.pt-br.html | https://www.gnu.org/licenses/gpl-3.0.html.en)
+# LogBeamOS: "What's new" window after an update of the LogBeamOS Update (1.0.0-4, author's decision of 29/11/2026: besides
+# the notice to log out, a window that explains what is new and what was corrected). The texts come with the package
+# (/usr/share/logbeamos/novidades.json, the same as the site's news page), so it works without Internet.
+#   --desde VERSION   at the end of an update (Update LogBeamOS): the entries newer than VERSION
+#   --sessao          at login (autostart): only if this user has not seen the installed version yet. The version
+#                     seen last is kept in ~/.local/share/logbeamos/novidades-vistas; without it, the version that the
+#                     update replaced (/var/lib/logbeamos/update-anterior, written by the package), and without both
+#                     (new installation) nothing is shown.
+# A test version ("1.0.0-4~rc1") shows the entry of the version it prepares ("1.0.0-4").
+import json
+import os
+import subprocess
+import sys
+
+DADOS = "/usr/share/logbeamos/novidades.json"
+VERSAO = "/usr/share/logbeamos/versao-update"
+VISTAS = os.path.expanduser("~/.local/share/logbeamos/novidades-vistas")
+ANTERIOR = "/var/lib/logbeamos/update-anterior"
+ICONE = "/usr/share/logbeamos/actualizar.png"
+
+TXT = {
+    "pt": {"titulo": "O que há de novo no LogBeamOS", "sub": "Novidades e correcções desde a versão {v}",
+           "site": "Novidades de cada versão, no site", "fechar": "Fechar"},
+    "en": {"titulo": "What's new in LogBeamOS", "sub": "New features and corrections since version {v}",
+           "site": "What's new in each version, on the website", "fechar": "Close"},
+    "es": {"titulo": "Novedades de LogBeamOS", "sub": "Novedades y correcciones desde la versión {v}",
+           "site": "Novedades de cada versión, en el sitio web", "fechar": "Cerrar"},
+    "fr": {"titulo": "Nouveautés de LogBeamOS", "sub": "Nouveautés et corrections depuis la version {v}",
+           "site": "Nouveautés de chaque version, sur le site", "fechar": "Fermer"},
+}
+LINGUA = (os.environ.get("LANGUAGE") or os.environ.get("LANG") or "en")[:2]
+if LINGUA not in TXT:
+    LINGUA = "en"
+T = TXT[LINGUA]
+
+
+def le(caminho):
+    try:
+        with open(caminho, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def maior(a, b):
+    """dpkg order: is version a newer than b?"""
+    return subprocess.run(["dpkg", "--compare-versions", a, "gt", b]).returncode == 0
+
+
+def marca_vista(versao):
+    try:
+        os.makedirs(os.path.dirname(VISTAS), exist_ok=True)
+        with open(VISTAS + ".novo", "w", encoding="utf-8") as f:
+            f.write(versao + "\n")
+        os.replace(VISTAS + ".novo", VISTAS)
+    except OSError:
+        pass
+
+
+def entradas(desde, actual):
+    """The entries newer than "desde" and not newer than the installed version (without its "~rcN")."""
+    alvo = actual.split("~")[0]
+    try:
+        with open(DADOS, encoding="utf-8") as f:
+            todas = json.load(f)
+    except (OSError, ValueError):
+        return []
+    return [e for e in todas if maior(e["v"], desde) and not maior(e["v"], alvo)]
+
+
+def janela(lista, desde):
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import GLib, Gtk
+    w = Gtk.Window(title=T["titulo"])
+    w.set_default_size(780, 560)
+    w.set_border_width(14)
+    if os.path.exists(ICONE):
+        w.set_icon_from_file(ICONE)
+    caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    w.add(caixa)
+    cab = Gtk.Box(spacing=12)
+    if os.path.exists(ICONE):
+        from gi.repository import GdkPixbuf
+        cab.pack_start(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(ICONE, 48, 48)), False, False, 0)
+    tit = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    l = Gtk.Label(xalign=0)
+    l.set_markup(f"<span size='x-large' weight='bold'>{GLib.markup_escape_text(T['titulo'])}</span>")
+    tit.pack_start(l, False, False, 0)
+    tit.pack_start(Gtk.Label(label=T["sub"].format(v=desde), xalign=0), False, False, 0)
+    cab.pack_start(tit, True, True, 0)
+    caixa.pack_start(cab, False, False, 0)
+    partes = []
+    for e in lista:
+        cabeca = f"LogBeamOS {e['imagem']}" if e.get("imagem") else f"LogBeamOS Update {e['v']}"
+        partes.append(f"<b>{GLib.markup_escape_text(cabeca)}</b>  <span foreground='#8b949e'>"
+                      f"{GLib.markup_escape_text(e.get('data', ''))}</span>")
+        for t in e["itens"].get(LINGUA) or e["itens"]["en"]:
+            partes.append("•  " + GLib.markup_escape_text(t))
+        partes.append("")
+    texto = Gtk.Label(xalign=0, yalign=0, wrap=True, selectable=True)
+    texto.set_markup("\n".join(partes).strip())
+    texto.set_line_wrap(True)
+    rol = Gtk.ScrolledWindow(vexpand=True)
+    vp = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, border_width=6)
+    vp.pack_start(texto, False, False, 0)
+    rol.add(vp)
+    caixa.pack_start(rol, True, True, 0)
+    bot = Gtk.Box(spacing=8)
+    sufixo = "" if LINGUA == "pt" else f"?hl={LINGUA}"
+    bot.pack_start(Gtk.LinkButton(uri=f"https://logbeam.org/logbeamos/novidades/{sufixo}", label=T["site"]),
+                   False, False, 0)
+    b = Gtk.Button(label=T["fechar"])
+    b.connect("clicked", lambda *_: w.close())
+    bot.pack_end(b, False, False, 0)
+    caixa.pack_start(bot, False, False, 0)
+    w.connect("destroy", Gtk.main_quit)
+    w.show_all()
+    Gtk.main()
+
+
+def main():
+    actual = le(VERSAO)
+    if not actual:
+        return
+    if len(sys.argv) > 2 and sys.argv[1] == "--desde":
+        desde = sys.argv[2]
+    elif len(sys.argv) > 1 and sys.argv[1] == "--sessao":
+        desde = le(VISTAS) or le(ANTERIOR)
+        if not desde:          # a new installation: nothing to show, from now on this version counts as seen
+            marca_vista(actual)
+            return
+    else:
+        sys.exit("uso: logbeamos-novidades --desde VERSÃO | --sessao")
+    if not maior(actual, desde):
+        return
+    lista = entradas(desde, actual)
+    marca_vista(actual)
+    if lista:
+        janela(lista, desde)
+
+
+if __name__ == "__main__":
+    main()

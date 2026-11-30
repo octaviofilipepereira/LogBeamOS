@@ -251,7 +251,11 @@ def junta(anterior):
         "$ tail /var/log/apt/history.log\n" + le("/var/log/apt/history.log", 60),
         cmd("dpkg", "--audit"),
         "$ apt sources with logbeam\n" + corre(["sh", "-c", "grep -rhs logbeam /etc/apt/sources.list /etc/apt/sources.list.d/ | grep -v '^#'"], 5),
-        cmd("flatpak", "list", "--app", "--columns=application,version,installation", tempo=20))
+        cmd("flatpak", "list", "--app", "--columns=application,version,installation", tempo=20),
+        # 1.0.0-4: the log of the LogBeamOS Mobility window (versions of the PC and the drive in each analysis, what
+        # the drive had to update, errors inside the window)
+        "$ tail ~/.cache/logbeamos/mobility.log (LogBeamOS Mobility)\n"
+        + le(os.path.join(CASA, ".cache", "logbeamos", "mobility.log"), 60))
     sec("7. System log: warnings and errors since this start",
         cmd("journalctl", "-b", "-p", "warning", "--no-pager", "-n", "300", "-o", "short", tempo=30),
         "$ tail ~/.xsession-errors\n" + le(os.path.join(CASA, ".xsession-errors"), 80),

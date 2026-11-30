@@ -8,7 +8,7 @@
 
 *Distribuição Linux para radioamadores*
 
-Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-3).
+Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-4).
 
 **Português** · [English](manual-en.md) · [Español](manual-es.md) · [Français](manual-fr.md)
 
@@ -26,7 +26,7 @@ Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-3).
 
 - O LogBeamOS arranca da pen sem instalar nada no computador. No primeiro arranque é perguntado se quer um utilizador e uma password próprios; sem eles, a sessão abre sozinha.
 - O que fizer na pen (definições, registos, ficheiros) fica guardado nela e continua lá no arranque seguinte.
-- No ambiente de trabalho: a pasta **Programas Radioamador** (todos os programas), **Rádio e Equipamento**, **Actualizar LogBeamOS**, **Gestor de Programas LogBeamOS**, **LogBeam Uplink** e este manual. Os programas estão também no menu, no grupo *Rádio Amador*.
+- No ambiente de trabalho: a pasta **Programas Radioamador** (todos os programas), **Rádio e Equipamento**, **Actualizar LogBeamOS**, **Gestor de Programas LogBeamOS**, **LogBeamOS Mobility**, **LogBeam Uplink** e este manual. Os programas estão também no menu, no grupo *Rádio Amador*.
 - Para desligar: menu → botão vermelho. Não retire a pen com o LogBeamOS ligado.
 
 ## 2. Ligar o rádio
@@ -82,26 +82,42 @@ Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-3).
 
 - O **Actualizar LogBeamOS** mostra os programas de rádio e o sistema operativo, com a versão instalada, a disponível e o tamanho a descarregar.
 - O **LogBeamOS Update** (este Actualizar, o **Rádio e Equipamento** e este manual) e o **LogBeam Uplink** também se actualizam aqui. Vêm do repositório do LogBeamOS em logbeam.org, que é assinado. A versão do LogBeamOS e a do LogBeamOS Update aparecem no topo da janela.
-- Também actualiza as aplicações Flatpak e as extensões do Cinnamon. No LogBeamOS instalado no disco, retira os núcleos (kernels) antigos: ficam o que está em uso e o mais recente.
+- Também actualiza as aplicações Flatpak e as extensões do Cinnamon. No LogBeamOS instalado no disco, retira os kernels antigos: ficam o que está em uso e o mais recente.
 - Cada versão nova do LogBeamOS chega também por aqui, sem ser preciso reinstalar. Só o que faz parte do arranque da pen exige gravá-la de novo. As novidades de cada versão estão em [logbeam.org/logbeamos/novidades](https://logbeam.org/logbeamos/novidades/).
-- Marque o que quer actualizar. Cada programa tem a sua caixa; o *Sistema operativo* abre-se na seta e cada pacote também se escolhe. Atalhos: *Rádio*, *Sistema*, *Tudo*, *Nada*.
+- A lista tem dois grupos: *Programas de rádio* e *Sistema operativo* (os pacotes do sistema, o Flatpak e as extensões do Cinnamon). Marque o que quer actualizar; os *Pacotes do sistema* abrem-se na seta e cada pacote também se escolhe. Atalhos: *Rádio*, *Sistema*, *Tudo*, *Nada*.
 - Carregue em *Actualizar os marcados*. Durante a actualização é mostrado o que está a ser descarregado, os MB, a velocidade e o tempo que falta.
+- Se for instalado um novo kernel do Linux, no fim é dito qual é: reinicie o computador assim que possível.
+- Depois de uma actualização do LogBeamOS, abre uma janela com o que há de novo e o que foi corrigido. Se não a viu, abre na entrada seguinte na sessão.
 - O N1MM+, o Log4OM e o GridTracker2 actualizam-se sozinhos.
 - Na pen não é pedida password; no LogBeamOS instalado, é pedida a do utilizador.
 - Dez minutos depois de entrar na sessão, se houver actualizações, aparece um aviso.
 
 ## 6. O mesmo ambiente no PC e na pen (LogBeamOS Mobility)
 
-- O **LogBeamOS Mobility** mantém iguais o LogBeamOS instalado no PC e a pen do LogBeamOS: as definições e os dados dos programas, os logbooks e os documentos. O que mudou no PC passa para a pen, e o que mudou na pen passa para o PC.
-- Funciona no LogBeamOS instalado no PC, com a pen ligada (sem arrancar por ela). Ao carregar em *Continuar*, é pedida a password do utilizador do PC; se os dados da pen estiverem protegidos por password, é pedida também a da pen.
-- Cada programa tem uma linha com o que mudou desde a última sincronização: *Mudou no PC*, *Mudou na pen* ou *Mudou nos dois dispositivos*. Marque os que quer sincronizar e carregue em *Sincronizar*. As caixas marcadas ficam guardadas para a vez seguinte.
-- Se o mesmo ficheiro mudou no PC e na pen, a linha aparece desmarcada: escolha *Fica o do PC* ou *Fica o da pen*. A outra versão fica guardada nas cópias de segurança.
-- Os QSOs dos logbooks juntam-se: os novos de cada dispositivo passam para o outro, e um QSO apagado num dispositivo é apagado também no outro. É assim no WSJT-X, no JTDX, no JS8Call, no Fldigi, no N1MM+, no Log4OM, no Not1MM, no CQRLOG e no KLog.
+Quem tem o LogBeamOS instalado no PC de casa e leva a pen do LogBeamOS para fora (em portátil, numa activação, no radioclube) passa a ter nos dois o mesmo ambiente: as definições dos programas, os logbooks e os documentos.
+
+O que se faz fora chega ao PC no regresso, e o que muda no PC vai para a pen antes de sair.
+
+**Onde funciona:** no LogBeamOS instalado no PC, com a pen do LogBeamOS ligada. Se se arrancar pela pen, não sincroniza e pede para arrancar o LogBeamOS instalado no PC.
+
+**Como funciona:** a janela mostra a lista dos programas, cada um com o que mudou desde a última sincronização: no PC, na pen ou nos dois dispositivos. Marcam-se os programas a sincronizar (por exemplo, o N1MM+ sim e o WSJT-X não), e a escolha fica guardada para a vez seguinte. Se o mesmo ficheiro mudou no PC e na pen, escolhe-se qual fica, e o outro é guardado numa cópia de segurança.
+
+**Os QSOs não se perdem:** no WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG e KLog, os logbooks não são copiados um por cima do outro, juntam-se. Os QSOs novos de cada dispositivo passam para o outro, e um QSO apagado num dispositivo é apagado também no outro.
+
+### Ao sincronizar
+
+- O LogBeamOS Mobility só reconhece pens do LogBeamOS. Uma pen que nunca arrancou tem de arrancar uma vez antes, para criar a parte onde guarda os dados.
+- No LogBeamOS instalado, a partição dos dados da pen não abre sozinha quando se liga a pen: só o LogBeamOS Mobility a abre.
 - Os programas têm de estar fechados no PC, incluindo o LogBeam Uplink.
-- Antes de substituir ou apagar um ficheiro, é guardada uma cópia em `~/.local/share/logbeamos/mobility/backups`, no PC e na pen. Ficam as cópias das 5 últimas sincronizações.
-- A primeira sincronização emparelha o PC e a pen. Se a pen tiver sido sincronizada com outro PC, é pedida confirmação.
+- Ao carregar em *Continuar*, é pedida a password do utilizador do PC; se os dados da pen estiverem protegidos por password, é pedida também a da pen.
+- Cada linha diz *Mudou no PC*, *Mudou na pen* ou *Mudou nos dois dispositivos*. Marque os programas que quer sincronizar e carregue em *Sincronizar*.
+- Quando o mesmo ficheiro mudou nos dois dispositivos, a linha aparece desmarcada: escolha *Fica o do PC* ou *Fica o da pen*.
+- Antes de substituir ou apagar um ficheiro, é guardada uma cópia em `~/.local/share/logbeamos/mobility/backups`, no dispositivo onde o ficheiro é substituído ou apagado. Ficam as cópias das 5 últimas sincronizações.
+- A primeira sincronização emparelha o PC e a pen. Se a pen nunca tiver sido sincronizada com este PC, ou tiver sido sincronizada com outro PC, é pedida confirmação.
+- Os nomes de utilizador do PC e da pen podem ser diferentes: os caminhos das pastas são acertados ao copiar.
 - O Firefox e o TQSL (que tem o certificado e a chave do LoTW) vêm desmarcados: marque-os se os quiser levar na pen.
-- No fim, espere pela mensagem *Pode retirar a pen* antes de a retirar.
+- Se a pen tiver um LogBeamOS Update mais antigo do que o PC, a janela avisa: carregue em *Actualizar a pen* antes de sincronizar. Escolha o que actualizar: *LogBeamOS e programas de rádio* (minutos) e, se quiser, também o *Sistema operativo* (numa pen pode demorar mais de uma hora). A pen é actualizada pela Internet deste PC (o kernel e o arranque da pen não mudam). Só funciona numa pen já sincronizada com este PC; não a retire até ao fim.
+- No fim, a pen é desligada: espere pela mensagem *Pode retirar a pen* antes de a retirar.
 
 ## 7. Instalar ao lado do Windows
 

@@ -35,7 +35,7 @@
 <ul>
   <li>LogBeamOS démarre sur la clé USB sans rien installer sur l'ordinateur. Au premier démarrage, il est demandé si vous voulez votre propre utilisateur et mot de passe ; sans eux, la session s'ouvre toute seule.</li>
   <li>Ce que vous faites sur la clé (réglages, journaux, fichiers) y reste enregistré et s'y retrouve au démarrage suivant.</li>
-  <li>Sur le bureau : le dossier <strong>Logiciels Radioamateur</strong> (tous les logiciels), <strong>Radio et Matériel</strong>, <strong>Mettre à jour LogBeamOS</strong>, <strong>Gestionnaire de logiciels LogBeamOS</strong>, <strong>LogBeam Uplink</strong> et ce manuel. Les logiciels sont aussi dans le menu, dans le groupe <em>Radio amateur</em>.</li>
+  <li>Sur le bureau : le dossier <strong>Logiciels Radioamateur</strong> (tous les logiciels), <strong>Radio et Matériel</strong>, <strong>Mettre à jour LogBeamOS</strong>, <strong>Gestionnaire de logiciels LogBeamOS</strong>, <strong>LogBeamOS Mobility</strong>, <strong>LogBeam Uplink</strong> et ce manuel. Les logiciels sont aussi dans le menu, dans le groupe <em>Radio amateur</em>.</li>
   <li>Pour éteindre : menu → bouton rouge. Ne retirez pas la clé pendant que LogBeamOS fonctionne.</li>
 </ul>
 <p><a class="botao" href="logbeamos:programas">Ouvrir les Logiciels Radioamateur</a></p>
@@ -105,8 +105,10 @@
   <li><strong>LogBeamOS Update</strong> (cet outil de mise à jour, <strong>Radio et Matériel</strong> et ce manuel) et <strong>LogBeam Uplink</strong> se mettent aussi à jour ici. Ils viennent du dépôt de LogBeamOS sur logbeam.org, qui est signé. La version de LogBeamOS et celle de LogBeamOS Update sont affichées en haut de la fenêtre.</li>
   <li>Il met aussi à jour les applications Flatpak et les extensions de Cinnamon. Sur un LogBeamOS installé sur le disque, il retire les anciens noyaux : restent celui en cours d'utilisation et le plus récent.</li>
   <li>Chaque nouvelle version de LogBeamOS arrive aussi par ici, sans réinstallation. Seul ce qui fait partie du démarrage de la clé USB demande de la graver à nouveau. Les nouveautés de chaque version sont sur <a href="https://logbeam.org/logbeamos/novidades/?hl=fr">logbeam.org/logbeamos/novidades</a>.</li>
-  <li>Cochez ce que vous voulez mettre à jour. Chaque logiciel a sa case ; le <em>Système d'exploitation</em> s'ouvre avec la flèche et chaque paquet peut aussi être choisi. Raccourcis : <em>Radio</em>, <em>Système</em>, <em>Tout</em>, <em>Rien</em>.</li>
+  <li>La liste a deux groupes : <em>Logiciels radio</em> et <em>Système d'exploitation</em> (les paquets du système, Flatpak et les extensions de Cinnamon). Cochez ce que vous voulez mettre à jour ; les <em>Paquets du système</em> s'ouvrent avec la flèche et chaque paquet peut aussi être choisi. Raccourcis : <em>Radio</em>, <em>Système</em>, <em>Tout</em>, <em>Rien</em>.</li>
   <li>Cliquez sur <em>Mettre à jour la sélection</em>. Pendant la mise à jour s'affichent ce qui est téléchargé, les Mo, la vitesse et le temps restant.</li>
+  <li>Si un nouveau noyau Linux est installé, la fin de la mise à jour indique lequel : redémarrez l'ordinateur dès que possible.</li>
+  <li>Après une mise à jour de LogBeamOS, une fenêtre s'ouvre avec les nouveautés et ce qui a été corrigé. Si vous ne l'avez pas vue, elle s'ouvre à la connexion suivante.</li>
   <li>N1MM+, Log4OM et GridTracker2 se mettent à jour tout seuls.</li>
   <li>Sur la clé USB, aucun mot de passe n'est demandé ; sur LogBeamOS installé, celui de l'utilisateur est demandé.</li>
   <li>Dix minutes après l'ouverture de la session, un avis apparaît s'il y a des mises à jour.</li>
@@ -116,17 +118,25 @@
 
 <section id="mobility">
 <h2>6. Le même environnement sur le PC et sur la clé USB (LogBeamOS Mobility)</h2>
+<p>Si LogBeamOS est installé sur le PC de la maison et que la clé USB LogBeamOS part en déplacement (en portable, en activation, au radio-club), les deux ont désormais le même environnement : les réglages des logiciels, les carnets de trafic et les documents.</p>
+<p>Ce qui est fait en déplacement arrive sur le PC au retour, et ce qui change sur le PC passe sur la clé avant le départ.</p>
+<p><strong>Où il fonctionne :</strong> sur le LogBeamOS installé sur le PC, avec la clé USB LogBeamOS branchée. Démarré depuis la clé, il ne synchronise pas et demande de démarrer le LogBeamOS installé sur le PC.</p>
+<p><strong>Comment il fonctionne :</strong> la fenêtre affiche la liste des logiciels, chacun avec ce qui a changé depuis la dernière synchronisation : sur le PC, sur la clé ou sur les deux appareils. On coche les logiciels à synchroniser (par exemple, N1MM+ oui et WSJT-X non), et le choix est retenu pour la fois suivante. Si le même fichier a changé sur le PC et sur la clé, on choisit celui qui reste, et l'autre est conservé dans une copie de sécurité.</p>
+<p><strong>Aucun QSO n'est perdu :</strong> dans WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG et KLog, les carnets de trafic ne sont pas copiés l'un sur l'autre : ils sont réunis. Les nouveaux QSO de chaque appareil passent sur l'autre, et un QSO supprimé sur un appareil est aussi supprimé sur l'autre.</p>
+<h3>Lors de la synchronisation</h3>
 <ul>
-  <li><strong>LogBeamOS Mobility</strong> garde identiques le LogBeamOS installé sur le PC et la clé USB LogBeamOS : les réglages et les données des logiciels, les carnets de trafic et les documents. Ce qui a changé sur le PC passe sur la clé, et ce qui a changé sur la clé passe sur le PC.</li>
-  <li>Il fonctionne sur le LogBeamOS installé sur le PC, avec la clé branchée (sans démarrer dessus). En cliquant sur <em>Continuer</em>, le mot de passe de l'utilisateur du PC est demandé ; si les données de la clé sont protégées par un mot de passe, celui de la clé est aussi demandé.</li>
-  <li>Chaque logiciel a une ligne avec ce qui a changé depuis la dernière synchronisation : <em>Changé sur le PC</em>, <em>Changé sur la clé</em> ou <em>Changé sur les deux appareils</em>. Cochez ceux à synchroniser et cliquez sur <em>Synchroniser</em>. Les cases cochées sont retenues pour la fois suivante.</li>
-  <li>Si le même fichier a changé sur le PC et sur la clé, la ligne apparaît décochée : choisissez <em>Garder celui du PC</em> ou <em>Garder celui de la clé</em>. L'autre version est conservée dans les copies de sécurité.</li>
-  <li>Les QSO des carnets de trafic sont réunis : les nouveaux de chaque appareil passent sur l'autre, et un QSO supprimé sur un appareil est aussi supprimé sur l'autre. C'est le cas pour WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG et KLog.</li>
+  <li>LogBeamOS Mobility ne reconnaît que les clés USB LogBeamOS. Une clé qui n'a jamais démarré doit démarrer une fois avant, pour créer la partie où elle garde ses données.</li>
+  <li>Sur le LogBeamOS installé, la partition des données de la clé ne s'ouvre pas toute seule quand on branche la clé : seul LogBeamOS Mobility l'ouvre.</li>
   <li>Les logiciels doivent être fermés sur le PC, LogBeam Uplink compris.</li>
-  <li>Avant qu'un fichier soit remplacé ou supprimé, une copie est conservée dans <code>~/.local/share/logbeamos/mobility/backups</code>, sur le PC et sur la clé. Les copies des 5 dernières synchronisations sont conservées.</li>
-  <li>La première synchronisation associe le PC et la clé. Si la clé a été synchronisée avec un autre PC, une confirmation est demandée.</li>
+  <li>En cliquant sur <em>Continuer</em>, le mot de passe de l'utilisateur du PC est demandé ; si les données de la clé sont protégées par un mot de passe, celui de la clé est aussi demandé.</li>
+  <li>Chaque ligne indique <em>Changé sur le PC</em>, <em>Changé sur la clé</em> ou <em>Changé sur les deux appareils</em>. Cochez les logiciels à synchroniser et cliquez sur <em>Synchroniser</em>.</li>
+  <li>Quand le même fichier a changé sur les deux appareils, la ligne apparaît décochée : choisissez <em>Garder celui du PC</em> ou <em>Garder celui de la clé</em>.</li>
+  <li>Avant qu'un fichier soit remplacé ou supprimé, une copie est conservée dans <code>~/.local/share/logbeamos/mobility/backups</code>, sur l'appareil où le fichier est remplacé ou supprimé. Les copies des 5 dernières synchronisations sont conservées.</li>
+  <li>La première synchronisation associe le PC et la clé. Si la clé n'a jamais été synchronisée avec ce PC, ou a été synchronisée avec un autre PC, une confirmation est demandée.</li>
+  <li>Les noms d'utilisateur du PC et de la clé peuvent être différents : les chemins des dossiers sont ajustés lors de la copie.</li>
   <li>Firefox et TQSL (qui contient le certificat et la clé privée de LoTW) sont décochés : cochez-les pour les emporter sur la clé.</li>
-  <li>À la fin, attendez le message <em>Vous pouvez retirer la clé USB</em> avant de la retirer.</li>
+  <li>Si la clé a un LogBeamOS Update plus ancien que le PC, la fenêtre l'indique : cliquez sur <em>Mettre à jour la clé</em> avant de synchroniser. Choisissez ce qu'il faut mettre à jour : <em>LogBeamOS et logiciels radio</em> (quelques minutes) et, si vous le souhaitez, aussi le <em>Système d'exploitation</em> (sur une clé USB, cela peut prendre plus d'une heure). La clé est mise à jour par la connexion Internet de ce PC (le noyau et le démarrage de la clé ne changent pas). Cela ne fonctionne que sur une clé déjà synchronisée avec ce PC ; ne la retirez pas avant la fin.</li>
+  <li>À la fin, la clé est éteinte : attendez le message <em>Vous pouvez retirer la clé USB</em> avant de la retirer.</li>
 </ul>
 <p><a class="botao" href="logbeamos:mobility">Ouvrir LogBeamOS Mobility</a></p>
 </section>

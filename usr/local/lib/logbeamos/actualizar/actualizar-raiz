@@ -466,6 +466,15 @@ def main():
         except Exception as e:  # um programa com problemas não impede os outros
             diz(f"@erro {c} {str(e).splitlines()[-1] if str(e) else type(e).__name__}")
     identidade()
+    # 1.0.0-4: a new kernel installed and not yet in use is said by name, and it also sets the usual flag (so that the
+    # window of 1.0.0-3, still open during the update to 1.0.0-4, says at least that a restart is needed)
+    k = lb.kernel_novo()
+    if k:
+        diz(f"@kernel {k}")
+        try:
+            open("/var/run/reboot-required", "a").close()
+        except OSError:
+            pass
     if os.path.exists("/var/run/reboot-required"):
         diz("@reiniciar")
     diz("@fim")

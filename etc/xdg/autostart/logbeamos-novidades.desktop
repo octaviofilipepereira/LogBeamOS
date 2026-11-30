@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=LogBeamOS what's new
+Exec=logbeamos-novidades --sessao
+NoDisplay=true
+X-GNOME-Autostart-Delay=8

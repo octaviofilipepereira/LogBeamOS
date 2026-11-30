@@ -8,7 +8,7 @@
 
 *Linux distribution for radio amateurs*
 
-This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-3).
+This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-4).
 
 [Português](manual-pt.md) · **English** · [Español](manual-es.md) · [Français](manual-fr.md)
 
@@ -26,7 +26,7 @@ This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-3).
 
 - LogBeamOS starts from the USB drive without installing anything on the computer. On the first start you are asked whether you want your own user and password; without them, the session opens by itself.
 - What you do on the USB drive (settings, logs, files) is kept on it and is still there the next time you start.
-- On the desktop: the **Ham Radio Programs** folder (every program), **Radio and Equipment**, **Update LogBeamOS**, **LogBeamOS Software Manager**, **LogBeam Uplink** and this manual. The programs are also in the menu, in the *Hamradio* group.
+- On the desktop: the **Ham Radio Programs** folder (every program), **Radio and Equipment**, **Update LogBeamOS**, **LogBeamOS Software Manager**, **LogBeamOS Mobility**, **LogBeam Uplink** and this manual. The programs are also in the menu, in the *Hamradio* group.
 - To switch off: menu → red button. Do not remove the USB drive while LogBeamOS is running.
 
 ## 2. Connecting the radio
@@ -84,24 +84,40 @@ This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-3).
 - **LogBeamOS Update** (this updater, **Radio and Equipment** and this manual) and **LogBeam Uplink** are also updated here. They come from the LogBeamOS repository at logbeam.org, which is signed. The LogBeamOS version and the LogBeamOS Update version are shown at the top of the window.
 - It also updates Flatpak applications and Cinnamon extensions. On a LogBeamOS installed on disk, it removes the old kernels: the one in use and the most recent one stay.
 - Each new version of LogBeamOS also arrives here, with no need to reinstall. Only what belongs to the start-up of the USB drive requires writing the drive again. What each version brings is listed at [logbeam.org/logbeamos/novidades](https://logbeam.org/logbeamos/novidades/?hl=en).
-- Tick what you want to update. Each program has its own box; *Operating system* opens with the arrow and each package can be chosen too. Shortcuts: *Radio*, *System*, *All*, *None*.
+- The list has two groups: *Radio programs* and *Operating system* (the system packages, Flatpak and the Cinnamon extensions). Tick what you want to update; *System packages* opens with the arrow and each package can be chosen too. Shortcuts: *Radio*, *System*, *All*, *None*.
 - Press *Update selected*. While updating, it shows what is being downloaded, the MB, the speed and the time left.
+- If a new Linux kernel is installed, the end of the update says which one: restart the computer as soon as possible.
+- After a LogBeamOS update, a window opens with what is new and what was corrected. If you did not see it, it opens at the next login.
 - N1MM+, Log4OM and GridTracker2 update themselves.
 - On the USB drive no password is asked; on an installed LogBeamOS, the user's password is asked.
 - Ten minutes after logging in, a notice appears if there are updates.
 
 ## 6. The same environment on the PC and on the USB drive (LogBeamOS Mobility)
 
-- **LogBeamOS Mobility** keeps the LogBeamOS installed on the PC and the LogBeamOS USB drive the same: the programs' settings and data, the logbooks and the documents. What changed on the PC goes to the drive, and what changed on the drive goes to the PC.
-- It works on the LogBeamOS installed on the PC, with the drive connected (without starting from it). When you click *Continue*, the password of the PC's user is asked; if the drive's data is protected by a password, the drive's one is asked too.
-- Each program has a line with what changed since the last synchronisation: *Changed on the PC*, *Changed on the drive* or *Changed on both devices*. Tick the ones to synchronise and click *Synchronise*. The ticked boxes are remembered for next time.
-- If the same file changed on the PC and on the drive, the line starts unticked: choose *Keep the PC's* or *Keep the drive's*. The other version is kept in the backups.
-- The QSOs of the logbooks are joined: the new ones of each device go to the other, and a QSO deleted on one device is deleted on the other too. This is so for WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG and KLog.
+If you have LogBeamOS installed on your home PC and take the LogBeamOS USB drive away (operating portable, on an activation, at the radio club), you now have the same environment on both: the programs' settings, the logbooks and the documents.
+
+What you do away reaches the PC when you return, and what changes on the PC goes to the drive before you leave.
+
+**Where it works:** on the LogBeamOS installed on the PC, with the LogBeamOS USB drive connected. Started from the drive, it does not synchronise and asks you to start the LogBeamOS installed on the PC.
+
+**How it works:** the window lists the programs, each with what changed since the last synchronisation: on the PC, on the drive or on both devices. You tick the programs to synchronise (for example, N1MM+ yes and WSJT-X no), and the choice is remembered for next time. If the same file changed on the PC and on the drive, you choose which one stays, and the other is kept in a backup.
+
+**No QSO is lost:** in WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG and KLog, the logbooks are not copied over each other: they are joined. The new QSOs of each device go to the other, and a QSO deleted on one device is deleted on the other too.
+
+### When synchronising
+
+- LogBeamOS Mobility only recognises LogBeamOS USB drives. A drive that never started must start once first, to create the part where it keeps its data.
+- On the installed LogBeamOS, the drive's data partition does not open by itself when the drive is connected: only LogBeamOS Mobility opens it.
 - The programs must be closed on the PC, LogBeam Uplink included.
-- Before a file is replaced or deleted, a copy is kept in `~/.local/share/logbeamos/mobility/backups`, on the PC and on the drive. The copies of the last 5 synchronisations are kept.
-- The first synchronisation pairs the PC and the drive. If the drive was synchronised with another PC, a confirmation is asked.
+- When you click *Continue*, the password of the PC's user is asked; if the drive's data is protected by a password, the drive's one is asked too.
+- Each line says *Changed on the PC*, *Changed on the drive* or *Changed on both devices*. Tick the programs to synchronise and click *Synchronise*.
+- When the same file changed on both devices, the line starts unticked: choose *Keep the PC's* or *Keep the drive's*.
+- Before a file is replaced or deleted, a copy is kept in `~/.local/share/logbeamos/mobility/backups`, on the device where the file is replaced or deleted. The copies of the last 5 synchronisations are kept.
+- The first synchronisation pairs the PC and the drive. If the drive was never synchronised with this PC, or was synchronised with another PC, a confirmation is asked.
+- The user names of the PC and of the drive may differ: the folder paths are adjusted when copying.
 - Firefox and TQSL (which holds the LoTW certificate and key) start unticked: tick them to take them on the drive.
-- At the end, wait for the message *You can remove the USB drive* before removing it.
+- If the drive has an older LogBeamOS Update than the PC, the window says so: click *Update the drive* before synchronising. Choose what to update: *LogBeamOS and radio programs* (minutes) and, if you want, also the *Operating system* (on a USB drive it can take more than an hour). The drive is updated through this PC's Internet connection (the drive's kernel and start-up do not change). It works only on a drive already synchronised with this PC; do not remove it until the end.
+- At the end, the drive is powered off: wait for the message *You can remove the USB drive* before removing it.
 
 ## 7. Installing alongside Windows
 

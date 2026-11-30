@@ -351,9 +351,26 @@ def logbooks_de(lado, prog):
             continue
         for c in glob.glob(os.path.join(glob.escape(base), padrao), recursive=True):
             certo = os.path.isdir(c) if tipo in PASTAS else os.path.isfile(c)
-            if lado.seguro(c) and certo and not os.path.islink(c):
+            if lado.seguro(c) and certo and not os.path.islink(c) and (tipo in PASTAS or _e_logbook(c, tipo)):
                 res["%s:%s" % (raiz, os.path.relpath(c, base))] = tipo
     return res
+
+
+def _e_logbook(caminho, tipo):
+    """A database file is a logbook only if it has the program's QSO table (1.0.0-4, the author's PC, 29/11/2026: N1MM+
+    also keeps N1MM Admin.s3db and N1MM Packet Spots.s3db, without DXLOG, and the join failed on them with "no such
+    table: DXLOG"). The other files of the folder are ordinary files, copied like the rest."""
+    t = qsos.TIPOS.get(tipo)
+    if not t:
+        return True        # ADIF: a text file, always a logbook
+    try:
+        c = qsos._liga(caminho, so_ler=True)
+        try:
+            return bool(qsos._colunas(c, t["tabela"]))
+        finally:
+            c.close()
+    except Exception:
+        return False
 
 
 PASTAS = ("cqrlog",)       # logbook types that are a folder
@@ -693,7 +710,17 @@ def analisa(pc, pen, e_pc, e_pen, abertos):
             "marcado": e_pc.get("escolhas", {}).get(ch, prog["defeito"]),
             "sem_wine_pc": _precisa_wine(prog) and pc.pastas["wine"] is None,
             "sem_wine_pen": _precisa_wine(prog) and pen.pastas["wine"] is None})
-    return {"par": estado_par, "programas": lista}
+    return {"par": estado_par, "programas": lista, "versoes": {"pc": versao_update(pc), "pen": versao_update(pen)}}
+
+
+def versao_update(lado):
+    """The LogBeamOS Update version of one side ('' if unknown): the window warns when the drive is older than the PC
+    (1.0.0-4, author, 29/11/2026: settings of newer programs copied to older ones)."""
+    try:
+        with open(os.path.join(lado.raiz, "usr/share/logbeamos/versao-update"), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
 
 
 def _tamanho(plano, inv, acao):
@@ -754,6 +781,9 @@ class Escrita:
         self.pc, self.pen, self.carimbo = pc, pen, carimbo
         self.copias = {"pc": os.path.join(pc.casa, PASTA, "backups", carimbo),
                        "pen": os.path.join(pen.casa, PASTA, "backups", carimbo)}
+        # Sides where a backup was really made (1.0.0-4: the summary said "on the PC and on the drive" even when only
+        # the drive had replaced files, and the PC's backup folder did not exist)
+        self.feitas = set()
 
     def lado(self, nome):
         return self.pc if nome == "pc" else self.pen
@@ -786,6 +816,7 @@ class Escrita:
         else:
             shutil.copyfile(caminho, destino, follow_symlinks=False)
         os.lchown(destino, lado.uid, lado.gid)
+        self.feitas.add(nome_lado)
 
     def copia(self, chave, de, para):
         """Copies one file or link from side de to side para ("pc" / "pen")."""
@@ -858,6 +889,7 @@ class Escrita:
         self.pasta(lado, os.path.dirname(destino))
         shutil.copytree(caminho, destino, symlinks=True, ignore=shutil.ignore_patterns(*qsos._NOSSOS))
         _dono_arvore(destino, lado.uid, lado.gid)
+        self.feitas.add(nome_lado)
 
     def instala_pasta(self, nome_lado, chave, nova):
         """Puts the working copy of a folder logbook in place of the side's folder (backup first; every file owned
@@ -955,6 +987,7 @@ def sincroniza(pc, pen, e_pc, e_pen, escolhas, marcados, trabalho, avisa=lambda 
         inv_pen = inventario(pen, prog, bn.get("ficheiros"), livros)
         plano = compara(bp.get("ficheiros") or {}, bn.get("ficheiros") or {}, inv_pc, inv_pen)
         r = {"copiados_pen": 0, "copiados_pc": 0, "apagados_pc": 0, "apagados_pen": 0, "logbooks": [], "erros": []}
+        antes = set(esc.feitas)
         for k, acao in sorted(plano.items()):
             try:
                 if acao == "conflito":
@@ -1003,6 +1036,7 @@ def sincroniza(pc, pen, e_pc, e_pen, escolhas, marcados, trabalho, avisa=lambda 
                 _copia_registo(esc, pc, pen, prog, "pc" if reg == "para_pen" else "pen", trabalho)
             except Exception as e:
                 r["erros"].append("registo: %s" % e)
+        r["copias"] = sorted(esc.feitas - antes)        # sides where this program's backups went
         tocados = set(plano)
         for nome, lado, inv, novo, base in (("pc", pc, inv_pc, novo_pc, bp), ("pen", pen, inv_pen, novo_pen, bn)):
             ja = {k: v for k, v in inv.items() if k not in tocados}

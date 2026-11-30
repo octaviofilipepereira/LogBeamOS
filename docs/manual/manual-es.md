@@ -8,7 +8,7 @@
 
 *Distribución Linux para radioaficionados*
 
-Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-3).
+Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-4).
 
 [Português](manual-pt.md) · [English](manual-en.md) · **Español** · [Français](manual-fr.md)
 
@@ -26,7 +26,7 @@ Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-3).
 
 - LogBeamOS arranca desde la memoria USB sin instalar nada en el ordenador. En el primer arranque se pregunta si quiere un usuario y una contraseña propios; sin ellos, la sesión se abre sola.
 - Lo que haga en la memoria USB (ajustes, registros, archivos) queda guardado en ella y sigue allí en el arranque siguiente.
-- En el escritorio: la carpeta **Programas de Radioaficionado** (todos los programas), **Radio y Equipo**, **Actualizar LogBeamOS**, **Gestor de Programas LogBeamOS**, **LogBeam Uplink** y este manual. Los programas también están en el menú, en el grupo *Radio-aficionados*.
+- En el escritorio: la carpeta **Programas de Radioaficionado** (todos los programas), **Radio y Equipo**, **Actualizar LogBeamOS**, **Gestor de Programas LogBeamOS**, **LogBeamOS Mobility**, **LogBeam Uplink** y este manual. Los programas también están en el menú, en el grupo *Radio-aficionados*.
 - Para apagar: menú → botón rojo. No retire la memoria USB con LogBeamOS en marcha.
 
 ## 2. Conectar la radio
@@ -82,26 +82,42 @@ Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-3).
 
 - **Actualizar LogBeamOS** muestra los programas de radio y el sistema operativo, con la versión instalada, la disponible y el tamaño a descargar.
 - **LogBeamOS Update** (este Actualizar, **Radio y Equipo** y este manual) y **LogBeam Uplink** también se actualizan aquí. Vienen del repositorio de LogBeamOS en logbeam.org, que está firmado. La versión de LogBeamOS y la de LogBeamOS Update aparecen en la parte superior de la ventana.
-- También actualiza las aplicaciones Flatpak y las extensiones de Cinnamon. En LogBeamOS instalado en el disco, elimina los núcleos (kernels) antiguos: quedan el que está en uso y el más reciente.
+- También actualiza las aplicaciones Flatpak y las extensiones de Cinnamon. En LogBeamOS instalado en el disco, elimina los kernels antiguos: quedan el que está en uso y el más reciente.
 - Cada versión nueva de LogBeamOS llega también por aquí, sin necesidad de reinstalar. Solo lo que forma parte del arranque de la memoria USB exige grabarla de nuevo. Las novedades de cada versión están en [logbeam.org/logbeamos/novidades](https://logbeam.org/logbeamos/novidades/?hl=es).
-- Marque lo que quiere actualizar. Cada programa tiene su casilla; el *Sistema operativo* se abre con la flecha y cada paquete también se puede elegir. Atajos: *Radio*, *Sistema*, *Todo*, *Nada*.
+- La lista tiene dos grupos: *Programas de radio* y *Sistema operativo* (los paquetes del sistema, Flatpak y las extensiones de Cinnamon). Marque lo que quiere actualizar; los *Paquetes del sistema* se abren con la flecha y cada paquete también se puede elegir. Atajos: *Radio*, *Sistema*, *Todo*, *Nada*.
 - Pulse *Actualizar los marcados*. Durante la actualización se muestra lo que se está descargando, los MB, la velocidad y el tiempo que falta.
+- Si se instala un nuevo kernel de Linux, al final se indica cuál es: reinicie el ordenador lo antes posible.
+- Después de una actualización de LogBeamOS, se abre una ventana con las novedades y lo que se ha corregido. Si no la vio, se abre la próxima vez que entre en la sesión.
 - N1MM+, Log4OM y GridTracker2 se actualizan solos.
 - En la memoria USB no se pide contraseña; en LogBeamOS instalado, se pide la del usuario.
 - Diez minutos después de entrar en la sesión, si hay actualizaciones, aparece un aviso.
 
 ## 6. El mismo entorno en el PC y en la memoria USB (LogBeamOS Mobility)
 
-- **LogBeamOS Mobility** mantiene iguales el LogBeamOS instalado en el PC y la memoria USB de LogBeamOS: los ajustes y los datos de los programas, los libros de guardia y los documentos. Lo que cambió en el PC pasa a la memoria, y lo que cambió en la memoria pasa al PC.
-- Funciona en el LogBeamOS instalado en el PC, con la memoria conectada (sin arrancar desde ella). Al pulsar *Continuar*, se pide la contraseña del usuario del PC; si los datos de la memoria están protegidos por contraseña, se pide también la de la memoria.
-- Cada programa tiene una línea con lo que ha cambiado desde la última sincronización: *Cambió en el PC*, *Cambió en la memoria* o *Cambió en los dos dispositivos*. Marque los que quiere sincronizar y pulse *Sincronizar*. Las casillas marcadas se recuerdan para la próxima vez.
-- Si el mismo archivo cambió en el PC y en la memoria, la línea aparece sin marcar: elija *Queda el del PC* o *Queda el de la memoria*. La otra versión queda guardada en las copias de seguridad.
-- Los QSOs de los libros de guardia se unen: los nuevos de cada dispositivo pasan al otro, y un QSO borrado en un dispositivo se borra también en el otro. Es así en WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG y KLog.
+Quien tiene LogBeamOS instalado en el PC de casa y se lleva fuera la memoria USB de LogBeamOS (en portátil, en una activación, en el radioclub) tiene ahora en los dos el mismo entorno: los ajustes de los programas, los libros de guardia y los documentos.
+
+Lo que se hace fuera llega al PC al volver, y lo que cambia en el PC pasa a la memoria antes de salir.
+
+**Dónde funciona:** en el LogBeamOS instalado en el PC, con la memoria USB de LogBeamOS conectada. Si se arranca desde la memoria, no sincroniza y pide arrancar el LogBeamOS instalado en el PC.
+
+**Cómo funciona:** la ventana muestra la lista de los programas, cada uno con lo que cambió desde la última sincronización: en el PC, en la memoria o en los dos dispositivos. Se marcan los programas que se quieren sincronizar (por ejemplo, N1MM+ sí y WSJT-X no), y la elección se recuerda para la próxima vez. Si el mismo archivo cambió en el PC y en la memoria, se elige cuál se queda, y el otro se guarda en una copia de seguridad.
+
+**Los QSOs no se pierden:** en WSJT-X, JTDX, JS8Call, Fldigi, N1MM+, Log4OM, Not1MM, CQRLOG y KLog, los libros de guardia no se copian uno encima del otro: se unen. Los QSOs nuevos de cada dispositivo pasan al otro, y un QSO borrado en un dispositivo se borra también en el otro.
+
+### Al sincronizar
+
+- LogBeamOS Mobility solo reconoce memorias USB de LogBeamOS. Una memoria que nunca arrancó tiene que arrancar una vez antes, para crear la parte donde guarda los datos.
+- En el LogBeamOS instalado, la partición de datos de la memoria no se abre sola al conectar la memoria: solo la abre LogBeamOS Mobility.
 - Los programas tienen que estar cerrados en el PC, incluido LogBeam Uplink.
-- Antes de sustituir o borrar un archivo, se guarda una copia en `~/.local/share/logbeamos/mobility/backups`, en el PC y en la memoria. Se guardan las copias de las 5 últimas sincronizaciones.
-- La primera sincronización empareja el PC y la memoria. Si la memoria se sincronizó con otro PC, se pide confirmación.
+- Al pulsar *Continuar*, se pide la contraseña del usuario del PC; si los datos de la memoria están protegidos por contraseña, se pide también la de la memoria.
+- Cada línea dice *Cambió en el PC*, *Cambió en la memoria* o *Cambió en los dos dispositivos*. Marque los programas que quiere sincronizar y pulse *Sincronizar*.
+- Cuando el mismo archivo cambió en los dos dispositivos, la línea aparece sin marcar: elija *Queda el del PC* o *Queda el de la memoria*.
+- Antes de sustituir o borrar un archivo, se guarda una copia en `~/.local/share/logbeamos/mobility/backups`, en el dispositivo donde se sustituye o se borra el archivo. Se guardan las copias de las 5 últimas sincronizaciones.
+- La primera sincronización empareja el PC y la memoria. Si la memoria nunca se sincronizó con este PC, o se sincronizó con otro PC, se pide confirmación.
+- Los nombres de usuario del PC y de la memoria pueden ser distintos: las rutas de las carpetas se ajustan al copiar.
 - Firefox y TQSL (que tiene el certificado y la clave de LoTW) aparecen sin marcar: márquelos si quiere llevarlos en la memoria.
-- Al final, espere al mensaje *Puede retirar la memoria USB* antes de retirarla.
+- Si la memoria tiene un LogBeamOS Update más antiguo que el PC, la ventana lo indica: pulse *Actualizar la memoria* antes de sincronizar. Elija qué actualizar: *LogBeamOS y programas de radio* (minutos) y, si quiere, también el *Sistema operativo* (en una memoria USB puede tardar más de una hora). La memoria se actualiza a través de la conexión a Internet de este PC (el kernel y el arranque de la memoria no cambian). Solo funciona en una memoria ya sincronizada con este PC; no la retire hasta el final.
+- Al final, la memoria se apaga: espere al mensaje *Puede retirar la memoria USB* antes de retirarla.
 
 ## 7. Instalar junto a Windows
 
