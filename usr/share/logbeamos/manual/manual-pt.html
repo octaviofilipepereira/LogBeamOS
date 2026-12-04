@@ -129,13 +129,15 @@
   <li>No LogBeamOS instalado, a partição dos dados da pen não abre sozinha quando se liga a pen: só o LogBeamOS Mobility a abre.</li>
   <li>Os programas têm de estar fechados no PC, incluindo o LogBeam Uplink.</li>
   <li>Ao carregar em <em>Continuar</em>, é pedida a password do utilizador do PC; se os dados da pen estiverem protegidos por password, é pedida também a da pen.</li>
-  <li>Cada linha diz <em>Mudou no PC</em>, <em>Mudou na pen</em> ou <em>Mudou nos dois dispositivos</em>. Marque os programas que quer sincronizar e carregue em <em>Sincronizar</em>.</li>
+  <li>Na coluna <em>Definições e dados</em>, cada linha diz <em>Iguais</em>, <em>Mudou no PC</em>, <em>Mudou na pen</em> ou <em>Mudou nos dois dispositivos</em>. Marque os programas que quer sincronizar e carregue em <em>Sincronizar</em>.</li>
+  <li>Durante a sincronização, a barra mostra o programa (por exemplo, <em>2 de 5</em>), os MB já copiados, a percentagem e o tempo que falta, aproximado.</li>
   <li>Quando o mesmo ficheiro mudou nos dois dispositivos, a linha aparece desmarcada: escolha <em>Fica o do PC</em> ou <em>Fica o da pen</em>.</li>
   <li>Antes de substituir ou apagar um ficheiro, é guardada uma cópia em <code>~/.local/share/logbeamos/mobility/backups</code>, no dispositivo onde o ficheiro é substituído ou apagado. Ficam as cópias das 5 últimas sincronizações.</li>
-  <li>A primeira sincronização emparelha o PC e a pen. Se a pen nunca tiver sido sincronizada com este PC, ou tiver sido sincronizada com outro PC, é pedida confirmação.</li>
+  <li>A primeira sincronização emparelha o PC e a pen. Se a pen nunca tiver sido sincronizada com o PC, ou tiver sido sincronizada com outro PC, é pedida confirmação.</li>
   <li>Os nomes de utilizador do PC e da pen podem ser diferentes: os caminhos das pastas são acertados ao copiar.</li>
+  <li>No PC, uma ligação simbólica para uma pasta (por exemplo, noutro disco) é seguida, e o que está nessa pasta é sincronizado. As outras ligações simbólicas que apontam para fora da pasta pessoal não são sincronizadas: ficam só no dispositivo onde estão.</li>
   <li>O Firefox e o TQSL (que tem o certificado e a chave do LoTW) vêm desmarcados: marque-os se os quiser levar na pen.</li>
-  <li>Se a pen tiver um LogBeamOS Update mais antigo do que o PC, a janela avisa: carregue em <em>Actualizar a pen</em> antes de sincronizar. Escolha o que actualizar: <em>LogBeamOS e programas de rádio</em> (minutos) e, se quiser, também o <em>Sistema operativo</em> (numa pen pode demorar mais de uma hora). A pen é actualizada pela Internet deste PC (o kernel e o arranque da pen não mudam). Só funciona numa pen já sincronizada com este PC; não a retire até ao fim.</li>
+  <li>Ao abrir a pen, a janela vê sozinha o que a pen tem para actualizar e diz-o numa linha: <em>A pen tem actualizações: …</em> ou <em>A pen está actualizada</em>. Se a pen tiver um LogBeamOS Update mais antigo do que o PC, a janela avisa: carregue em <em>Actualizar a pen</em> antes de sincronizar. Escolha o que actualizar: <em>LogBeamOS e programas de rádio</em> (minutos) e, se quiser, também o <em>Sistema operativo</em> (numa pen pode demorar mais de uma hora). A pen é actualizada pela Internet do PC (o kernel e o arranque da pen não mudam). Só funciona numa pen já sincronizada com o PC; não a retire até ao fim.</li>
   <li>No fim, a pen é desligada: espere pela mensagem <em>Pode retirar a pen</em> antes de a retirar.</li>
 </ul>
 <p><a class="botao" href="logbeamos:mobility">Abrir o LogBeamOS Mobility</a></p>

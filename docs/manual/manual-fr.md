@@ -8,7 +8,7 @@
 
 *Distribution Linux pour radioamateurs*
 
-C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-4).
+C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-5).
 
 [Português](manual-pt.md) · [English](manual-en.md) · [Español](manual-es.md) · **Français**
 
@@ -110,13 +110,15 @@ Ce qui est fait en déplacement arrive sur le PC au retour, et ce qui change sur
 - Sur le LogBeamOS installé, la partition des données de la clé ne s'ouvre pas toute seule quand on branche la clé : seul LogBeamOS Mobility l'ouvre.
 - Les logiciels doivent être fermés sur le PC, LogBeam Uplink compris.
 - En cliquant sur *Continuer*, le mot de passe de l'utilisateur du PC est demandé ; si les données de la clé sont protégées par un mot de passe, celui de la clé est aussi demandé.
-- Chaque ligne indique *Changé sur le PC*, *Changé sur la clé* ou *Changé sur les deux appareils*. Cochez les logiciels à synchroniser et cliquez sur *Synchroniser*.
+- Dans la colonne *Réglages et données*, chaque ligne indique *Identiques*, *Changé sur le PC*, *Changé sur la clé* ou *Changé sur les deux appareils*. Cochez les logiciels à synchroniser et cliquez sur *Synchroniser*.
+- Pendant la synchronisation, la barre affiche le logiciel (par exemple, *2 sur 5*), les Mo déjà copiés, le pourcentage et le temps restant approximatif.
 - Quand le même fichier a changé sur les deux appareils, la ligne apparaît décochée : choisissez *Garder celui du PC* ou *Garder celui de la clé*.
 - Avant qu'un fichier soit remplacé ou supprimé, une copie est conservée dans `~/.local/share/logbeamos/mobility/backups`, sur l'appareil où le fichier est remplacé ou supprimé. Les copies des 5 dernières synchronisations sont conservées.
-- La première synchronisation associe le PC et la clé. Si la clé n'a jamais été synchronisée avec ce PC, ou a été synchronisée avec un autre PC, une confirmation est demandée.
+- La première synchronisation associe le PC et la clé. Si la clé n'a jamais été synchronisée avec le PC, ou a été synchronisée avec un autre PC, une confirmation est demandée.
 - Les noms d'utilisateur du PC et de la clé peuvent être différents : les chemins des dossiers sont ajustés lors de la copie.
+- Sur le PC, un lien symbolique vers un dossier (sur un autre disque, par exemple) est suivi, et ce que contient ce dossier est synchronisé. Les autres liens symboliques qui pointent en dehors du dossier personnel ne sont pas synchronisés : ils restent seulement sur l'appareil où ils se trouvent.
 - Firefox et TQSL (qui contient le certificat et la clé privée de LoTW) sont décochés : cochez-les pour les emporter sur la clé.
-- Si la clé a un LogBeamOS Update plus ancien que le PC, la fenêtre l'indique : cliquez sur *Mettre à jour la clé* avant de synchroniser. Choisissez ce qu'il faut mettre à jour : *LogBeamOS et logiciels radio* (quelques minutes) et, si vous le souhaitez, aussi le *Système d'exploitation* (sur une clé USB, cela peut prendre plus d'une heure). La clé est mise à jour par la connexion Internet de ce PC (le noyau et le démarrage de la clé ne changent pas). Cela ne fonctionne que sur une clé déjà synchronisée avec ce PC ; ne la retirez pas avant la fin.
+- À l'ouverture de la clé, la fenêtre vérifie d'elle-même ce que la clé a à mettre à jour et l'indique sur une ligne : *La clé a des mises à jour : …* ou *La clé est à jour*. Si la clé a un LogBeamOS Update plus ancien que le PC, la fenêtre l'indique : cliquez sur *Mettre à jour la clé* avant de synchroniser. Choisissez ce qu'il faut mettre à jour : *LogBeamOS et logiciels radio* (quelques minutes) et, si vous le souhaitez, aussi le *Système d'exploitation* (sur une clé USB, cela peut prendre plus d'une heure). La clé est mise à jour par la connexion Internet du PC (le noyau et le démarrage de la clé ne changent pas). Cela ne fonctionne que sur une clé déjà synchronisée avec le PC ; ne la retirez pas avant la fin.
 - À la fin, la clé est éteinte : attendez le message *Vous pouvez retirer la clé USB* avant de la retirer.
 
 ## 7. Installer à côté de Windows

@@ -8,7 +8,7 @@
 
 *Distribución Linux para radioaficionados*
 
-Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-4).
+Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-5).
 
 [Português](manual-pt.md) · [English](manual-en.md) · **Español** · [Français](manual-fr.md)
 
@@ -110,13 +110,15 @@ Lo que se hace fuera llega al PC al volver, y lo que cambia en el PC pasa a la m
 - En el LogBeamOS instalado, la partición de datos de la memoria no se abre sola al conectar la memoria: solo la abre LogBeamOS Mobility.
 - Los programas tienen que estar cerrados en el PC, incluido LogBeam Uplink.
 - Al pulsar *Continuar*, se pide la contraseña del usuario del PC; si los datos de la memoria están protegidos por contraseña, se pide también la de la memoria.
-- Cada línea dice *Cambió en el PC*, *Cambió en la memoria* o *Cambió en los dos dispositivos*. Marque los programas que quiere sincronizar y pulse *Sincronizar*.
+- En la columna *Ajustes y datos*, cada línea dice *Iguales*, *Cambió en el PC*, *Cambió en la memoria* o *Cambió en los dos dispositivos*. Marque los programas que quiere sincronizar y pulse *Sincronizar*.
+- Durante la sincronización, la barra muestra el programa (por ejemplo, *2 de 5*), los MB ya copiados, el porcentaje y el tiempo que falta, aproximado.
 - Cuando el mismo archivo cambió en los dos dispositivos, la línea aparece sin marcar: elija *Queda el del PC* o *Queda el de la memoria*.
 - Antes de sustituir o borrar un archivo, se guarda una copia en `~/.local/share/logbeamos/mobility/backups`, en el dispositivo donde se sustituye o se borra el archivo. Se guardan las copias de las 5 últimas sincronizaciones.
-- La primera sincronización empareja el PC y la memoria. Si la memoria nunca se sincronizó con este PC, o se sincronizó con otro PC, se pide confirmación.
+- La primera sincronización empareja el PC y la memoria. Si la memoria nunca se sincronizó con el PC, o se sincronizó con otro PC, se pide confirmación.
 - Los nombres de usuario del PC y de la memoria pueden ser distintos: las rutas de las carpetas se ajustan al copiar.
+- En el PC, un enlace simbólico a una carpeta (por ejemplo, en otro disco) se sigue, y lo que hay en esa carpeta se sincroniza. Los demás enlaces simbólicos que apuntan fuera de la carpeta personal no se sincronizan: se quedan solo en el dispositivo donde están.
 - Firefox y TQSL (que tiene el certificado y la clave de LoTW) aparecen sin marcar: márquelos si quiere llevarlos en la memoria.
-- Si la memoria tiene un LogBeamOS Update más antiguo que el PC, la ventana lo indica: pulse *Actualizar la memoria* antes de sincronizar. Elija qué actualizar: *LogBeamOS y programas de radio* (minutos) y, si quiere, también el *Sistema operativo* (en una memoria USB puede tardar más de una hora). La memoria se actualiza a través de la conexión a Internet de este PC (el kernel y el arranque de la memoria no cambian). Solo funciona en una memoria ya sincronizada con este PC; no la retire hasta el final.
+- Al abrir la memoria, la ventana comprueba por sí sola qué tiene la memoria para actualizar y lo indica en una línea: *La memoria tiene actualizaciones: …* o *La memoria está actualizada*. Si la memoria tiene un LogBeamOS Update más antiguo que el PC, la ventana lo indica: pulse *Actualizar la memoria* antes de sincronizar. Elija qué actualizar: *LogBeamOS y programas de radio* (minutos) y, si quiere, también el *Sistema operativo* (en una memoria USB puede tardar más de una hora). La memoria se actualiza a través de la conexión a Internet del PC (el kernel y el arranque de la memoria no cambian). Solo funciona en una memoria ya sincronizada con el PC; no la retire hasta el final.
 - Al final, la memoria se apaga: espere al mensaje *Puede retirar la memoria USB* antes de retirarla.
 
 ## 7. Instalar junto a Windows

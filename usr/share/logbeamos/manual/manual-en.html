@@ -129,13 +129,15 @@
   <li>On the installed LogBeamOS, the drive's data partition does not open by itself when the drive is connected: only LogBeamOS Mobility opens it.</li>
   <li>The programs must be closed on the PC, LogBeam Uplink included.</li>
   <li>When you click <em>Continue</em>, the password of the PC's user is asked; if the drive's data is protected by a password, the drive's one is asked too.</li>
-  <li>Each line says <em>Changed on the PC</em>, <em>Changed on the drive</em> or <em>Changed on both devices</em>. Tick the programs to synchronise and click <em>Synchronise</em>.</li>
+  <li>In the <em>Settings and data</em> column, each line says <em>Same</em>, <em>Changed on the PC</em>, <em>Changed on the drive</em> or <em>Changed on both devices</em>. Tick the programs to synchronise and click <em>Synchronise</em>.</li>
+  <li>While synchronising, the bar shows the program (for example, <em>2 of 5</em>), the MB already copied, the percentage and the approximate time left.</li>
   <li>When the same file changed on both devices, the line starts unticked: choose <em>Keep the PC's</em> or <em>Keep the drive's</em>.</li>
   <li>Before a file is replaced or deleted, a copy is kept in <code>~/.local/share/logbeamos/mobility/backups</code>, on the device where the file is replaced or deleted. The copies of the last 5 synchronisations are kept.</li>
-  <li>The first synchronisation pairs the PC and the drive. If the drive was never synchronised with this PC, or was synchronised with another PC, a confirmation is asked.</li>
+  <li>The first synchronisation pairs the PC and the drive. If the drive was never synchronised with the PC, or was synchronised with another PC, a confirmation is asked.</li>
   <li>The user names of the PC and of the drive may differ: the folder paths are adjusted when copying.</li>
+  <li>On the PC, a symbolic link to a folder (on another disk, for example) is followed, and what is in that folder is synchronised. Other symbolic links that point outside the home folder are not synchronised: they stay only on the device where they are.</li>
   <li>Firefox and TQSL (which holds the LoTW certificate and key) start unticked: tick them to take them on the drive.</li>
-  <li>If the drive has an older LogBeamOS Update than the PC, the window says so: click <em>Update the drive</em> before synchronising. Choose what to update: <em>LogBeamOS and radio programs</em> (minutes) and, if you want, also the <em>Operating system</em> (on a USB drive it can take more than an hour). The drive is updated through this PC's Internet connection (the drive's kernel and start-up do not change). It works only on a drive already synchronised with this PC; do not remove it until the end.</li>
+  <li>When the drive is opened, the window checks by itself what the drive has to update and says so in one line: <em>The drive has updates: …</em> or <em>The drive is up to date</em>. If the drive has an older LogBeamOS Update than the PC, the window says so: click <em>Update the drive</em> before synchronising. Choose what to update: <em>LogBeamOS and radio programs</em> (minutes) and, if you want, also the <em>Operating system</em> (on a USB drive it can take more than an hour). The drive is updated through the PC's Internet connection (the drive's kernel and start-up do not change). It works only on a drive already synchronised with the PC; do not remove it until the end.</li>
   <li>At the end, the drive is powered off: wait for the message <em>You can remove the USB drive</em> before removing it.</li>
 </ul>
 <p><a class="botao" href="logbeamos:mobility">Open LogBeamOS Mobility</a></p>

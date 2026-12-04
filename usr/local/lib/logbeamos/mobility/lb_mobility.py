@@ -28,6 +28,7 @@ import shutil
 import sqlite3
 import stat
 import subprocess
+import time
 import uuid
 
 import lb_mobility_qsos as qsos
@@ -72,6 +73,11 @@ PROGRAMAS = [
     _p("qsstv", "QSSTV", [("casa", ".config/ON4QZ", None)], processos=["qsstv"]),
     _p("freedv", "FreeDV", [("casa", ".freedv", None), ("casa", ".config/freedv", None)], processos=["freedv"]),
     _p("qtel", "Qtel (EchoLink)", [("casa", ".config/SvxLink", None)], processos=["qtel"]),
+    # LogBeamLink (EchoLink): the settings (favourites, alarms, agenda, refusal list) and the history of connections;
+    # its activity log (.local/state) stays on each computer
+    _p("logbeamlink", "LogBeamLink (EchoLink)", [("casa", ".config/logbeamlink", None),
+                                                 ("casa", ".local/share/logbeamlink", None)],
+       processos=["logbeamlink"], excluir=["*.toml.novo"]),
     _p("n1mm", "N1MM Logger+", [("docs", "N1MM Logger+", None)],
        logbooks=[("docs", "N1MM Logger+/**/*.s3db", "n1mm")], registo=["Software\\\\N1MM Logger+"],
        processos=["wine"], excluir=["*.s3db-journal", "*.s3db-wal", "*.s3db-shm"]),
@@ -501,8 +507,11 @@ def _entrada(c, lado, anterior):
     if stat.S_ISLNK(st.st_mode):
         alvo = os.readlink(c)
         casa = "/home/%s" % lado.utilizador
-        if not lado.confiar and alvo.startswith("/") and not (alvo == casa or alvo.startswith(casa + "/")):
-            return None       # a link of the drive that points outside the user's home is not copied
+        if alvo.startswith("/") and not (alvo == casa or alvo.startswith(casa + "/")):
+            # A link that points outside the user's home is not synchronised, on either side. 1.0.0-5: on the PC it
+            # was copied, the drive (for safety) never counted it, and the program stayed "Changed on the PC" for
+            # ever (author's test, Xastir). A link of the PC to a folder is still followed (Documents on another disk).
+            return None
         return {"t": "l", "h": alvo.replace(casa, "/home/~")}
     if not stat.S_ISREG(st.st_mode):
         return None
@@ -604,6 +613,19 @@ def compara(base_pc, base_pen, inv_pc, inv_pen):
     return plano
 
 
+def _plano(pc, pen, bp, bn, inv_pc, inv_pen):
+    """compara, without what can never be done (1.0.0-5): a file of the PC whose place on the drive is under a
+    symbolic link of the drive. The copy is refused for safety (Escrita.copia), so it was refused at every
+    synchronisation and the program stayed "Changed on the PC" for ever; now the file stays only on the PC."""
+    plano = compara(bp.get("ficheiros") or {}, bn.get("ficheiros") or {}, inv_pc, inv_pen)
+    for k, acao in list(plano.items()):
+        if acao == "para_pen":
+            c = caminho_de(pen, k)
+            if not c or not pen.seguro(c):
+                del plano[k]
+    return plano
+
+
 def processos_abertos(uid):
     """(comm, command line) of the user's processes on the PC."""
     res = []
@@ -671,7 +693,7 @@ def analisa(pc, pen, e_pc, e_pen, abertos):
         livros = _livros(pc, pen, prog)
         inv_pc = inventario(pc, prog, bp.get("ficheiros"), livros)
         inv_pen = inventario(pen, prog, bn.get("ficheiros"), livros)
-        plano = compara(bp.get("ficheiros") or {}, bn.get("ficheiros") or {}, inv_pc, inv_pen)
+        plano = _plano(pc, pen, bp, bn, inv_pc, inv_pen)
         lbs = []
         for k in sorted(livros):
             tipo = livros[k]
@@ -932,8 +954,41 @@ class Escrita:
                     shutil.rmtree(c, ignore_errors=True)
 
 
-def espaco_na_pen(pen, pc, e_pc, e_pen, escolhas):
-    """(bytes the drive will receive, bytes free on it)."""
+def _tamanho_livro(lado, chave):
+    """Bytes of a logbook on one side: the file, or every file of a folder logbook (0 when it is not there)."""
+    c = caminho_de(lado, chave)
+    try:
+        if c and os.path.isfile(c):
+            return os.path.getsize(c)
+        if c and os.path.isdir(c) and not os.path.islink(c):
+            return sum(os.lstat(os.path.join(p, f)).st_size for p, _d, fs in os.walk(c) for f in fs)
+    except OSError:
+        pass
+    return 0
+
+
+def _peso(plano, inv_pc, inv_pen, fica, pc, pen, livros):
+    """(bytes, items) one program's synchronisation goes through, for the progress bar (1.0.0-5): each file copied
+    counts its size, each file deleted counts as one item, each logbook counts both sides (they are copied to the
+    working folder to be joined). A conflict with no choice is left alone, so it does not count."""
+    b = n = 0
+    for k, acao in plano.items():
+        if acao == "conflito":
+            acao = {"pc": "para_pen", "pen": "para_pc"}.get(fica)
+        if acao == "para_pen":
+            b, n = b + (inv_pc.get(k) or {}).get("s", 0), n + 1
+        elif acao == "para_pc":
+            b, n = b + (inv_pen.get(k) or {}).get("s", 0), n + 1
+        elif acao in ("apaga_pc", "apaga_pen"):
+            n += 1
+    for k in livros:
+        b, n = b + _tamanho_livro(pc, k) + _tamanho_livro(pen, k), n + 1
+    return b, n
+
+
+def espaco_na_pen(pen, pc, e_pc, e_pen, escolhas, pesos=None):
+    """(bytes the drive will receive, bytes free on it). pesos, when given (a dict), gets for each program the
+    (bytes, items) of _peso, from the same pass (1.0.0-5: the progress bar of the synchronisation)."""
     usar_base = par(e_pc, e_pen) == "igual"
     raizes_comuns(pc, pen)
     total = 0
@@ -945,24 +1000,59 @@ def espaco_na_pen(pen, pc, e_pc, e_pen, escolhas):
         livros = _livros(pc, pen, prog)
         inv_pc = inventario(pc, prog, bp.get("ficheiros"), livros)
         inv_pen = inventario(pen, prog, bn.get("ficheiros"), livros)
-        plano = compara(bp.get("ficheiros") or {}, bn.get("ficheiros") or {}, inv_pc, inv_pen)
+        plano = _plano(pc, pen, bp, bn, inv_pc, inv_pen)
         total += _tamanho(plano, inv_pc, "para_pen")
         for k in livros:
-            c = caminho_de(pc, k)
-            if c and os.path.isfile(c):
-                total += os.path.getsize(c)
-            elif c and os.path.isdir(c) and not os.path.islink(c):
-                total += sum(os.lstat(os.path.join(p, f)).st_size for p, _d, fs in os.walk(c) for f in fs)
+            total += _tamanho_livro(pc, k)
+        if pesos is not None:
+            pesos[ch] = _peso(plano, inv_pc, inv_pen, escolhas[ch], pc, pen, livros)
     return total, shutil.disk_usage(pen.casa).free
+
+
+class _Andamento:
+    """How far the synchronisation is (1.0.0-5), told through avisa: ("total", bytes, items, programs) once,
+    ("feito", bytes, items) at most every 0.25 s and at the end of each program. Inside a program the real sizes are
+    added; at its end the count is set to the planned total so far, so that it never runs past the end."""
+
+    def __init__(self, avisa, pesos, ordem):
+        self.avisa, self.pesos, self.ordem = avisa, pesos, ordem
+        self.b = self.n = 0
+        self.ate_b = self.ate_n = 0           # planned total of the programs already done
+        self.ultimo = 0.0
+        self.total_b = sum(pesos.get(ch, (0, 0))[0] for ch in ordem)
+        self.total_n = sum(pesos.get(ch, (0, 0))[1] for ch in ordem)
+        avisa("total", self.total_b, self.total_n, len(ordem))
+
+    def conta(self, b, n=1):
+        b_prog, n_prog = self.pesos.get(self.actual, (0, 0))
+        self.b = min(self.b + b, self.ate_b + b_prog)
+        self.n = min(self.n + n, self.ate_n + n_prog)
+        agora = time.monotonic()
+        if agora - self.ultimo >= 0.25:
+            self.ultimo = agora
+            self.avisa("feito", self.b, self.n)
+
+    def programa(self, ch):
+        self.actual = ch
+        self.avisa("programa", ch, self.ordem.index(ch), len(self.ordem))
+
+    def fim_programa(self):
+        b_prog, n_prog = self.pesos.get(self.actual, (0, 0))
+        self.ate_b, self.ate_n = self.ate_b + b_prog, self.ate_n + n_prog
+        self.b, self.n = self.ate_b, self.ate_n
+        self.ultimo = time.monotonic()
+        self.avisa("feito", self.b, self.n)
 
 
 def sincroniza(pc, pen, e_pc, e_pen, escolhas, marcados, trabalho, avisa=lambda *a: None):
     """escolhas: {key: "pc" | "pen" | None} of the programs to synchronise; the value decides the conflicts.
     marcados: {key: bool}, the boxes the user could change (kept as the choice for next time).
     trabalho: an empty folder for the working copies. Returns a summary per program."""
-    precisa, livre = espaco_na_pen(pen, pc, e_pc, e_pen, escolhas)
+    pesos = {}
+    precisa, livre = espaco_na_pen(pen, pc, e_pc, e_pen, escolhas, pesos)
     if precisa + FOLGA_PEN > livre:
         raise ErroMobility("espaco", "%d %d" % (precisa, livre))
+    anda = _Andamento(avisa, pesos, [ch for ch in escolhas if ch in POR_CHAVE])
     carimbo = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     esc = Escrita(pc, pen, carimbo)
     usar_base = par(e_pc, e_pen) == "igual"
@@ -980,12 +1070,12 @@ def sincroniza(pc, pen, e_pc, e_pen, escolhas, marcados, trabalho, avisa=lambda 
         prog = POR_CHAVE.get(ch)
         if prog is None:
             continue
-        avisa("programa", ch)
+        anda.programa(ch)
         bp, bn = _bases(e_pc, e_pen, ch, usar_base)
         livros = _livros(pc, pen, prog)
         inv_pc = inventario(pc, prog, bp.get("ficheiros"), livros)
         inv_pen = inventario(pen, prog, bn.get("ficheiros"), livros)
-        plano = compara(bp.get("ficheiros") or {}, bn.get("ficheiros") or {}, inv_pc, inv_pen)
+        plano = _plano(pc, pen, bp, bn, inv_pc, inv_pen)
         r = {"copiados_pen": 0, "copiados_pc": 0, "apagados_pc": 0, "apagados_pen": 0, "logbooks": [], "erros": []}
         antes = set(esc.feitas)
         for k, acao in sorted(plano.items()):
@@ -1008,9 +1098,12 @@ def sincroniza(pc, pen, e_pc, e_pen, escolhas, marcados, trabalho, avisa=lambda 
                     r["apagados_pen"] += 1
             except (OSError, ErroMobility) as e:
                 r["erros"].append("%s: %s" % (k, e))
+            origem = inv_pc if acao == "para_pen" else inv_pen if acao == "para_pc" else {}
+            anda.conta((origem.get(k) or {}).get("s", 0))
         finais = {}      # QSOs of the folder logbooks after joining, so that no server is started again
         for k, tipo in sorted(livros.items()):
             avisa("logbook", ch, k)
+            tam_livro = _tamanho_livro(pc, k) + _tamanho_livro(pen, k)
             try:
                 apagar = _decide_livro(k, bp, bn, _existe(pc, k), _existe(pen, k))
                 if apagar:
@@ -1028,6 +1121,7 @@ def sincroniza(pc, pen, e_pc, e_pen, escolhas, marcados, trabalho, avisa=lambda 
                     r["logbooks"].append(info)
             except Exception as e:  # the logbook stays as it was on both sides
                 r["erros"].append("%s: %s" % (k, e))
+            anda.conta(tam_livro)
         reg = _plano_registo(pc, pen, prog, bp, bn)
         if reg == "conflito" and fica in ("pc", "pen"):
             reg = "para_pen" if fica == "pc" else "para_pc"
@@ -1049,6 +1143,7 @@ def sincroniza(pc, pen, e_pc, e_pen, escolhas, marcados, trabalho, avisa=lambda 
                 "livros": sorted(existem),
                 "registo": _resumo_reg(lado, prog)}
         resumo[ch] = r
+        anda.fim_programa()
     agora = datetime.datetime.now().isoformat(timespec="seconds")
     novo_pc["ultima"] = novo_pen["ultima"] = agora
     _grava_estado(esc, "pc", novo_pc)
