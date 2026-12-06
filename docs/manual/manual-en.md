@@ -8,7 +8,7 @@
 
 *Linux distribution for radio amateurs*
 
-This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-5).
+This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-6).
 
 [Português](manual-pt.md) · **English** · [Español](manual-es.md) · [Français](manual-fr.md)
 
@@ -18,9 +18,10 @@ This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-5).
 - [4. Installing and removing programs](#4-installing-and-removing-programs)
 - [5. Updating](#5-updating)
 - [6. The same environment on the PC and on the USB drive (LogBeamOS Mobility)](#6-the-same-environment-on-the-pc-and-on-the-usb-drive-logbeamos-mobility)
-- [7. Alongside Windows](#7-installing-alongside-windows)
-- [8. Common problems](#8-common-problems)
-- [9. Reporting a problem](#9-reporting-a-problem)
+- [7. EchoLink (LogBeamLink)](#7-echolink-logbeamlink)
+- [8. Alongside Windows](#8-installing-alongside-windows)
+- [9. Common problems](#9-common-problems)
+- [10. Reporting a problem](#10-reporting-a-problem)
 
 ## 1. First steps
 
@@ -57,12 +58,12 @@ This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-5).
 | Remote Icom and Kenwood radios | wfview |
 | Programming DMR radios | qdmr |
 | DMR without a radio (BrandMeister) | VoxDMR (optional: installed by the *LogBeamOS Software Manager*; asks for your DMR ID and BrandMeister hotspot password) |
-| EchoLink | Qtel (the router must let UDP ports 5198–5199 and TCP port 5200 through, or use an EchoLink proxy) |
+| EchoLink | LogBeamLink, with no ports to open on the router with the automatic proxy: see [7. EchoLink (LogBeamLink)](#7-echolink-logbeamlink) · Qtel (on demand) |
 | WIRES-X (Yaesu) | WIRES-X, through Wine. It does not come with LogBeamOS: download it from the Yaesu WIRES-X website (you need to log in with your ID), open *WIRES-X* and select the downloaded .zip file. The COM port of the HRI-200 or of the radio (PDN mode) is then shown, to choose on the WIRES-X *COM port setting* screen. |
 | Antenna modelling | xnec2c |
 | Spectrum analysis and academic analysis of the radio spectrum | 4ham Spectrum Analysis |
 
-> qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium and wfview are installed when you ask for them: the icon is there and, the first time, you are asked whether to install the program (an Internet connection is needed). See [4. Installing and removing programs](#4-installing-and-removing-programs).
+> qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium, wfview and Qtel are installed when you ask for them: the icon is there and, the first time, you are asked whether to install the program (an Internet connection is needed). See [4. Installing and removing programs](#4-installing-and-removing-programs).
 
 > In Xastir, before transmitting: enter your callsign (Xastir asks for it the first time), change *MYCALL* in the `direwolf.conf` file in your home folder and turn transmitting on under *Interfaces*. By default, Xastir only receives.
 
@@ -72,16 +73,16 @@ This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-5).
 - The home page shows the **Ham Radio Programs**, in groups (digital modes, logging and contests, SDR, satellites, APRS and Winlink, digital voice, radio and utilities), each with its state. *Other radio programs* holds the remaining radio programs of Ubuntu.
 - Further down are the other categories: Internet, sound and video, graphics, office, games, Flatpak, installed programs and more. The search, at the top, finds any program by its name or description.
 - Each program has its own page, with its description, version, source, the space it takes and the *Install*, *Remove* and *Open* buttons.
-- **On-demand programs:** qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium and wfview are not installed, so that the image is smaller, but their icon is in the menu and in the **Ham Radio Programs** folder. Clicking it asks whether to install the program. The *Install all* button installs all of them at once, so that they are available even without an Internet connection.
+- **On-demand programs:** qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium, wfview and Qtel are not installed, so that the image is smaller, but their icon is in the menu and in the **Ham Radio Programs** folder. Clicking it asks whether to install the program. The *Install all* button installs all of them at once, so that they are available even without an Internet connection.
 - When a radio program is removed, its launcher leaves the menu and the folder (the on-demand programs keep their icon). For 4ham, the data and settings are kept in `/var/lib/logbeamos/guardado`.
 - N1MM+, Log4OM and WIRES-X (Windows programs, through Wine) are removed here too. To install them again, the installer is downloaded from the official website and the manager installs it into Wine.
-- In the menu, *Uninstall* on a radio program opens the manager on that program's page. The LogBeamOS tools (Update, Radio and Equipment, this manual, TQSL) are part of the system and cannot be removed.
+- In the menu, *Uninstall* on a radio program opens the manager on that program's page. The LogBeamOS tools (Update, Radio and Equipment, this manual, TQSL, LogBeamLink) are part of the system and cannot be removed.
 - On the USB drive, an installed program takes space on the part of the drive kept for your data; removing it later does not free the space of the programs that came in the image.
 
 ## 5. Updating
 
 - **Update LogBeamOS** lists the radio programs and the operating system, with the installed version, the available one and the download size.
-- **LogBeamOS Update** (this updater, **Radio and Equipment** and this manual) and **LogBeam Uplink** are also updated here. They come from the LogBeamOS repository at logbeam.org, which is signed. The LogBeamOS version and the LogBeamOS Update version are shown at the top of the window.
+- **LogBeamOS Update** (this updater, **Radio and Equipment** and this manual), **LogBeamLink** and **LogBeam Uplink** are also updated here. They come from the LogBeamOS repository at logbeam.org, which is signed. The LogBeamOS version and the LogBeamOS Update version are shown at the top of the window.
 - It also updates Flatpak applications and Cinnamon extensions. On a LogBeamOS installed on disk, it removes the old kernels: the one in use and the most recent one stay.
 - Each new version of LogBeamOS also arrives here, with no need to reinstall. Only what belongs to the start-up of the USB drive requires writing the drive again. What each version brings is listed at [logbeam.org/logbeamos/novidades](https://logbeam.org/logbeamos/novidades/?hl=en).
 - The list has two groups: *Radio programs* and *Operating system* (the system packages, Flatpak and the Cinnamon extensions). Tick what you want to update; *System packages* opens with the arrow and each package can be chosen too. Shortcuts: *Radio*, *System*, *All*, *None*.
@@ -121,7 +122,22 @@ What you do away reaches the PC when you return, and what changes on the PC goes
 - When the drive is opened, the window checks by itself what the drive has to update and says so in one line: *The drive has updates: …* or *The drive is up to date*. If the drive has an older LogBeamOS Update than the PC, the window says so: click *Update the drive* before synchronising. Choose what to update: *LogBeamOS and radio programs* (minutes) and, if you want, also the *Operating system* (on a USB drive it can take more than an hour). The drive is updated through the PC's Internet connection (the drive's kernel and start-up do not change). It works only on a drive already synchronised with the PC; do not remove it until the end.
 - At the end, the drive is powered off: wait for the message *You can remove the USB drive* before removing it.
 
-## 7. Installing alongside Windows
+## 7. EchoLink (LogBeamLink)
+
+**LogBeamLink** is the EchoLink® client of LogBeamOS: it connects to EchoLink stations, repeaters, links and conferences over the Internet, with the computer's microphone and speaker.
+
+1. You need a callsign validated on the EchoLink network, at [echolink.org](https://www.echolink.org).
+2. Open **LogBeamLink** from the **Ham Radio Programs** folder or from the menu, in the *Ham Radio* group. On first start, *Settings* opens: on the *Station* tab, enter your personal callsign (no -L or -R), your EchoLink password, your name and your location. The password goes to the EchoLink directory encrypted, never in clear text.
+3. On the *Internet connection* tab, choose *Direct* if UDP ports 5198 and 5199 are open on the router; otherwise, or with Starlink or mobile internet, choose *Automatic proxy*.
+4. Double-click a station in the list, or enter a node number and press *Connect*. To talk, use the *PTT* button or the Space bar.
+
+- It has favourites, alarms when a station comes on, a history (with export to ADIF), an agenda of nets, the countries by continent and on a map, recording and noise reduction of the received sound.
+- It is part of LogBeamOS and is updated by *Update LogBeamOS*, like the other radio programs. The full manual is at [logbeam.org/logbeamlink/manual](https://logbeam.org/logbeamlink/manual/?hl=en).
+- **Qtel**, the EchoLink client of the earlier versions, becomes an on-demand program. If it was never used (no callsign in the Qtel settings), it is removed when updating to this version; the icon stays and, when you click it, you are asked whether to install it.
+
+> EchoLink® is a registered trademark of Synergenix Interactive, LLC. LogBeamLink is not affiliated with or endorsed by Synergenix.
+
+## 8. Installing alongside Windows
 
 ### First, in Windows
 
@@ -143,7 +159,7 @@ What you do away reaches the PC when you return, and what changes on the PC goes
    - if `S:\EFI\Boot\fbx64.efi` exists, the installer replaced the disk's fallback boot file: `copy /Y S:\EFI\Microsoft\Boot\bootmgfw.efi S:\EFI\Boot\bootx64.efi` and `del S:\EFI\Boot\fbx64.efi S:\EFI\Boot\mmx64.efi`;
    - finally, `mountvol S: /D`.
 
-## 8. Common problems
+## 9. Common problems
 
 **The USB drive does not start: "Unable to find a medium containing a live file system"**  
 Remove the USB drive, wait 5 seconds, plug it back in and start again.
@@ -175,7 +191,7 @@ In Radio and Equipment → *Set up the programs…*, choose the radio sound.
 **Direwolf closes straight away**  
 The window stays open with the explanation. The settings are in the `direwolf.conf` file in your home folder.
 
-## 9. Reporting a problem
+## 10. Reporting a problem
 
 When something fails, a report made with these three steps is enough to understand what happened.
 

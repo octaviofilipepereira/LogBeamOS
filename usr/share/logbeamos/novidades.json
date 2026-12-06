@@ -1,5 +1,31 @@
 [
  {
+  "v": "1.0.0-6",
+  "data": "06/12/2026",
+  "itens": {
+   "pt": [
+    "LogBeamLink: o cliente EchoLink do LogBeamOS passa a vir com o LogBeamOS e chega nesta actualização. Com o proxy automático, funciona sem abrir portas no router (Starlink, rede móvel). O ícone fica na pasta Programas Radioamador, e o LogBeamLink passa a actualizar-se no Actualizar LogBeamOS, no grupo «Programas de rádio».",
+    "O Qtel passa a ser um programa a pedido. Se nunca foi usado (sem indicativo nas suas definições), é retirado depois desta actualização; o ícone fica e, ao abri-lo, é perguntado se se quer instalá-lo. Quem já usa o Qtel mantém-no.",
+    "Manual: capítulo novo, «7. EchoLink (LogBeamLink)», com o botão que abre o programa. Os capítulos seguintes passam a 8, 9 e 10."
+   ],
+   "en": [
+    "LogBeamLink: the EchoLink client of LogBeamOS now comes with LogBeamOS and arrives with this update. With the automatic proxy, it works without opening ports on the router (Starlink, mobile network). Its icon is in the Ham Radio Programs folder, and LogBeamLink is now updated by Update LogBeamOS, in the “Radio programs” group.",
+    "Qtel becomes an on-demand program. If it was never used (no callsign in its settings), it is removed after this update; its icon stays and, when it is opened, asks whether to install it. If you already use Qtel, you keep it.",
+    "Manual: new chapter, “7. EchoLink (LogBeamLink)”, with the button that opens the program. The following chapters become 8, 9 and 10."
+   ],
+   "es": [
+    "LogBeamLink: el cliente EchoLink de LogBeamOS viene ahora con LogBeamOS y llega con esta actualización. Con el proxy automático, funciona sin abrir puertos en el router (Starlink, red móvil). Su icono está en la carpeta Programas de Radioaficionado, y LogBeamLink se actualiza ahora en Actualizar LogBeamOS, en el grupo «Programas de radio».",
+    "Qtel pasa a ser un programa bajo demanda. Si nunca se ha usado (sin indicativo en sus ajustes), se retira después de esta actualización; el icono se queda y, al abrirlo, pregunta si se quiere instalar. Quien ya usa Qtel lo mantiene.",
+    "Manual: capítulo nuevo, «7. EchoLink (LogBeamLink)», con el botón que abre el programa. Los capítulos siguientes pasan a 8, 9 y 10."
+   ],
+   "fr": [
+    "LogBeamLink : le client EchoLink de LogBeamOS est désormais fourni avec LogBeamOS et arrive avec cette mise à jour. Avec le proxy automatique, il fonctionne sans ouvrir de ports sur le routeur (Starlink, réseau mobile). Son icône est dans le dossier Logiciels Radioamateur, et LogBeamLink se met désormais à jour par Mettre à jour LogBeamOS, dans le groupe « Logiciels radio ».",
+    "Qtel devient un logiciel à la demande. S’il n’a jamais été utilisé (sans indicatif dans ses réglages), il est retiré après cette mise à jour ; son icône reste et, à l’ouverture, demande s’il faut l’installer. Si vous utilisez déjà Qtel, vous le gardez.",
+    "Manuel : nouveau chapitre, « 7. EchoLink (LogBeamLink) », avec le bouton qui ouvre le logiciel. Les chapitres suivants deviennent 8, 9 et 10."
+   ]
+  }
+ },
+ {
   "v": "1.0.0-5",
   "data": "04/12/2026",
   "itens": {

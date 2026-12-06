@@ -8,7 +8,7 @@
 
 *Distribution Linux pour radioamateurs*
 
-C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-5).
+C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-6).
 
 [Português](manual-pt.md) · [English](manual-en.md) · [Español](manual-es.md) · **Français**
 
@@ -18,9 +18,10 @@ C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-5).
 - [4. Installer et supprimer des logiciels](#4-installer-et-supprimer-des-logiciels)
 - [5. Mettre à jour](#5-mettre-à-jour)
 - [6. Le même environnement sur le PC et sur la clé USB (LogBeamOS Mobility)](#6-le-même-environnement-sur-le-pc-et-sur-la-clé-usb-logbeamos-mobility)
-- [7. À côté de Windows](#7-installer-à-côté-de-windows)
-- [8. Problèmes courants](#8-problèmes-courants)
-- [9. Signaler un problème](#9-signaler-un-problème)
+- [7. EchoLink (LogBeamLink)](#7-echolink-logbeamlink)
+- [8. À côté de Windows](#8-installer-à-côté-de-windows)
+- [9. Problèmes courants](#9-problèmes-courants)
+- [10. Signaler un problème](#10-signaler-un-problème)
 
 ## 1. Premiers pas
 
@@ -57,12 +58,12 @@ C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-5).
 | Radios Icom et Kenwood à distance | wfview |
 | Programmation des radios DMR | qdmr |
 | DMR sans radio (BrandMeister) | VoxDMR (facultatif : s'installe par le *Gestionnaire de logiciels LogBeamOS* ; demande votre ID DMR et le mot de passe hotspot BrandMeister) |
-| EchoLink | Qtel (le routeur doit laisser passer les ports UDP 5198–5199 et TCP 5200, ou utilisez un proxy EchoLink) |
+| EchoLink | LogBeamLink, sans ouvrir de ports sur le routeur avec le proxy automatique : voir [7. EchoLink (LogBeamLink)](#7-echolink-logbeamlink) · Qtel (à la demande) |
 | WIRES-X (Yaesu) | WIRES-X, via Wine. Il n'est pas fourni avec LogBeamOS : téléchargez-le sur le site WIRES-X de Yaesu (une connexion avec votre ID est nécessaire), ouvrez *WIRES-X* et indiquez le fichier .zip téléchargé. Le port COM de la HRI-200 ou de la radio (mode PDN) est ensuite indiqué, à choisir dans l'écran *COM port setting* de WIRES-X. |
 | Simulation d'antennes | xnec2c |
 | Analyse de spectre et analyses académiques du spectre radioélectrique | 4ham Spectrum Analysis |
 
-> qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium et wfview s'installent quand on les demande : l'icône est là et, la première fois, il est demandé si vous voulez installer le logiciel (une connexion à Internet est nécessaire). Voir [4. Installer et supprimer des logiciels](#4-installer-et-supprimer-des-logiciels).
+> qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium, wfview et Qtel s'installent quand on les demande : l'icône est là et, la première fois, il est demandé si vous voulez installer le logiciel (une connexion à Internet est nécessaire). Voir [4. Installer et supprimer des logiciels](#4-installer-et-supprimer-des-logiciels).
 
 > Dans Xastir, avant d'émettre : indiquez votre indicatif (Xastir le demande la première fois), changez *MYCALL* dans le fichier `direwolf.conf` de votre dossier personnel et activez l'émission dans *Interfaces*. Par défaut, Xastir ne fait que recevoir.
 
@@ -72,16 +73,16 @@ C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-5).
 - La page d'accueil présente les **Logiciels Radioamateur**, par groupes (modes numériques, carnets de trafic et concours, SDR, satellites, APRS et Winlink, voix numérique, radio et utilitaires), chacun avec son état. *Autres logiciels radio* regroupe les autres logiciels radio d'Ubuntu.
 - Plus bas se trouvent les autres catégories : Internet, son et vidéo, graphisme, bureautique, jeux, Flatpak, logiciels installés et d'autres. La recherche, en haut, trouve n'importe quel logiciel par son nom ou sa description.
 - Chaque logiciel a sa page, avec la description, la version, la source, l'espace occupé et les boutons *Installer*, *Supprimer* et *Ouvrir*.
-- **Logiciels à la demande :** qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium et wfview ne sont pas installés, pour que l'image soit plus petite, mais leur icône est dans le menu et dans le dossier **Logiciels Radioamateur**. Un clic dessus demande s'il faut l'installer. Le bouton *Tout installer* les installe tous d'un coup, pour qu'ils soient disponibles même sans connexion à Internet.
+- **Logiciels à la demande :** qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium, wfview et Qtel ne sont pas installés, pour que l'image soit plus petite, mais leur icône est dans le menu et dans le dossier **Logiciels Radioamateur**. Un clic dessus demande s'il faut l'installer. Le bouton *Tout installer* les installe tous d'un coup, pour qu'ils soient disponibles même sans connexion à Internet.
 - Quand un logiciel radio est supprimé, son lanceur quitte le menu et le dossier (les logiciels à la demande gardent leur icône). Pour 4ham, les données et les réglages sont conservés dans `/var/lib/logbeamos/guardado`.
 - N1MM+, Log4OM et WIRES-X (logiciels Windows, via Wine) se suppriment aussi ici. Pour les réinstaller, l'installateur se télécharge sur le site officiel et le gestionnaire l'installe dans Wine.
-- Dans le menu, *Désinstaller* sur un logiciel radio ouvre le gestionnaire sur la page de ce logiciel. Les outils de LogBeamOS (Mettre à jour, Radio et Matériel, ce manuel, TQSL) font partie du système et ne peuvent pas être supprimés.
+- Dans le menu, *Désinstaller* sur un logiciel radio ouvre le gestionnaire sur la page de ce logiciel. Les outils de LogBeamOS (Mettre à jour, Radio et Matériel, ce manuel, TQSL, LogBeamLink) font partie du système et ne peuvent pas être supprimés.
 - Sur la clé USB, un logiciel installé occupe la partie de la clé réservée aux données ; le supprimer ensuite ne libère pas l'espace des logiciels qui venaient dans l'image.
 
 ## 5. Mettre à jour
 
 - **Mettre à jour LogBeamOS** affiche les logiciels radio et le système d'exploitation, avec la version installée, la version disponible et la taille à télécharger.
-- **LogBeamOS Update** (cet outil de mise à jour, **Radio et Matériel** et ce manuel) et **LogBeam Uplink** se mettent aussi à jour ici. Ils viennent du dépôt de LogBeamOS sur logbeam.org, qui est signé. La version de LogBeamOS et celle de LogBeamOS Update sont affichées en haut de la fenêtre.
+- **LogBeamOS Update** (cet outil de mise à jour, **Radio et Matériel** et ce manuel), **LogBeamLink** et **LogBeam Uplink** se mettent aussi à jour ici. Ils viennent du dépôt de LogBeamOS sur logbeam.org, qui est signé. La version de LogBeamOS et celle de LogBeamOS Update sont affichées en haut de la fenêtre.
 - Il met aussi à jour les applications Flatpak et les extensions de Cinnamon. Sur un LogBeamOS installé sur le disque, il retire les anciens noyaux : restent celui en cours d'utilisation et le plus récent.
 - Chaque nouvelle version de LogBeamOS arrive aussi par ici, sans réinstallation. Seul ce qui fait partie du démarrage de la clé USB demande de la graver à nouveau. Les nouveautés de chaque version sont sur [logbeam.org/logbeamos/novidades](https://logbeam.org/logbeamos/novidades/?hl=fr).
 - La liste a deux groupes : *Logiciels radio* et *Système d'exploitation* (les paquets du système, Flatpak et les extensions de Cinnamon). Cochez ce que vous voulez mettre à jour ; les *Paquets du système* s'ouvrent avec la flèche et chaque paquet peut aussi être choisi. Raccourcis : *Radio*, *Système*, *Tout*, *Rien*.
@@ -121,7 +122,22 @@ Ce qui est fait en déplacement arrive sur le PC au retour, et ce qui change sur
 - À l'ouverture de la clé, la fenêtre vérifie d'elle-même ce que la clé a à mettre à jour et l'indique sur une ligne : *La clé a des mises à jour : …* ou *La clé est à jour*. Si la clé a un LogBeamOS Update plus ancien que le PC, la fenêtre l'indique : cliquez sur *Mettre à jour la clé* avant de synchroniser. Choisissez ce qu'il faut mettre à jour : *LogBeamOS et logiciels radio* (quelques minutes) et, si vous le souhaitez, aussi le *Système d'exploitation* (sur une clé USB, cela peut prendre plus d'une heure). La clé est mise à jour par la connexion Internet du PC (le noyau et le démarrage de la clé ne changent pas). Cela ne fonctionne que sur une clé déjà synchronisée avec le PC ; ne la retirez pas avant la fin.
 - À la fin, la clé est éteinte : attendez le message *Vous pouvez retirer la clé USB* avant de la retirer.
 
-## 7. Installer à côté de Windows
+## 7. EchoLink (LogBeamLink)
+
+**LogBeamLink** est le client EchoLink® de LogBeamOS : il se connecte aux stations, relais, liaisons et conférences EchoLink par Internet, avec le micro et le haut-parleur de l'ordinateur.
+
+1. Il faut un indicatif validé sur le réseau EchoLink, sur [echolink.org](https://www.echolink.org).
+2. Ouvrez **LogBeamLink** depuis le dossier **Logiciels Radioamateur** ou depuis le menu, dans le groupe *Radioamateur*. Au premier démarrage, les *Paramètres* s'ouvrent : dans l'onglet *Station*, indiquez votre indicatif personnel (sans -L ni -R), votre mot de passe EchoLink, votre nom et votre lieu. Le mot de passe part chiffré vers l'annuaire EchoLink, jamais en clair.
+3. Dans l'onglet *Connexion Internet*, choisissez *Directe* si les ports UDP 5198 et 5199 sont ouverts sur le routeur ; sinon, ou avec Starlink ou l'internet mobile, choisissez *Proxy automatique*.
+4. Double-cliquez sur une station de la liste, ou indiquez le numéro du nœud et appuyez sur *Connecter*. Pour parler, utilisez le bouton *PTT* ou la barre d'espace.
+
+- Il a des favoris, des alarmes quand une station arrive, un historique (avec export en ADIF), un agenda des réseaux, les pays par continent et sur une carte, l'enregistrement et la réduction de bruit du son reçu.
+- Il fait partie de LogBeamOS et se met à jour par *Mettre à jour LogBeamOS*, comme les autres logiciels radio. Le manuel complet est sur [logbeam.org/logbeamlink/manual](https://logbeam.org/logbeamlink/manual/?hl=fr).
+- **Qtel**, le client EchoLink des versions précédentes, devient un logiciel à la demande. S'il n'a jamais été utilisé (pas d'indicatif dans les paramètres de Qtel), il est supprimé lors de la mise à jour vers cette version ; l'icône reste et, quand vous cliquez dessus, il est demandé si vous voulez l'installer.
+
+> EchoLink® est une marque déposée de Synergenix Interactive, LLC. LogBeamLink n'est pas affilié à Synergenix ni approuvé par elle.
+
+## 8. Installer à côté de Windows
 
 ### D'abord, dans Windows
 
@@ -143,7 +159,7 @@ Ce qui est fait en déplacement arrive sur le PC au retour, et ce qui change sur
    - si `S:\EFI\Boot\fbx64.efi` existe, l'installateur a remplacé le démarrage de secours du disque : `copy /Y S:\EFI\Microsoft\Boot\bootmgfw.efi S:\EFI\Boot\bootx64.efi` et `del S:\EFI\Boot\fbx64.efi S:\EFI\Boot\mmx64.efi` ;
    - pour finir, `mountvol S: /D`.
 
-## 8. Problèmes courants
+## 9. Problèmes courants
 
 **La clé USB ne démarre pas : « Unable to find a medium containing a live file system »**  
 Retirez la clé, attendez 5 secondes, rebranchez-la et redémarrez.
@@ -175,7 +191,7 @@ Dans Radio et Matériel → *Configurer les logiciels…*, choisissez le son de 
 **Direwolf se ferme tout de suite**  
 La fenêtre reste ouverte avec l'explication. Les réglages sont dans le fichier `direwolf.conf` de votre dossier personnel.
 
-## 9. Signaler un problème
+## 10. Signaler un problème
 
 Quand quelque chose ne fonctionne pas, un signalement fait avec ces trois étapes suffit pour comprendre ce qui s'est passé.
 

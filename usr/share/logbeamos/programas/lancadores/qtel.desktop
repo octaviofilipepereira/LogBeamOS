@@ -1,11 +1,11 @@
 [Desktop Entry]
 Name=Qtel
 GenericName=EchoLink Client
-Exec=/usr/bin/qtel
+Exec=logbeamos-abrir qtel %U
 Terminal=false
 Categories=HamRadio;
 Keywords=radio;ham;ptt;
-Icon=qtel
+Icon=/usr/share/logbeamos/programas/qtel.png
 Comment=The Qt EchoLink Client
 Comment[pt]=Cliente EchoLink
 Comment[es]=Cliente EchoLink

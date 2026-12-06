@@ -403,13 +403,37 @@ PROGRAMAS = [
           "Voz digital abierta para HF y VHF, con la tarjeta de sonido y una radio SSB normal.",
           "Voix numérique ouverte pour la HF et la VHF, avec la carte son et une radio BLU ordinaire."),
        "https://freedv.org", pacotes=["freedv"], comando="freedv"),
+    # LogBeamLink, the EchoLink client of LogBeamOS (1.0.0-6, author's decisions of 05-06/12/2026): part of LogBeamOS
+    # (logbeamos-ferramentas depends on it), shown and never removed, like TQSL. Its launcher is the one of its package
+    _p("logbeamlink", "LogBeamLink (EchoLink)", "voz", "logbeamos",
+       _t("Cliente EchoLink do LogBeamOS", "The EchoLink client of LogBeamOS", "Cliente EchoLink de LogBeamOS",
+          "Le client EchoLink de LogBeamOS"),
+       _t("Liga-se a estações, repetidores, links e conferências EchoLink pela Internet, com o microfone e o "
+          "altifalante do computador: lista de estações com bandeiras, favoritos, alarmes, histórico em ADIF, agenda "
+          "de redes e mapa. Com o proxy automático, funciona sem abrir portas no router (Starlink, rede móvel). Faz "
+          "parte do LogBeamOS.",
+          "Connects to EchoLink stations, repeaters, links and conferences over the Internet, with the computer's "
+          "microphone and speaker: station list with flags, favourites, alarms, history in ADIF, an agenda of nets and "
+          "a map. With the automatic proxy it works without opening ports on the router (Starlink, mobile network). "
+          "Part of LogBeamOS.",
+          "Se conecta a estaciones, repetidores, enlaces y conferencias EchoLink por Internet, con el micrófono y el "
+          "altavoz del ordenador: lista de estaciones con banderas, favoritos, alarmas, historial en ADIF, agenda de "
+          "redes y mapa. Con el proxy automático, funciona sin abrir puertos en el router (Starlink, red móvil). Forma "
+          "parte de LogBeamOS.",
+          "Se connecte aux stations, relais, liaisons et conférences EchoLink par Internet, avec le micro et le "
+          "haut-parleur de l'ordinateur : liste des stations avec drapeaux, favoris, alarmes, historique en ADIF, "
+          "agenda des réseaux et carte. Avec le proxy automatique, il fonctionne sans ouvrir de ports sur le routeur "
+          "(Starlink, réseau mobile). Il fait partie de LogBeamOS."),
+       "https://logbeam.org/logbeamlink/", pacotes=["logbeamlink"], lancadores=["org.logbeam.LogBeamLink"],
+       comando="logbeamlink"),
+    # Qtel on demand since 1.0.0-6 (it was installed with the image): LogBeamLink takes its place
     _p("qtel", "Qtel (EchoLink)", "voz", "apt",
        _t("Cliente EchoLink", "EchoLink client", "Cliente EchoLink", "Client EchoLink"),
        _t("Liga-se a estações, repetidores e conferências EchoLink pela Internet.",
           "Connects to EchoLink stations, repeaters and conferences over the Internet.",
           "Se conecta a estaciones, repetidores y conferencias EchoLink por Internet.",
           "Se connecte aux stations, relais et conférences EchoLink par Internet."),
-       "https://www.svxlink.org", pacotes=["qtel"], comando="qtel"),
+       "https://www.svxlink.org", pacotes=["qtel"], comando="qtel", a_pedido=True),
     # --- Radio control and utilities
     _p("flrig", "Flrig", "radio", "apt",
        _t("Controlo do rádio por CAT", "Radio control through CAT", "Control de la radio por CAT",
@@ -640,6 +664,46 @@ def por_lancador(caminho):
 def a_pedido_por_instalar(chaves=None):
     """The programs of "Install all" that are not installed yet."""
     return [k for k in (chaves or INSTALAR_TUDO) if not instalado(POR_CHAVE[k])]
+
+
+# --- Qtel on demand (1.0.0-6, author's decisions of 05-06/12/2026). On a system that already has Qtel, the update
+# removes it once, and only when nobody has used it: no user has a callsign in the Qtel settings (Qtel 19.09 keeps them
+# in ~/.config/SvxLink/Qtel.conf, key Callsign; the image brings none), and Qtel is not open. Done by the helper of
+# "Update LogBeamOS" (actualizar-raiz qtel-a-pedido), never inside the package scripts, where dpkg is busy. Once done
+# (removed or kept), never again: a Qtel installed later through the manager stays.
+QTEL_MARCA = "/var/lib/logbeamos/qtel-a-pedido"
+
+
+def casas(raiz="/"):
+    """The home folders of the people of this system: /home/* and the homes of the users with uid 1000 or more."""
+    import glob
+    import pwd
+    lista = set(glob.glob(os.path.join(raiz, "home", "*")))
+    if raiz == "/":
+        lista |= {u.pw_dir for u in pwd.getpwall() if 1000 <= u.pw_uid < 65534 and u.pw_dir.startswith("/home/")}
+    return sorted(c for c in lista if os.path.isdir(c))
+
+
+def qtel_usado(lista_casas):
+    """True when one of these home folders has Qtel settings with a callsign filled in."""
+    for casa in lista_casas:
+        pasta = os.path.join(casa, ".config", "SvxLink")
+        try:
+            nomes = sorted(os.listdir(pasta))
+        except OSError:
+            continue
+        for n in nomes:
+            if not n.endswith(".conf"):
+                continue
+            try:
+                with open(os.path.join(pasta, n), encoding="utf-8", errors="replace") as f:
+                    for linha in f:
+                        k, sep, v = linha.partition("=")
+                        if sep and k.strip().lower() == "callsign" and v.strip().strip('"').strip():
+                            return True
+            except OSError:
+                continue
+    return False
 
 
 # --- Launchers (as root, by the helper): a program removed through the manager takes its menu entry and its icon in

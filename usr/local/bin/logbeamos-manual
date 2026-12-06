@@ -29,6 +29,7 @@ ACCOES = {
     "antes": ["xdg-open", "/usr/share/logbeamos/antes-de-instalar.html"],
     "diagnostico": ["logbeamos-diagnostico", "--janela"],
     "mobility": ["logbeamos-mobility"],   # LogBeamOS Mobility (author, 28/11/2026)
+    "logbeamlink": ["logbeamlink"],   # LogBeamLink, the EchoLink client of LogBeamOS (1.0.0-6)
 }
 
 

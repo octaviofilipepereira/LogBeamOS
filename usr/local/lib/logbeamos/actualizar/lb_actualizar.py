@@ -56,6 +56,7 @@ PACOTES_RADIO = {
     # package is shown to the user as "LogBeamOS Update" (author's decision of 16/11/2026, tools 0.3.23)
     "logbeamos-ferramentas": "LogBeamOS Update", "logbeam-uplink": "LogBeam Uplink",
     "logbeamos-tqsl": "TQSL",   # since tools 0.3.18 (14/11/2026), from the same repository
+    "logbeamlink": "LogBeamLink (EchoLink)",   # since 1.0.0-6 (06/12/2026), part of LogBeamOS, same repository
 }
 
 # Programas que se actualizam sozinhos: só aparecem na lista

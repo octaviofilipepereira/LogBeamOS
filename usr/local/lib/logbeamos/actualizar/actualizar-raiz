@@ -274,7 +274,7 @@ def not1mm():
 
 # --- "LogBeamOS Programs" manager (1.0.0): install and remove the programs of the catalogue
 # Packages a removal may never take: LogBeamOS itself, the desktop, Wine (N1MM+ and Log4OM) and the manager's engine
-NUNCA_REMOVER = {"logbeamos-ferramentas", "logbeamos-tqsl", "cinnamon", "cinnamon-core", "nemo", "lightdm",
+NUNCA_REMOVER = {"logbeamos-ferramentas", "logbeamos-tqsl", "logbeamlink", "cinnamon", "cinnamon-core", "nemo", "lightdm",
                  "xserver-xorg-core", "wine-stable", "mint-common", "packagekit", "flatpak", "python3-gi", "apt", "dpkg",
                  "sudo", "pkexec", "network-manager", "casper"}
 
@@ -366,6 +366,39 @@ def remover_programa(chave):
     return ""
 
 
+def qtel_a_pedido(pedido_agora=False):
+    """1.0.0-6: Qtel becomes an on-demand program (LogBeamLink is the EchoLink client of LogBeamOS). Removed once, only
+    if nobody has used it and it is not open; its launcher stays and asks to install it again (lb_programas). Only the
+    qtel package goes: nothing else may leave with it (no autoremove). A failure leaves Qtel as it is. pedido_agora:
+    this run installed Qtel at the user's request (manager or its icon), so it stays."""
+    if os.path.exists(cat.QTEL_MARCA):
+        return
+    try:
+        p = cat.POR_CHAVE["qtel"]
+        if pedido_agora:
+            razao = "kept: installed at the user's request"
+        elif not cat.instalado(p):
+            razao = "not installed"
+        elif cat.qtel_usado(cat.casas()):
+            razao = "kept: it has been used (callsign in its settings)"
+        elif subprocess.run(["pgrep", "-x", "qtel"], capture_output=True).returncode == 0:
+            diz("Qtel: open, left for the next update")
+            return
+        else:
+            r = subprocess.run(["apt-get", "-s", "-q", "remove", "qtel"], capture_output=True, text=True, env=ENV)
+            sai = sorted(l.split()[1] for l in r.stdout.splitlines() if l.startswith("Remv "))
+            if r.returncode or sai != ["qtel"]:
+                raise RuntimeError("refused: the removal would take " + (", ".join(sai) or r.stderr.strip()[-200:]))
+            corre(["apt-get", "-y", "-q", *OPC, "remove", "qtel"], ENV)
+            razao = "removed (never used; its icon stays and asks to install it)"
+        os.makedirs(os.path.dirname(cat.QTEL_MARCA), exist_ok=True)
+        with open(cat.QTEL_MARCA, "w") as f:
+            f.write(razao + "\n")
+        diz(f"Qtel: {razao}")
+    except Exception as e:
+        diz(f"Qtel: left as it is ({e})")
+
+
 def purga_mintupdate():
     """The tools package (0.3.17 onwards) conflicts with the Mint Update Manager, so apt removes it, but only removes:
     its configuration files (autostart, sudoers, logrotate) stay until it is purged. Done at the start of every run
@@ -425,6 +458,10 @@ def recomeca(antes, resto):
 def main():
     if os.geteuid() != 0:
         sys.exit("é preciso correr como root")
+    # 1.0.0-6: started by aviso-sessao once the update to a new version has ended (and apt is free): only Qtel
+    if sys.argv[1:] == ["qtel-a-pedido"]:
+        qtel_a_pedido()
+        return
     purga_mintupdate()
     github = {g[0]: g for g in lb.GITHUB}
     pedidos = []
@@ -465,6 +502,7 @@ def main():
             diz(f"@ok {c} {v}")
         except Exception as e:  # um programa com problemas não impede os outros
             diz(f"@erro {c} {str(e).splitlines()[-1] if str(e) else type(e).__name__}")
+    qtel_a_pedido(pedido_agora="instalar:qtel" in chaves)
     identidade()
     # 1.0.0-4: a new kernel installed and not yet in use is said by name, and it also sets the usual flag (so that the
     # window of 1.0.0-3, still open during the update to 1.0.0-4, says at least that a restart is needed)

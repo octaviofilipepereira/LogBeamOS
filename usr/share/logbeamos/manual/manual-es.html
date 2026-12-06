@@ -25,9 +25,10 @@
   <a href="#gestor">4. Instalar y eliminar programas</a>
   <a href="#actualizar">5. Actualizar</a>
   <a href="#mobility">6. El mismo entorno en el PC y en la memoria USB (LogBeamOS Mobility)</a>
-  <a href="#windows">7. Junto a Windows</a>
-  <a href="#problemas">8. Problemas frecuentes</a>
-  <a href="#relatar">9. Informar de un problema</a>
+  <a href="#echolink">7. EchoLink (LogBeamLink)</a>
+  <a href="#windows">8. Junto a Windows</a>
+  <a href="#problemas">9. Problemas frecuentes</a>
+  <a href="#relatar">10. Informar de un problema</a>
 </nav>
 
 <section id="inicio">
@@ -72,12 +73,12 @@
   <tr><td>Radios Icom y Kenwood a distancia</td><td>wfview</td></tr>
   <tr><td>Programación de radios DMR</td><td>qdmr</td></tr>
   <tr><td>DMR sin radio (BrandMeister)</td><td>VoxDMR (opcional: se instala con el <a href="logbeamos:gestor">Gestor de Programas LogBeamOS</a>; pide su ID DMR y la contraseña de hotspot de BrandMeister)</td></tr>
-  <tr><td>EchoLink</td><td>Qtel (el router debe dejar pasar los puertos UDP 5198–5199 y TCP 5200, o use un proxy EchoLink)</td></tr>
+  <tr><td>EchoLink</td><td>LogBeamLink, sin abrir puertos en el router con el proxy automático: vea <a href="#echolink">7. EchoLink (LogBeamLink)</a> · Qtel (bajo demanda)</td></tr>
   <tr><td>WIRES-X (Yaesu)</td><td>WIRES-X, a través de Wine. No viene con LogBeamOS: descárguelo en el sitio WIRES-X de Yaesu (hay que entrar con su ID), abra <em>WIRES-X</em> e indique el archivo .zip descargado. Después se indica el puerto COM de la HRI-200 o de la radio (modo PDN), para elegirlo en la pantalla <em>COM port setting</em> de WIRES-X.</td></tr>
   <tr><td>Simulación de antenas</td><td>xnec2c</td></tr>
   <tr><td>Análisis de espectro y análisis académicos del espectro radioeléctrico</td><td>4ham Spectrum Analysis</td></tr>
 </table>
-<p class="nota">qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium y wfview se instalan cuando se piden: el icono está ahí y, la primera vez, se pregunta si quiere instalar el programa (hace falta conexión a Internet). Vea <a href="#gestor">4. Instalar y eliminar programas</a>.</p>
+<p class="nota">qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium, wfview y Qtel se instalan cuando se piden: el icono está ahí y, la primera vez, se pregunta si quiere instalar el programa (hace falta conexión a Internet). Vea <a href="#gestor">4. Instalar y eliminar programas</a>.</p>
 <p class="nota">En Xastir, antes de transmitir: indique su indicativo (Xastir lo pregunta la primera vez), cambie <em>MYCALL</em> en el archivo <code>direwolf.conf</code> de su carpeta personal y active la transmisión en <em>Interfaces</em>. Por defecto, Xastir solo recibe.</p>
 <p><a class="botao" href="logbeamos:xastir">Abrir Xastir (APRS)</a> <a class="botao" href="logbeamos:programas">Abrir los Programas de Radioaficionado</a></p>
 </section>
@@ -89,10 +90,10 @@
   <li>En la página de inicio están los <strong>Programas de Radioaficionado</strong>, por grupos (modos digitales, registro y concursos, SDR, satélites, APRS y Winlink, voz digital, radio y utilidades), cada uno con su estado. En <em>Otros programas de radio</em> están los demás programas de radio de Ubuntu.</li>
   <li>Más abajo están las demás categorías: Internet, sonido y vídeo, gráficos, oficina, juegos, Flatpak, programas instalados y otras. La búsqueda, arriba, encuentra cualquier programa por su nombre o su descripción.</li>
   <li>Cada programa tiene su página, con la descripción, la versión, el origen, el espacio que ocupa y los botones <em>Instalar</em>, <em>Eliminar</em> y <em>Abrir</em>.</li>
-  <li><strong>Programas bajo demanda:</strong> qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium y wfview no vienen instalados, para que la imagen sea más pequeña, pero su icono está en el menú y en la carpeta <strong>Programas de Radioaficionado</strong>. Al pulsarlo, se pregunta si quiere instalarlo. El botón <em>Instalar todo</em> los instala todos de una sola vez, para que estén disponibles incluso sin conexión a Internet.</li>
+  <li><strong>Programas bajo demanda:</strong> qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium, wfview y Qtel no vienen instalados, para que la imagen sea más pequeña, pero su icono está en el menú y en la carpeta <strong>Programas de Radioaficionado</strong>. Al pulsarlo, se pregunta si quiere instalarlo. El botón <em>Instalar todo</em> los instala todos de una sola vez, para que estén disponibles incluso sin conexión a Internet.</li>
   <li>Al eliminar un programa de radio, el acceso directo sale del menú y de la carpeta (los programas bajo demanda mantienen su icono). En 4ham, los datos y la configuración se guardan en <code>/var/lib/logbeamos/guardado</code>.</li>
   <li>N1MM+, Log4OM y WIRES-X (programas de Windows, mediante Wine) también se eliminan aquí. Para volver a instalarlos, el instalador se descarga del sitio web oficial y el gestor lo instala en Wine.</li>
-  <li>En el menú, <em>Desinstalar</em> en un programa de radio abre el gestor en la página de ese programa. Las herramientas de LogBeamOS (Actualizar, Radio y Equipo, este manual, TQSL) forman parte del sistema y no se eliminan.</li>
+  <li>En el menú, <em>Desinstalar</em> en un programa de radio abre el gestor en la página de ese programa. Las herramientas de LogBeamOS (Actualizar, Radio y Equipo, este manual, TQSL, LogBeamLink) forman parte del sistema y no se eliminan.</li>
   <li>En el USB, un programa instalado ocupa la parte del USB reservada a los datos; eliminarlo después no libera el espacio de los programas que venían en la imagen.</li>
 </ul>
 <p><a class="botao" href="logbeamos:gestor">Abrir el Gestor de Programas LogBeamOS</a></p>
@@ -102,7 +103,7 @@
 <h2>5. Actualizar</h2>
 <ul>
   <li><strong>Actualizar LogBeamOS</strong> muestra los programas de radio y el sistema operativo, con la versión instalada, la disponible y el tamaño a descargar.</li>
-  <li><strong>LogBeamOS Update</strong> (este Actualizar, <strong>Radio y Equipo</strong> y este manual) y <strong>LogBeam Uplink</strong> también se actualizan aquí. Vienen del repositorio de LogBeamOS en logbeam.org, que está firmado. La versión de LogBeamOS y la de LogBeamOS Update aparecen en la parte superior de la ventana.</li>
+  <li><strong>LogBeamOS Update</strong> (este Actualizar, <strong>Radio y Equipo</strong> y este manual), <strong>LogBeamLink</strong> y <strong>LogBeam Uplink</strong> también se actualizan aquí. Vienen del repositorio de LogBeamOS en logbeam.org, que está firmado. La versión de LogBeamOS y la de LogBeamOS Update aparecen en la parte superior de la ventana.</li>
   <li>También actualiza las aplicaciones Flatpak y las extensiones de Cinnamon. En LogBeamOS instalado en el disco, elimina los kernels antiguos: quedan el que está en uso y el más reciente.</li>
   <li>Cada versión nueva de LogBeamOS llega también por aquí, sin necesidad de reinstalar. Solo lo que forma parte del arranque de la memoria USB exige grabarla de nuevo. Las novedades de cada versión están en <a href="https://logbeam.org/logbeamos/novidades/?hl=es">logbeam.org/logbeamos/novidades</a>.</li>
   <li>La lista tiene dos grupos: <em>Programas de radio</em> y <em>Sistema operativo</em> (los paquetes del sistema, Flatpak y las extensiones de Cinnamon). Marque lo que quiere actualizar; los <em>Paquetes del sistema</em> se abren con la flecha y cada paquete también se puede elegir. Atajos: <em>Radio</em>, <em>Sistema</em>, <em>Todo</em>, <em>Nada</em>.</li>
@@ -143,8 +144,26 @@
 <p><a class="botao" href="logbeamos:mobility">Abrir LogBeamOS Mobility</a></p>
 </section>
 
+<section id="echolink">
+<h2>7. EchoLink (LogBeamLink)</h2>
+<p><strong>LogBeamLink</strong> es el cliente EchoLink® de LogBeamOS: se conecta a estaciones, repetidores, enlaces y conferencias EchoLink por Internet, con el micrófono y el altavoz del ordenador.</p>
+<ol>
+  <li>Hace falta un indicativo validado en la red EchoLink, en <a href="https://www.echolink.org">echolink.org</a>.</li>
+  <li>Abra <strong>LogBeamLink</strong> desde la carpeta <strong>Programas de Radioaficionado</strong> o desde el menú, en el grupo <em>Radioaficionado</em>. En el primer arranque se abren los <em>Ajustes</em>: en la pestaña <em>Estación</em>, indique su indicativo personal (sin -L ni -R), su contraseña de EchoLink, su nombre y su ubicación. La contraseña va cifrada al directorio de EchoLink, nunca en claro.</li>
+  <li>En la pestaña <em>Conexión a Internet</em>, elija <em>Directa</em> si los puertos UDP 5198 y 5199 están abiertos en el router; si no, o con Starlink o internet móvil, elija <em>Proxy automático</em>.</li>
+  <li>Haga doble clic en una estación de la lista, o indique el número de nodo y pulse <em>Conectar</em>. Para hablar, use el botón <em>PTT</em> o la barra espaciadora.</li>
+</ol>
+<ul>
+  <li>Tiene favoritos, alarmas cuando una estación entra, historial (con exportación a ADIF), agenda de redes, países por continente y en el mapa, grabación y reducción de ruido del sonido recibido.</li>
+  <li>Forma parte de LogBeamOS y se actualiza con <em>Actualizar LogBeamOS</em>, como los demás programas de radio. El manual completo está en <a href="https://logbeam.org/logbeamlink/manual/?hl=es">logbeam.org/logbeamlink/manual</a>.</li>
+  <li><strong>Qtel</strong>, el cliente EchoLink de las versiones anteriores, pasa a ser un programa bajo demanda. Si nunca se ha usado (sin indicativo en los ajustes de Qtel), se elimina al actualizar a esta versión; el icono se queda y, al pulsarlo, se pregunta si quiere instalarlo.</li>
+</ul>
+<p class="nota">EchoLink® es una marca registrada de Synergenix Interactive, LLC. LogBeamLink no tiene relación con Synergenix ni está aprobado por ella.</p>
+<p><a class="botao" href="logbeamos:logbeamlink">Abrir LogBeamLink</a></p>
+</section>
+
 <section id="windows">
-<h2>7. Instalar junto a Windows</h2>
+<h2>8. Instalar junto a Windows</h2>
 <h3>Antes, en Windows</h3>
 <ol>
   <li><strong>Copie sus datos.</strong></li>
@@ -170,7 +189,7 @@
 </section>
 
 <section id="problemas">
-<h2>8. Problemas frecuentes</h2>
+<h2>9. Problemas frecuentes</h2>
 <dl>
   <dt>La memoria USB no arranca: "Unable to find a medium containing a live file system"</dt>
   <dd>Retire la memoria USB, espere 5 segundos, vuelva a conectarla y arranque de nuevo.</dd>
@@ -197,7 +216,7 @@
 </section>
 
 <section id="relatar">
-<h2>9. Informar de un problema</h2>
+<h2>10. Informar de un problema</h2>
 <p>Cuando algo falle, un aviso hecho con estos tres pasos basta para entender lo que ocurrió.</p>
 <ol>
   <li><strong>Anote lo que ocurrió:</strong> qué estaba haciendo, qué esperaba y qué apareció. Si hay un mensaje de error, copie el texto o fotografíe la pantalla (tecla <em>ImprPant</em>).</li>

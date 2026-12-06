@@ -27,6 +27,13 @@ while ocupado && [ "$i" -lt 5400 ]; do
 done
 sleep 1
 
+# 1.0.0-6: Qtel becomes an on-demand program, removed once if nobody has used it (actualizar-raiz qtel_a_pedido). Here,
+# with the update over and apt free, so that it happens in the same update that brings LogBeamLink, whatever the
+# version of the helper that ran it. Only when apt is really free (otherwise the next run of the helper does it)
+if ! ocupado; then
+  python3 -I "$AJUDANTE" qtel-a-pedido >/dev/null 2>&1 || true
+fi
+
 # A notification of the session itself, in the system language
 LANG=; . /etc/default/locale 2>/dev/null || true
 case "${LANG%%_*}" in

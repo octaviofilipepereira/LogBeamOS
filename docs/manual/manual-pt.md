@@ -8,7 +8,7 @@
 
 *Distribuição Linux para radioamadores*
 
-Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-5).
+Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-6).
 
 **Português** · [English](manual-en.md) · [Español](manual-es.md) · [Français](manual-fr.md)
 
@@ -18,9 +18,10 @@ Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-5).
 - [4. Instalar e remover programas](#4-instalar-e-remover-programas)
 - [5. Actualizar](#5-actualizar)
 - [6. O mesmo ambiente no PC e na pen (LogBeamOS Mobility)](#6-o-mesmo-ambiente-no-pc-e-na-pen-logbeamos-mobility)
-- [7. Ao lado do Windows](#7-instalar-ao-lado-do-windows)
-- [8. Problemas comuns](#8-problemas-comuns)
-- [9. Relatar um problema](#9-relatar-um-problema)
+- [7. EchoLink (LogBeamLink)](#7-echolink-logbeamlink)
+- [8. Ao lado do Windows](#8-instalar-ao-lado-do-windows)
+- [9. Problemas comuns](#9-problemas-comuns)
+- [10. Relatar um problema](#10-relatar-um-problema)
 
 ## 1. Primeiros passos
 
@@ -57,12 +58,12 @@ Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-5).
 | Rádios Icom e Kenwood à distância | wfview |
 | Programação de rádios DMR | qdmr |
 | DMR sem rádio (BrandMeister) | VoxDMR (opcional: instala-se pelo *Gestor de Programas LogBeamOS*; pede o ID DMR e a password de hotspot do BrandMeister) |
-| EchoLink | Qtel (o router tem de deixar passar as portas UDP 5198–5199 e TCP 5200, ou use um proxy EchoLink) |
+| EchoLink | LogBeamLink, sem abrir portas no router com o proxy automático: ver [7. EchoLink (LogBeamLink)](#7-echolink-logbeamlink) · Qtel (a pedido) |
 | WIRES-X (Yaesu) | WIRES-X, através do Wine. Não vem com o LogBeamOS: descarregue-o no site WIRES-X da Yaesu (é preciso entrar com o seu ID), abra o *WIRES-X* e indique o ficheiro .zip descarregado. Depois é indicada a porta COM da HRI-200 ou do rádio (modo PDN), para escolher no ecrã *COM port setting* do WIRES-X. |
 | Simulação de antenas | xnec2c |
 | Análise de espectro e análises académicas do espectro radioeléctrico | 4ham Spectrum Analysis |
 
-> O qdmr, o SatDump, o Not1MM, o Gqrx, o GNU Radio, o GridTracker2, o Decodium e o wfview instalam-se quando se pedem: o ícone está lá e, na primeira vez, é perguntado se quer instalar o programa (é preciso ligação à Internet). Ver [4. Instalar e remover programas](#4-instalar-e-remover-programas).
+> O qdmr, o SatDump, o Not1MM, o Gqrx, o GNU Radio, o GridTracker2, o Decodium, o wfview e o Qtel instalam-se quando se pedem: o ícone está lá e, na primeira vez, é perguntado se quer instalar o programa (é preciso ligação à Internet). Ver [4. Instalar e remover programas](#4-instalar-e-remover-programas).
 
 > No Xastir, antes de transmitir: indique o seu indicativo (o Xastir pergunta-o na primeira vez), mude o *MYCALL* no ficheiro `direwolf.conf` da pasta pessoal e ligue a transmissão em *Interfaces*. Por omissão, o Xastir só recebe.
 
@@ -72,16 +73,16 @@ Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-5).
 - Na página de entrada estão os **Programas Radioamador**, por grupos (modos digitais, logs e concursos, SDR, satélites, APRS e Winlink, voz digital, rádio e utilitários), cada um com o seu estado. Em *Outros programas de rádio* estão os restantes programas de rádio do Ubuntu.
 - Mais abaixo estão as outras categorias: Internet, som e vídeo, gráficos, escritório, jogos, Flatpak, programas instalados, e outras. A procura, no topo, encontra qualquer programa pelo nome ou pela descrição.
 - Cada programa tem a sua página, com a descrição, a versão, a origem, o espaço que ocupa e os botões *Instalar*, *Remover* e *Abrir*.
-- **Programas a pedido:** o qdmr, o SatDump, o Not1MM, o Gqrx, o GNU Radio, o GridTracker2, o Decodium e o wfview não vêm instalados, para a imagem ser mais pequena, mas o ícone está no menu e na pasta **Programas Radioamador**. Ao carregar nele, é perguntado se quer instalá-lo. O botão *Instalar tudo* instala-os todos de uma só vez, para ficarem disponíveis mesmo sem ligação à Internet.
+- **Programas a pedido:** o qdmr, o SatDump, o Not1MM, o Gqrx, o GNU Radio, o GridTracker2, o Decodium, o wfview e o Qtel não vêm instalados, para a imagem ser mais pequena, mas o ícone está no menu e na pasta **Programas Radioamador**. Ao carregar nele, é perguntado se quer instalá-lo. O botão *Instalar tudo* instala-os todos de uma só vez, para ficarem disponíveis mesmo sem ligação à Internet.
 - Ao remover um programa de rádio, o atalho sai do menu e da pasta (os programas a pedido mantêm o ícone). No 4ham, os dados e as definições ficam guardados em `/var/lib/logbeamos/guardado`.
 - O N1MM+, o Log4OM e o WIRES-X (programas do Windows, através do Wine) também se removem aqui. Para os instalar de novo, o instalador descarrega-se do site oficial e o Gestor instala-o no Wine.
-- No menu, *Desinstalar* num programa de rádio abre o Gestor na página desse programa. As ferramentas do LogBeamOS (Actualizar, Rádio e Equipamento, este manual, TQSL) fazem parte do sistema e não se removem.
+- No menu, *Desinstalar* num programa de rádio abre o Gestor na página desse programa. As ferramentas do LogBeamOS (Actualizar, Rádio e Equipamento, este manual, TQSL, LogBeamLink) fazem parte do sistema e não se removem.
 - Na pen, um programa instalado ocupa a parte da pen reservada aos dados; removê-lo depois não liberta o espaço dos programas que vinham na imagem.
 
 ## 5. Actualizar
 
 - O **Actualizar LogBeamOS** mostra os programas de rádio e o sistema operativo, com a versão instalada, a disponível e o tamanho a descarregar.
-- O **LogBeamOS Update** (este Actualizar, o **Rádio e Equipamento** e este manual) e o **LogBeam Uplink** também se actualizam aqui. Vêm do repositório do LogBeamOS em logbeam.org, que é assinado. A versão do LogBeamOS e a do LogBeamOS Update aparecem no topo da janela.
+- O **LogBeamOS Update** (este Actualizar, o **Rádio e Equipamento** e este manual), o **LogBeamLink** e o **LogBeam Uplink** também se actualizam aqui. Vêm do repositório do LogBeamOS em logbeam.org, que é assinado. A versão do LogBeamOS e a do LogBeamOS Update aparecem no topo da janela.
 - Também actualiza as aplicações Flatpak e as extensões do Cinnamon. No LogBeamOS instalado no disco, retira os kernels antigos: ficam o que está em uso e o mais recente.
 - Cada versão nova do LogBeamOS chega também por aqui, sem ser preciso reinstalar. Só o que faz parte do arranque da pen exige gravá-la de novo. As novidades de cada versão estão em [logbeam.org/logbeamos/novidades](https://logbeam.org/logbeamos/novidades/).
 - A lista tem dois grupos: *Programas de rádio* e *Sistema operativo* (os pacotes do sistema, o Flatpak e as extensões do Cinnamon). Marque o que quer actualizar; os *Pacotes do sistema* abrem-se na seta e cada pacote também se escolhe. Atalhos: *Rádio*, *Sistema*, *Tudo*, *Nada*.
@@ -121,7 +122,22 @@ O que se faz fora chega ao PC no regresso, e o que muda no PC vai para a pen ant
 - Ao abrir a pen, a janela vê sozinha o que a pen tem para actualizar e diz-o numa linha: *A pen tem actualizações: …* ou *A pen está actualizada*. Se a pen tiver um LogBeamOS Update mais antigo do que o PC, a janela avisa: carregue em *Actualizar a pen* antes de sincronizar. Escolha o que actualizar: *LogBeamOS e programas de rádio* (minutos) e, se quiser, também o *Sistema operativo* (numa pen pode demorar mais de uma hora). A pen é actualizada pela Internet do PC (o kernel e o arranque da pen não mudam). Só funciona numa pen já sincronizada com o PC; não a retire até ao fim.
 - No fim, a pen é desligada: espere pela mensagem *Pode retirar a pen* antes de a retirar.
 
-## 7. Instalar ao lado do Windows
+## 7. EchoLink (LogBeamLink)
+
+O **LogBeamLink** é o cliente EchoLink® do LogBeamOS: liga-se a estações, repetidores, links e conferências EchoLink pela Internet, com o microfone e o altifalante do computador.
+
+1. É preciso um indicativo validado na rede EchoLink, em [echolink.org](https://www.echolink.org).
+2. Abra o **LogBeamLink** na pasta **Programas Radioamador** ou no menu, no grupo *Rádio Amador*. No primeiro arranque abrem as *Definições*: no separador *Estação*, indique o indicativo pessoal (sem -L nem -R), a password do EchoLink, o nome e a localização. A password vai cifrada para o directório do EchoLink, nunca em claro.
+3. No separador *Ligação à Internet*, escolha *Directa* se as portas UDP 5198 e 5199 estiverem abertas no router; caso contrário, ou com Starlink ou rede móvel, escolha *Proxy automático*.
+4. Faça duplo clique numa estação da lista, ou indique o número do nó e carregue em *Ligar*. Para falar, use o botão *PTT* ou a barra de espaços.
+
+- Tem favoritos, alarmes quando uma estação entra, histórico (com exportação para ADIF), agenda de redes, países por continente e no mapa, gravação e redução de ruído do som recebido.
+- Faz parte do LogBeamOS e actualiza-se pelo *Actualizar LogBeamOS*, como os outros programas de rádio. O manual completo está em [logbeam.org/logbeamlink/manual](https://logbeam.org/logbeamlink/manual/).
+- O **Qtel**, o cliente EchoLink das versões anteriores, passa a ser um programa a pedido. Se nunca foi usado (sem indicativo nas definições do Qtel), é removido ao actualizar para esta versão; o ícone fica e, ao carregar nele, é perguntado se quer instalá-lo.
+
+> EchoLink® é uma marca registada da Synergenix Interactive, LLC. O LogBeamLink não tem ligação à Synergenix nem é aprovado por ela.
+
+## 8. Instalar ao lado do Windows
 
 ### Antes, no Windows
 
@@ -143,7 +159,7 @@ O que se faz fora chega ao PC no regresso, e o que muda no PC vai para a pen ant
    - se existir `S:\EFI\Boot\fbx64.efi`, o instalador trocou o arranque de recurso do disco: `copy /Y S:\EFI\Microsoft\Boot\bootmgfw.efi S:\EFI\Boot\bootx64.efi` e `del S:\EFI\Boot\fbx64.efi S:\EFI\Boot\mmx64.efi`;
    - no fim, `mountvol S: /D`.
 
-## 8. Problemas comuns
+## 9. Problemas comuns
 
 **A pen não arranca: "Unable to find a medium containing a live file system"**  
 Retire a pen, espere 5 segundos, volte a ligá-la e arranque de novo.
@@ -175,7 +191,7 @@ No Rádio e Equipamento → *Configurar os programas…*, escolha o som do rádi
 **O Direwolf fecha-se logo**  
 A janela fica aberta com a explicação. A configuração está no ficheiro `direwolf.conf` da pasta pessoal.
 
-## 9. Relatar um problema
+## 10. Relatar um problema
 
 Quando alguma coisa falhar, um relato com estes três passos chega para se perceber o que aconteceu.
 
