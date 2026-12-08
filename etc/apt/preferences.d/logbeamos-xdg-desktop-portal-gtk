@@ -1,0 +1,6 @@
+# LogBeamOS: xdg-desktop-portal-gtk from the LogBeamOS repository, with the correction that opens each dialog of the
+# desktop portal (files, printing, "open with") on the screen of the program that asks for it, also with Chrome Remote
+# Desktop installed. A newer one from Ubuntu waits until LogBeamOS publishes it with the same correction.
+Package: xdg-desktop-portal-gtk
+Pin: release o=LogBeamOS
+Pin-Priority: 1001

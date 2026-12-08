@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.0-7",
+  "data": "08/12/2026",
+  "itens": {
+   "pt": [
+    "Programas Flatpak: as janelas para abrir e guardar ficheiros, imprimir e escolher o programa com que se abre um ficheiro deixavam de aparecer nos computadores com o Chrome Remote Desktop instalado. O Chrome Remote Desktop mantém uma segunda sessão, escondida, e as janelas podiam abrir nela, fora da vista, até se reiniciar um serviço do sistema. Passam a abrir sempre no ecrã do programa que as pede, na sessão local e na do Chrome Remote Desktop. Erro descoberto e relatado por Bráulio Sousa, CT7APZ."
+   ],
+   "en": [
+    "Flatpak programs: the windows to open and save files, to print and to choose the program a file is opened with stopped appearing on computers with Chrome Remote Desktop installed. Chrome Remote Desktop keeps a second, hidden session, and the windows could open there, out of sight, until a system service was restarted. They now always open on the screen of the program that asks for them, in the local session and in the Chrome Remote Desktop one. Error found and reported by Bráulio Sousa, CT7APZ."
+   ],
+   "es": [
+    "Programas Flatpak: las ventanas para abrir y guardar archivos, imprimir y elegir el programa con el que se abre un archivo dejaban de aparecer en los ordenadores con Chrome Remote Desktop instalado. Chrome Remote Desktop mantiene una segunda sesión, oculta, y las ventanas podían abrirse en ella, fuera de la vista, hasta reiniciar un servicio del sistema. Ahora se abren siempre en la pantalla del programa que las pide, en la sesión local y en la de Chrome Remote Desktop. Error descubierto y comunicado por Bráulio Sousa, CT7APZ."
+   ],
+   "fr": [
+    "Logiciels Flatpak : les fenêtres pour ouvrir et enregistrer des fichiers, imprimer et choisir le logiciel avec lequel ouvrir un fichier n’apparaissaient plus sur les ordinateurs où Chrome Remote Desktop est installé. Chrome Remote Desktop garde une deuxième session, cachée, et les fenêtres pouvaient s’y ouvrir, hors de vue, jusqu’au redémarrage d’un service du système. Elles s’ouvrent désormais toujours sur l’écran du logiciel qui les demande, dans la session locale comme dans celle de Chrome Remote Desktop. Erreur découverte et signalée par Bráulio Sousa, CT7APZ."
+   ]
+  }
+ },
+ {
   "v": "1.0.0-6",
   "data": "06/12/2026",
   "itens": {
