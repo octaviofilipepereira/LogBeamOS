@@ -1,0 +1,10 @@
+[Unit]
+Description=LogBeamOS: package lists and list of the LogBeamOS Software Manager made again (once a day)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/lib/logbeamos/actualizar/actualizar-raiz listas-diarias
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=1h

@@ -1,0 +1,3 @@
+#!/bin/sh
+# LogBeamOS: "Software Sources" of System Settings, the Software Sources of the LogBeamOS Software Manager
+exec /usr/local/bin/logbeamos-programas --fontes

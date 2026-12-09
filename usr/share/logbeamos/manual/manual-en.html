@@ -90,11 +90,20 @@
   <li>The home page shows the <strong>Ham Radio Programs</strong>, in groups (digital modes, logging and contests, SDR, satellites, APRS and Winlink, digital voice, radio and utilities), each with its state. <em>Other radio programs</em> holds the remaining radio programs of Ubuntu.</li>
   <li>Further down are the other categories: Internet, sound and video, graphics, office, games, Flatpak, installed programs and more. The search, at the top, finds any program by its name or description.</li>
   <li>Each program has its own page, with its description, version, source, the space it takes and the <em>Install</em>, <em>Remove</em> and <em>Open</em> buttons.</li>
+  <li>Next to the name, a label says where each program comes from: <em>System package (.deb)</em> or <em>Flatpak</em> and, for the radio programs, also <em>LogBeam (GitHub)</em> (LogBeam's own programs), <em>Binary (GitHub)</em>, <em>Python (pipx)</em> or <em>Windows (Wine)</em>. When the same program exists in both forms, the search shows both.</li>
   <li><strong>On-demand programs:</strong> qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium, wfview and Qtel are not installed, so that the image is smaller, but their icon is in the menu and in the <strong>Ham Radio Programs</strong> folder. Clicking it asks whether to install the program. The <em>Install all</em> button installs all of them at once, so that they are available even without an Internet connection.</li>
   <li>When a radio program is removed, its launcher leaves the menu and the folder (the on-demand programs keep their icon). For 4ham, the data and settings are kept in <code>/var/lib/logbeamos/guardado</code>.</li>
   <li>N1MM+, Log4OM and WIRES-X (Windows programs, through Wine) are removed here too. To install them again, the installer is downloaded from the official website and the manager installs it into Wine.</li>
   <li>In the menu, <em>Uninstall</em> on a radio program opens the manager on that program's page. The LogBeamOS tools (Update, Radio and Equipment, this manual, TQSL, LogBeamLink) are part of the system and cannot be removed.</li>
   <li>On the USB drive, an installed program takes space on the part of the drive kept for your data; removing it later does not free the space of the programs that came in the image.</li>
+</ul>
+<h3>Software Sources</h3>
+<ul>
+  <li><em>Software Sources</em>, in the menu of the manager's title bar (the button with three lines, on the right) or in <em>System Settings</em> (<em>Software Sources</em>), shows where the system programs (.deb packages) come from.</li>
+  <li>The sources that come with LogBeamOS can only be switched off and on again, with the switch of each one. While a source is off, the programs that come from it receive no updates.</li>
+  <li><em>New source…</em> adds a source of another supplier: the name, the source line the supplier gives (for example <code>deb https://packages.microsoft.com/repos/code stable main</code>) and the https:// address or the file of the signing key. For an Ubuntu PPA, <code>ppa:user/name</code> is enough: the key is fetched automatically.</li>
+  <li>The sources added by the user or by other programs can be deleted: their signing key is deleted with them, if no other source uses it. The <em>Key…</em> button replaces the key of a source (for example, when the update says that the key is missing).</li>
+  <li>The <em>Update Software Sources</em> button, always in sight in the manager's title bar, updates the package lists and the list of programs of the manager. LogBeamOS does the same automatically once a day, half an hour after the computer starts (never on a mobile data connection). A source that fails is shown in red, with the reason.</li>
 </ul>
 <p><a class="botao" href="logbeamos:gestor">Open the LogBeamOS Software Manager</a></p>
 </section>
@@ -112,7 +121,7 @@
   <li>After a LogBeamOS update, a window opens with what is new and what was corrected. If you did not see it, it opens at the next login.</li>
   <li>N1MM+, Log4OM and GridTracker2 update themselves.</li>
   <li>On the USB drive no password is asked; on an installed LogBeamOS, the user's password is asked.</li>
-  <li>Ten minutes after logging in, a notice appears if there are updates.</li>
+  <li>Ten minutes after logging in, a notice appears if there are updates. While the session stays open, the notice comes back once a day (never on a mobile data connection).</li>
 </ul>
 <p><a class="botao" href="logbeamos:actualizar">Open Update LogBeamOS</a></p>
 </section>

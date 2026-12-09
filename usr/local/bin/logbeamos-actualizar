@@ -6,7 +6,8 @@
 # a disponível e o tamanho a descarregar. Cada linha tem uma caixa de escolha; o sistema operativo abre-se em
 # pacotes, que também se escolhem um a um (autor, 08/11/2026). Actualiza só o que estiver marcado (pede a password
 # uma vez; na pen não pede) e mostra o progresso: o que está a descarregar, MB, velocidade e tempo que falta.
-# Com --verificar não abre a janela: procura actualizações e, se houver, avisa com uma notificação.
+# Com --verificar não abre a janela: procura actualizações e, se houver, avisa com uma notificação. Since 1.0.0-8 it stays
+# in the session and searches again once a day (not without an Internet connection or on mobile data).
 # Since 14/11/2026 it also updates the flatpaks and the Cinnamon extensions and removes the old kernels: LogBeamOS no
 # longer ships the Mint Update Manager (author's decision). Cinnamon extensions and the user's flatpaks are updated
 # by this window, as the user; everything else by the helper, as root.
@@ -376,18 +377,72 @@ def comando_ajudante(args):
     return ["pkexec", AJUDANTE, *args]
 
 
+# 1.0.0-8 (author, 09/12/2026): the notice repeats once a day while the session stays open (a computer left on for days
+# showed it only at login). Counted by the wall clock, so that a computer that sleeps at night counts the day all the
+# same; it looks every 10 minutes whether a day has gone by.
+AVISO_DIA = 24 * 3600
+AVISO_ESPERA = 600
+
+
+class Aviso:
+    """The notification of updates. One at a time: the next one takes the place of the one still on the screen or in
+    the tray (Cinnamon may keep it there, and notify-send waits for it), and the search of the next day never waits
+    for it. "Open" opens the window in a process of its own, so that the daily notice goes on."""
+
+    def __init__(self):
+        self.proc = None
+        self.ident = None
+
+    def mostra(self, total):
+        if self.proc and self.proc.poll() is None:
+            self.proc.terminate()
+        cmd = ["notify-send", "--app-name=LogBeamOS", "-i", ICONE, "-p", "-A", "abrir=" + T["n_abrir"]]
+        if self.ident:
+            cmd += ["-r", self.ident]
+        cmd += [T["n_titulo"], T["n_texto1"] if total == 1 else T["n_texto"].format(n=total)]
+        try:
+            self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        except OSError:
+            return
+        threading.Thread(target=self.espera, args=(self.proc,), daemon=True).start()
+
+    def espera(self, proc):
+        for linha in proc.stdout:
+            linha = linha.strip()
+            if linha.isdigit():
+                self.ident = linha
+            elif linha == "abrir":
+                subprocess.Popen([os.path.abspath(sys.argv[0])], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, start_new_session=True)
+
+
 def verificar():
-    """Arranque da sessão: avisa se houver actualizações (sem janela)."""
-    try:
-        _, total, _, _, _ = procura()
-    except Exception:
-        return
-    if not total:
-        return
-    r = subprocess.run(["notify-send", "--app-name=LogBeamOS", "-i", ICONE, "-A", "abrir=" + T["n_abrir"],
-                        T["n_titulo"], T["n_texto1"] if total == 1 else T["n_texto"].format(n=total)], capture_output=True, text=True)
-    if r.stdout.strip() == "abrir":
-        os.execv(sys.argv[0], [sys.argv[0]])
+    """Arranque da sessão (10 minutos depois, autostart): avisa se houver actualizações (sem janela). Since 1.0.0-8,
+    again once a day while the session stays open, but not without an Internet connection or on a metered one (mobile
+    data), as the daily refresh of the lists; the search at the start of the session stays as it was."""
+    import time
+    import lb_fontes as fo
+    aviso = Aviso()
+
+    def procura_e_avisa():
+        try:
+            _, total, _, _, _ = procura()
+        except Exception:
+            return
+        if total:
+            aviso.mostra(total)
+
+    procura_e_avisa()
+    ultima = time.time()
+    while True:
+        time.sleep(AVISO_ESPERA)
+        agora = time.time()
+        if agora < ultima:            # the clock went back: the day counts from now
+            ultima = agora
+        if agora - ultima < AVISO_DIA or fo.rede_para_fundo():
+            continue
+        procura_e_avisa()
+        ultima = time.time()
 
 
 def janela():

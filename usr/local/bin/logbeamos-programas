@@ -10,16 +10,27 @@
 # Wine programs as the user, in the user's own prefix. The rest of the software goes through the Linux Mint engine
 # (mintcommon.installer, package mint-common: apt through PackageKit, Flatpak), which stays when the Mint Software
 # Manager leaves; its categories are Mint's (the lists come with this package, /usr/share/logbeamos/programas/categorias).
-# Usage: logbeamos-programas [--programa KEY | --instalar KEY | --pacote NAME | FILE.flatpakref | FILE.flatpakrepo]
+# 1.0.0-8 (author's decisions of 08/12/2026): every row says where the program comes from (a system .deb package,
+# Flatpak, …), and the "Software Sources" page (the menu of the title bar) lists the apt sources, switches them off and
+# on, adds new ones with their signing key, deletes the added ones with their key, and "Update Software Sources" makes
+# the package lists and the list of this manager again (also done once a day, logbeamos-listas.timer).
+# Usage: logbeamos-programas [--programa KEY | --instalar KEY | --pacote NAME | --fontes | FILE.flatpakref |
+#                             FILE.flatpakrepo]
+import base64
+import json
 import os
 import shlex
 import subprocess
 import sys
 import threading
+import time
 import unicodedata
+import urllib.error
+import urllib.request
 
 sys.path.insert(0, "/usr/local/lib/logbeamos/actualizar")
 import lb_actualizar as lb  # noqa: E402
+import lb_fontes as fo  # noqa: E402
 import lb_programas as cat  # noqa: E402
 
 AJUDANTE = "/usr/local/lib/logbeamos/programas/programas-raiz"
@@ -27,6 +38,8 @@ ICONE = "/usr/share/logbeamos/programas.png"
 CATEGORIAS = "/usr/share/logbeamos/programas/categorias"
 ICONES_CATEGORIAS = "/usr/share/logbeamos/programas/icones-categorias"
 WINE_ENV = "/usr/local/lib/logbeamos/wine-env.sh"
+# GitHub repositories of LogBeam's own programs: labelled "LogBeam (GitHub)" (author, 09/12/2026)
+NOSSOS_GITHUB = "octaviofilipepereira/"
 
 TXT = {
     "pt": {
@@ -41,7 +54,7 @@ TXT = {
         "tudo_feito": "Os programas a pedido estão todos instalados.",
         "versao": "Versão", "origem": "Origem", "espaco": "Espaço", "site": "Site", "livre": "Espaço livre: {t}",
         "cerca": "cerca de {t}",
-        "o_apt": "Pacote do sistema", "o_github": "GitHub (publicação do autor do programa)",
+        "o_apt": "Pacote do sistema (.deb)", "o_github": "GitHub (publicação do autor do programa)",
         "o_deb": "Pacote do autor do programa", "o_pipx": "Python (pipx)", "o_wine": "Programa do Windows, pelo Wine",
         "o_logbeamos": "Faz parte do LogBeamOS", "o_flatpak": "Flatpak ({r})",
         "parte": "Faz parte do LogBeamOS e não se remove.",
@@ -66,6 +79,47 @@ TXT = {
         "c_jogos": "Jogos", "c_acessorios": "Acessórios", "c_sistema": "Ferramentas do sistema",
         "c_letras": "Tipos de letra", "c_ciencia": "Ciência e educação", "c_programacao": "Programação",
         "c_flatpak": "Flatpak", "c_instalados": "Programas instalados",
+        "e_deb": "Pacote do sistema (.deb)", "e_flatpak": "Flatpak", "e_binario": "Binário (GitHub)", "e_github": "Código-fonte (GitHub)", "e_logbeam_gh": "LogBeam (GitHub)",
+        "e_pipx": "Python (pipx)", "e_wine": "Windows (Wine)", "e_logbeamos": "LogBeamOS",
+        "menu": "Mais opções", "f_titulo": "Fontes de Software", "f_actualizar": "Actualizar Fontes de Software",
+        "f_actualizar_d": "Obtém as listas de programas mais recentes de todas as fontes (pacotes do sistema e Flatpak).",
+        "f_sub": "De onde vêm os programas do sistema (pacotes .deb). As fontes que vêm com o LogBeamOS só se desligam e voltam a ligar; as outras podem ser apagadas, com a sua chave de assinatura.",
+        "f_ultima": "A lista de programas foi actualizada a {d}; é actualizada automaticamente uma vez por dia.",
+        "f_nunca": "A lista de programas é actualizada automaticamente uma vez por dia, meia hora depois de ligar o computador.",
+        "f_nova": "Nova fonte…", "f_origem": "Fontes do LogBeamOS", "f_outras": "Outras fontes",
+        "f_nenhuma": "Nenhuma. Pode juntar uma em «Nova fonte…».",
+        "f_base": "LogBeamOS — base do sistema", "f_base_d": "Ambiente de trabalho, Firefox, Thunderbird e ferramentas de base",
+        "f_logbeamos": "LogBeamOS — programas e actualizações", "f_wine": "WineHQ — Wine, para os programas do Windows",
+        "f_u_updates": "actualizações", "f_u_security": "segurança", "f_u_backports": "versões mais recentes (backports)",
+        "f_u_proposed": "em ensaio (proposed)", "f_codigo": "código-fonte",
+        "f_chave": "Chave de assinatura: {c}", "f_sem_chave": "Sem chave própria (usa as chaves gerais do sistema)",
+        "f_falhou": "Falhou na última actualização: {m}",
+        "b_chave": "Chave…", "b_apagar": "Apagar", "b_desligar": "Desligar", "b_juntar": "Juntar",
+        "f_desligar_q": "Desligar a fonte «{n}»?",
+        "f_desligar_d": "Os programas que vêm desta fonte deixam de receber actualizações até ela voltar a ser ligada.",
+        "f_apagar_q": "Apagar a fonte «{n}»?",
+        "f_apagar_d": "A fonte deixa de ser usada e a sua chave de assinatura é apagada, se nenhuma outra fonte a usar. Os programas já instalados a partir dela continuam instalados.",
+        "f_nova_t": "Nova fonte de software",
+        "f_nova_d": "Copie da página do fornecedor a linha da fonte («deb https://…») e o endereço da chave de assinatura. Para um PPA basta «ppa:utilizador/nome».",
+        "f_nome": "Nome", "f_linha": "Linha da fonte", "f_chave_campo": "Chave de assinatura",
+        "f_chave_ph": "Endereço https://… ou ficheiro .gpg / .asc",
+        "f_chave_t": "Chave de assinatura de «{n}»",
+        "f_chave_d": "A chave nova substitui a que a fonte tinha. Indique o endereço https://… ou o ficheiro que o fornecedor indica.",
+        "f_erro_linha": "A linha da fonte não está certa: deve ser «deb https://endereço versão componentes».",
+        "f_erro_uri": "O endereço da fonte tem de começar por http:// ou https://.",
+        "f_erro_suite": "A versão (a palavra depois do endereço) não está certa.",
+        "f_erro_componentes": "Faltam os componentes (por exemplo «main») depois da versão.",
+        "f_erro_existe": "Esta fonte já existe na lista.",
+        "f_erro_chave": "O ficheiro indicado não é uma chave de assinatura (OpenPGP).",
+        "f_erro_nome": "Indique um nome para a fonte.",
+        "f_erro_http": "A chave tem de vir de um endereço https:// (seguro).",
+        "f_erro_ppa": "O PPA {p} não foi encontrado.",
+        "f_erro_descarga": "Não foi possível descarregar {u}: {e}",
+        "f_a_actualizar": "A actualizar as fontes de software…", "f_feito": "As fontes de software estão actualizadas.",
+        "f_a_mudar": "A alterar as fontes de software…", "f_a_obter": "A obter a chave de assinatura…",
+        "f_listas": "Lista de pacotes {i} de {n}", "f_lista_flatpak": "A actualizar os catálogos Flatpak…",
+        "f_lista_gestor": "A preparar a lista de programas…",
+        "f_falhas": "Actualizadas, com fontes que falharam (a vermelho na lista).",
     },
     "en": {
         "titulo": "LogBeamOS Software Manager", "radio": "Ham Radio Programs",
@@ -79,7 +133,7 @@ TXT = {
         "tudo_feito": "All the on-demand programs are installed.",
         "versao": "Version", "origem": "Source", "espaco": "Size", "site": "Website", "livre": "Free space: {t}",
         "cerca": "about {t}",
-        "o_apt": "System package", "o_github": "GitHub (release of the program's author)",
+        "o_apt": "System package (.deb)", "o_github": "GitHub (release of the program's author)",
         "o_deb": "Package of the program's author", "o_pipx": "Python (pipx)", "o_wine": "Windows program, through Wine",
         "o_logbeamos": "Part of LogBeamOS", "o_flatpak": "Flatpak ({r})",
         "parte": "It is part of LogBeamOS and cannot be removed.",
@@ -104,6 +158,47 @@ TXT = {
         "c_jogos": "Games", "c_acessorios": "Accessories", "c_sistema": "System tools", "c_letras": "Fonts",
         "c_ciencia": "Science and education", "c_programacao": "Programming", "c_flatpak": "Flatpak",
         "c_instalados": "Installed programs",
+        "e_deb": "System package (.deb)", "e_flatpak": "Flatpak", "e_binario": "Binary (GitHub)", "e_github": "Source code (GitHub)", "e_logbeam_gh": "LogBeam (GitHub)",
+        "e_pipx": "Python (pipx)", "e_wine": "Windows (Wine)", "e_logbeamos": "LogBeamOS",
+        "menu": "More options", "f_titulo": "Software Sources", "f_actualizar": "Update Software Sources",
+        "f_actualizar_d": "Gets the latest lists of programs from every source (system packages and Flatpak).",
+        "f_sub": "Where the system programs (.deb packages) come from. The sources that come with LogBeamOS can only be switched off and on again; the others can be deleted, together with their signing key.",
+        "f_ultima": "The list of programs was updated on {d}; it is updated automatically once a day.",
+        "f_nunca": "The list of programs is updated automatically once a day, half an hour after the computer starts.",
+        "f_nova": "New source…", "f_origem": "LogBeamOS sources", "f_outras": "Other sources",
+        "f_nenhuma": "None. You can add one with “New source…”.",
+        "f_base": "LogBeamOS — system base", "f_base_d": "Desktop, Firefox, Thunderbird and base tools",
+        "f_logbeamos": "LogBeamOS — programs and updates", "f_wine": "WineHQ — Wine, for the Windows programs",
+        "f_u_updates": "updates", "f_u_security": "security", "f_u_backports": "newer versions (backports)",
+        "f_u_proposed": "being tested (proposed)", "f_codigo": "source code",
+        "f_chave": "Signing key: {c}", "f_sem_chave": "No key of its own (uses the general keys of the system)",
+        "f_falhou": "Failed in the last update: {m}",
+        "b_chave": "Key…", "b_apagar": "Delete", "b_desligar": "Switch off", "b_juntar": "Add",
+        "f_desligar_q": "Switch off the source “{n}”?",
+        "f_desligar_d": "The programs that come from this source stop receiving updates until it is switched on again.",
+        "f_apagar_q": "Delete the source “{n}”?",
+        "f_apagar_d": "The source is no longer used, and its signing key is deleted if no other source uses it. The programs already installed from it stay installed.",
+        "f_nova_t": "New software source",
+        "f_nova_d": "Copy from the supplier's page the source line (“deb https://…”) and the address of the signing key. For a PPA, “ppa:user/name” is enough.",
+        "f_nome": "Name", "f_linha": "Source line", "f_chave_campo": "Signing key",
+        "f_chave_ph": "https://… address or .gpg / .asc file",
+        "f_chave_t": "Signing key of “{n}”",
+        "f_chave_d": "The new key replaces the one the source had. Give the https://… address or the file the supplier gives.",
+        "f_erro_linha": "The source line is not right: it must be “deb https://address suite components”.",
+        "f_erro_uri": "The address of the source must start with http:// or https://.",
+        "f_erro_suite": "The suite (the word after the address) is not right.",
+        "f_erro_componentes": "The components (for example “main”) are missing after the suite.",
+        "f_erro_existe": "This source is already in the list.",
+        "f_erro_chave": "The file given is not a signing key (OpenPGP).",
+        "f_erro_nome": "Give the source a name.",
+        "f_erro_http": "The key must come from an https:// (secure) address.",
+        "f_erro_ppa": "The PPA {p} was not found.",
+        "f_erro_descarga": "{u} could not be downloaded: {e}",
+        "f_a_actualizar": "Updating the software sources…", "f_feito": "The software sources are up to date.",
+        "f_a_mudar": "Changing the software sources…", "f_a_obter": "Getting the signing key…",
+        "f_listas": "Package list {i} of {n}", "f_lista_flatpak": "Updating the Flatpak catalogues…",
+        "f_lista_gestor": "Preparing the list of programs…",
+        "f_falhas": "Updated, with sources that failed (in red in the list).",
     },
     "es": {
         "titulo": "Gestor de Programas LogBeamOS", "radio": "Programas de Radioaficionado",
@@ -117,7 +212,7 @@ TXT = {
         "tudo_feito": "Todos los programas bajo demanda están instalados.",
         "versao": "Versión", "origem": "Origen", "espaco": "Espacio", "site": "Sitio web", "livre": "Espacio libre: {t}",
         "cerca": "unos {t}",
-        "o_apt": "Paquete del sistema", "o_github": "GitHub (versión publicada por el autor del programa)",
+        "o_apt": "Paquete del sistema (.deb)", "o_github": "GitHub (versión publicada por el autor del programa)",
         "o_deb": "Paquete del autor del programa", "o_pipx": "Python (pipx)", "o_wine": "Programa de Windows, mediante Wine",
         "o_logbeamos": "Forma parte de LogBeamOS", "o_flatpak": "Flatpak ({r})",
         "parte": "Forma parte de LogBeamOS y no se elimina.",
@@ -142,6 +237,47 @@ TXT = {
         "c_jogos": "Juegos", "c_acessorios": "Accesorios", "c_sistema": "Herramientas del sistema",
         "c_letras": "Tipografías", "c_ciencia": "Ciencia y educación", "c_programacao": "Programación",
         "c_flatpak": "Flatpak", "c_instalados": "Programas instalados",
+        "e_deb": "Paquete del sistema (.deb)", "e_flatpak": "Flatpak", "e_binario": "Binario (GitHub)", "e_github": "Código fuente (GitHub)", "e_logbeam_gh": "LogBeam (GitHub)",
+        "e_pipx": "Python (pipx)", "e_wine": "Windows (Wine)", "e_logbeamos": "LogBeamOS",
+        "menu": "Más opciones", "f_titulo": "Fuentes de Software", "f_actualizar": "Actualizar Fuentes de Software",
+        "f_actualizar_d": "Obtiene las listas de programas más recientes de todas las fuentes (paquetes del sistema y Flatpak).",
+        "f_sub": "De dónde vienen los programas del sistema (paquetes .deb). Las fuentes que vienen con LogBeamOS solo se desactivan y se vuelven a activar; las demás se pueden eliminar, junto con su clave de firma.",
+        "f_ultima": "La lista de programas se actualizó el {d}; se actualiza automáticamente una vez al día.",
+        "f_nunca": "La lista de programas se actualiza automáticamente una vez al día, media hora después de encender el ordenador.",
+        "f_nova": "Nueva fuente…", "f_origem": "Fuentes de LogBeamOS", "f_outras": "Otras fuentes",
+        "f_nenhuma": "Ninguna. Puede añadir una con «Nueva fuente…».",
+        "f_base": "LogBeamOS — base del sistema", "f_base_d": "Escritorio, Firefox, Thunderbird y herramientas de base",
+        "f_logbeamos": "LogBeamOS — programas y actualizaciones", "f_wine": "WineHQ — Wine, para los programas de Windows",
+        "f_u_updates": "actualizaciones", "f_u_security": "seguridad", "f_u_backports": "versiones más recientes (backports)",
+        "f_u_proposed": "en pruebas (proposed)", "f_codigo": "código fuente",
+        "f_chave": "Clave de firma: {c}", "f_sem_chave": "Sin clave propia (usa las claves generales del sistema)",
+        "f_falhou": "Falló en la última actualización: {m}",
+        "b_chave": "Clave…", "b_apagar": "Eliminar", "b_desligar": "Desactivar", "b_juntar": "Añadir",
+        "f_desligar_q": "¿Desactivar la fuente «{n}»?",
+        "f_desligar_d": "Los programas que vienen de esta fuente dejan de recibir actualizaciones hasta que se vuelva a activar.",
+        "f_apagar_q": "¿Eliminar la fuente «{n}»?",
+        "f_apagar_d": "La fuente deja de usarse y su clave de firma se elimina si ninguna otra fuente la usa. Los programas ya instalados desde ella siguen instalados.",
+        "f_nova_t": "Nueva fuente de software",
+        "f_nova_d": "Copie de la página del proveedor la línea de la fuente («deb https://…») y la dirección de la clave de firma. Para un PPA basta con «ppa:usuario/nombre».",
+        "f_nome": "Nombre", "f_linha": "Línea de la fuente", "f_chave_campo": "Clave de firma",
+        "f_chave_ph": "Dirección https://… o archivo .gpg / .asc",
+        "f_chave_t": "Clave de firma de «{n}»",
+        "f_chave_d": "La clave nueva sustituye a la que tenía la fuente. Indique la dirección https://… o el archivo que da el proveedor.",
+        "f_erro_linha": "La línea de la fuente no es correcta: debe ser «deb https://dirección versión componentes».",
+        "f_erro_uri": "La dirección de la fuente debe empezar por http:// o https://.",
+        "f_erro_suite": "La versión (la palabra después de la dirección) no es correcta.",
+        "f_erro_componentes": "Faltan los componentes (por ejemplo «main») después de la versión.",
+        "f_erro_existe": "Esta fuente ya está en la lista.",
+        "f_erro_chave": "El archivo indicado no es una clave de firma (OpenPGP).",
+        "f_erro_nome": "Indique un nombre para la fuente.",
+        "f_erro_http": "La clave debe venir de una dirección https:// (segura).",
+        "f_erro_ppa": "No se encontró el PPA {p}.",
+        "f_erro_descarga": "No se pudo descargar {u}: {e}",
+        "f_a_actualizar": "Actualizando las fuentes de software…", "f_feito": "Las fuentes de software están actualizadas.",
+        "f_a_mudar": "Cambiando las fuentes de software…", "f_a_obter": "Obteniendo la clave de firma…",
+        "f_listas": "Lista de paquetes {i} de {n}", "f_lista_flatpak": "Actualizando los catálogos Flatpak…",
+        "f_lista_gestor": "Preparando la lista de programas…",
+        "f_falhas": "Actualizadas, con fuentes que fallaron (en rojo en la lista).",
     },
     "fr": {
         "titulo": "Gestionnaire de logiciels LogBeamOS", "radio": "Logiciels Radioamateur",
@@ -155,7 +291,7 @@ TXT = {
         "tudo_feito": "Tous les logiciels à la demande sont installés.",
         "versao": "Version", "origem": "Source", "espaco": "Espace", "site": "Site web", "livre": "Espace libre : {t}",
         "cerca": "environ {t}",
-        "o_apt": "Paquet du système", "o_github": "GitHub (version publiée par l'auteur du logiciel)",
+        "o_apt": "Paquet du système (.deb)", "o_github": "GitHub (version publiée par l'auteur du logiciel)",
         "o_deb": "Paquet de l'auteur du logiciel", "o_pipx": "Python (pipx)", "o_wine": "Logiciel Windows, via Wine",
         "o_logbeamos": "Fait partie de LogBeamOS", "o_flatpak": "Flatpak ({r})",
         "parte": "Il fait partie de LogBeamOS et ne peut pas être supprimé.",
@@ -180,6 +316,47 @@ TXT = {
         "c_jogos": "Jeux", "c_acessorios": "Accessoires", "c_sistema": "Outils système", "c_letras": "Polices",
         "c_ciencia": "Science et éducation", "c_programacao": "Programmation", "c_flatpak": "Flatpak",
         "c_instalados": "Logiciels installés",
+        "e_deb": "Paquet du système (.deb)", "e_flatpak": "Flatpak", "e_binario": "Binaire (GitHub)", "e_github": "Code source (GitHub)", "e_logbeam_gh": "LogBeam (GitHub)",
+        "e_pipx": "Python (pipx)", "e_wine": "Windows (Wine)", "e_logbeamos": "LogBeamOS",
+        "menu": "Plus d'options", "f_titulo": "Sources de logiciels", "f_actualizar": "Mettre à jour les sources de logiciels",
+        "f_actualizar_d": "Récupère les listes de logiciels les plus récentes de toutes les sources (paquets du système et Flatpak).",
+        "f_sub": "D'où viennent les logiciels du système (paquets .deb). Les sources fournies avec LogBeamOS peuvent seulement être désactivées puis réactivées ; les autres peuvent être supprimées, avec leur clé de signature.",
+        "f_ultima": "La liste des logiciels a été mise à jour le {d} ; elle est mise à jour automatiquement une fois par jour.",
+        "f_nunca": "La liste des logiciels est mise à jour automatiquement une fois par jour, une demi-heure après le démarrage de l'ordinateur.",
+        "f_nova": "Nouvelle source…", "f_origem": "Sources de LogBeamOS", "f_outras": "Autres sources",
+        "f_nenhuma": "Aucune. Vous pouvez en ajouter une avec « Nouvelle source… ».",
+        "f_base": "LogBeamOS — base du système", "f_base_d": "Bureau, Firefox, Thunderbird et outils de base",
+        "f_logbeamos": "LogBeamOS — logiciels et mises à jour", "f_wine": "WineHQ — Wine, pour les logiciels Windows",
+        "f_u_updates": "mises à jour", "f_u_security": "sécurité", "f_u_backports": "versions plus récentes (backports)",
+        "f_u_proposed": "en test (proposed)", "f_codigo": "code source",
+        "f_chave": "Clé de signature : {c}", "f_sem_chave": "Sans clé propre (utilise les clés générales du système)",
+        "f_falhou": "A échoué lors de la dernière mise à jour : {m}",
+        "b_chave": "Clé…", "b_apagar": "Supprimer", "b_desligar": "Désactiver", "b_juntar": "Ajouter",
+        "f_desligar_q": "Désactiver la source « {n} » ?",
+        "f_desligar_d": "Les logiciels qui viennent de cette source ne reçoivent plus de mises à jour jusqu'à ce qu'elle soit réactivée.",
+        "f_apagar_q": "Supprimer la source « {n} » ?",
+        "f_apagar_d": "La source n'est plus utilisée et sa clé de signature est supprimée si aucune autre source ne l'utilise. Les logiciels déjà installés depuis elle restent installés.",
+        "f_nova_t": "Nouvelle source de logiciels",
+        "f_nova_d": "Copiez depuis la page du fournisseur la ligne de la source (« deb https://… ») et l'adresse de la clé de signature. Pour un PPA, « ppa:utilisateur/nom » suffit.",
+        "f_nome": "Nom", "f_linha": "Ligne de la source", "f_chave_campo": "Clé de signature",
+        "f_chave_ph": "Adresse https://… ou fichier .gpg / .asc",
+        "f_chave_t": "Clé de signature de « {n} »",
+        "f_chave_d": "La nouvelle clé remplace celle de la source. Indiquez l'adresse https://… ou le fichier donné par le fournisseur.",
+        "f_erro_linha": "La ligne de la source n'est pas correcte : elle doit être « deb https://adresse version composants ».",
+        "f_erro_uri": "L'adresse de la source doit commencer par http:// ou https://.",
+        "f_erro_suite": "La version (le mot après l'adresse) n'est pas correcte.",
+        "f_erro_componentes": "Il manque les composants (par exemple « main ») après la version.",
+        "f_erro_existe": "Cette source est déjà dans la liste.",
+        "f_erro_chave": "Le fichier indiqué n'est pas une clé de signature (OpenPGP).",
+        "f_erro_nome": "Indiquez un nom pour la source.",
+        "f_erro_http": "La clé doit venir d'une adresse https:// (sécurisée).",
+        "f_erro_ppa": "Le PPA {p} est introuvable.",
+        "f_erro_descarga": "Impossible de télécharger {u} : {e}",
+        "f_a_actualizar": "Mise à jour des sources de logiciels…", "f_feito": "Les sources de logiciels sont à jour.",
+        "f_a_mudar": "Modification des sources de logiciels…", "f_a_obter": "Récupération de la clé de signature…",
+        "f_listas": "Liste de paquets {i} sur {n}", "f_lista_flatpak": "Mise à jour des catalogues Flatpak…",
+        "f_lista_gestor": "Préparation de la liste des logiciels…",
+        "f_falhas": "Mises à jour, avec des sources en échec (en rouge dans la liste).",
     },
 }
 LINGUA = cat.lingua()
@@ -234,6 +411,35 @@ def comando_ajudante(args):
     return ["pkexec", AJUDANTE, *args]
 
 
+def descarrega(url):
+    """A signing key from the Internet, as the user (https only, at most 1 MB)."""
+    pedido = urllib.request.Request(url, headers={"User-Agent": "LogBeamOS Software Manager"})
+    with urllib.request.urlopen(pedido, timeout=30) as r:
+        dados = r.read(fo.MAX_CHAVE + 1)
+    if len(dados) > fo.MAX_CHAVE:
+        raise ValueError("chave")
+    return dados
+
+
+def chave_ppa(dono, nome):
+    """The signing key of a Launchpad PPA: its fingerprint from the Launchpad API, the key from the Ubuntu key server.
+    LookupError when the PPA does not exist."""
+    try:
+        with urllib.request.urlopen(f"https://api.launchpad.net/1.0/~{dono}/+archive/ubuntu/{nome}", timeout=30) as r:
+            impressao = json.loads(r.read(200_000).decode("utf-8")).get("signing_key_fingerprint") or ""
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            raise LookupError(f"ppa:{dono}/{nome}")
+        raise
+    if not impressao.isalnum():
+        raise LookupError(f"ppa:{dono}/{nome}")
+    return descarrega(f"https://keyserver.ubuntu.com/pks/lookup?op=get&options=mr&search=0x{impressao}")
+
+
+def data_hora(t):
+    return time.strftime("%d/%m/%Y %H:%M", time.localtime(t))
+
+
 def ler_lista(nome):
     try:
         with open(os.path.join(CATEGORIAS, nome + ".list"), encoding="utf-8") as f:
@@ -280,9 +486,45 @@ def main():
     import gi
     gi.require_version("Gtk", "3.0")
     gi.require_version("GdkPixbuf", "2.0")
-    from gi.repository import GdkPixbuf, GLib, Gtk, Pango
+    from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 
     Gtk.IconTheme.get_default().append_search_path(ICONES_CATEGORIAS)
+    # 1.0.0-8: the label that says where each program comes from (the same in the light and dark themes). Colours
+    # chosen by the author (09/12/2026): system packages in LogBeam's blue (#58a6ff, the logo's), Flatpak in another
+    # colour than blue, LogBeam's own programs in the logo's colours (blue on #0d1117)
+    css = Gtk.CssProvider()
+    css.load_from_data(b".lb-origem { border-radius: 4px; padding: 0px 6px; color: #ffffff; }\n"
+                       b".lb-deb { background-color: #58a6ff; color: #0d1117; }\n"
+                       b".lb-flatpak { background-color: #8250df; }\n"
+                       b".lb-logbeam { background-color: #0d1117; color: #58a6ff; }\n"
+                       b".lb-outro { background-color: #6e7781; }\n"
+                       b".lb-barra image { margin-right: 6px; }\n")   # the theme leaves the icon against the text
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    def etiqueta(texto, tipo):
+        l = Gtk.Label(valign=Gtk.Align.CENTER)
+        l.set_markup(f"<small>{GLib.markup_escape_text(texto)}</small>")
+        l.get_style_context().add_class("lb-origem")
+        l.get_style_context().add_class("lb-" + tipo)
+        return l
+
+    def origem_radio(p):
+        """(text, kind) of the label of a radio program of the catalogue."""
+        t = p["tipo"]
+        if t in ("apt", "deb"):
+            return T["e_deb"], "deb"
+        if t == "github":
+            g = cat._gh(p)
+            if g[2].lower().startswith(NOSSOS_GITHUB):   # LogBeam's own (4ham), whatever the way it installs
+                return T["e_logbeam_gh"], "logbeam"
+            return {"flatpak": (T["e_flatpak"], "flatpak"), "deb": (T["e_deb"], "deb"),
+                    "fonte": (T["e_github"], "outro")}.get(g[5], (T["e_binario"], "outro"))
+        if t == "logbeamos":   # part of LogBeamOS itself (TQSL, LogBeamLink): the logo's colours too (author, 09/12/2026)
+            return T["e_logbeamos"], "logbeam"
+        return {"pipx": (T["e_pipx"], "outro"), "wine": (T["e_wine"], "outro")}.get(t, (T["e_logbeamos"], "outro"))
+
+    def origem_geral(p):
+        return (T["e_deb"], "deb") if p.pkg_hash.startswith("a") else (T["e_flatpak"], "flatpak")
 
     def imagem(fonte, tamanho):
         """A Gtk.Image from a file or an icon name, at a fixed size."""
@@ -318,6 +560,8 @@ def main():
             self.a_correr = False
             self.historia = []
             self.tarefa = None          # mintcommon task of the general program page open
+            self.op_fontes = False      # the operation running changes the software sources (1.0.0-8)
+            self.erro_fonte = ""
             self.connect("delete-event", self.ao_fechar)
 
             cab = Gtk.HeaderBar(show_close_button=True, title=T["titulo"])
@@ -328,6 +572,24 @@ def main():
             b_inicio.connect("clicked", lambda *_: self.mostra_inicio())
             cab.pack_start(self.b_voltar)
             cab.pack_start(b_inicio)
+            # 1.0.0-8: the menu of the title bar, as in the Software Manager LogBeamOS replaced: the software sources
+            menu = Gtk.Menu(halign=Gtk.Align.END)   # under the button, towards the inside of the window
+            item = Gtk.MenuItem(label=T["f_titulo"])
+            item.connect("activate", lambda *_: self.mostra_fontes())
+            menu.append(item)
+            menu.show_all()
+            self.b_menu = Gtk.MenuButton(popup=menu, tooltip_text=T["menu"])
+            self.b_menu.add(Gtk.Image.new_from_icon_name("open-menu-symbolic", Gtk.IconSize.BUTTON))
+            cab.pack_end(self.b_menu)
+            # "Update Software Sources" always in sight in the title bar (author, 09/12/2026: a button, not a menu
+            # item); switched off while something runs (the a_correr property)
+            # with the refresh icon: the theme draws the buttons of the title bar without a border, and the text alone
+            # did not look like a button (09/12/2026)
+            self.b_fontes = Gtk.Button(label=T["f_actualizar"], tooltip_text=T["f_actualizar_d"], always_show_image=True,
+                                       image=Gtk.Image.new_from_icon_name("view-refresh-symbolic", Gtk.IconSize.BUTTON))
+            self.b_fontes.get_style_context().add_class("lb-barra")   # icon a little apart from the text (CSS)
+            self.b_fontes.connect("clicked", lambda *_: self.actualizar_fontes())
+            cab.pack_end(self.b_fontes)
             self.procura = Gtk.SearchEntry(placeholder_text=T["procurar"], width_chars=30)
             self.procura.connect("search-changed", self.ao_procurar)
             cab.pack_end(self.procura)
@@ -361,6 +623,18 @@ def main():
             self.carrega_mint()
             if inicio:
                 GLib.idle_add(inicio, self)
+
+        @property
+        def a_correr(self):
+            return self._a_correr
+
+        @a_correr.setter
+        def a_correr(self, valor):
+            """Something runs: the title bar's "Update Software Sources" button waits for it to end."""
+            self._a_correr = valor
+            b = getattr(self, "b_fontes", None)
+            if b is not None:
+                b.set_sensitive(not valor)
 
         # --- Pages and navigation
         def poe_pagina(self, nome, widget, historia=True):
@@ -467,12 +741,20 @@ def main():
             self.poe_pagina("inicio", self.rolavel(v), historia=False)
             self.actualiza_inicio()
 
-        def cartao(self, nome, resumo, icone_w, estado, cor, accao):
+        def cartao(self, nome, resumo, icone_w, estado, cor, accao, origem=None):
+            """origem: (text, kind) of the label that says where the program comes from (1.0.0-8)."""
             b = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
             h = Gtk.Box(spacing=12, margin=6)
             h.pack_start(icone_w, False, False, 0)
             t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            t.pack_start(rotulo(f"<b>{GLib.markup_escape_text(nome)}</b>", markup=True), False, False, 0)
+            linha = Gtk.Box(spacing=8)
+            n = rotulo(f"<b>{GLib.markup_escape_text(nome)}</b>", markup=True)
+            n.set_line_wrap(False)
+            n.set_ellipsize(Pango.EllipsizeMode.END)
+            linha.pack_start(n, False, True, 0)
+            if origem:
+                linha.pack_start(etiqueta(*origem), False, False, 0)
+            t.pack_start(linha, False, False, 0)
             r = Gtk.Label(label=resumo, xalign=0, ellipsize=Pango.EllipsizeMode.END)
             r.get_style_context().add_class("dim-label")
             t.pack_start(r, False, False, 0)
@@ -496,7 +778,7 @@ def main():
             for p in sorted(cat.PROGRAMAS, key=lambda p: p["nome"].casefold()):
                 e, cor = self.estado_radio(p, est)
                 self.grelha_radio.add(self.cartao(p["nome"], cat.texto(p["resumo"]), imagem(cat.icone(p), 48), e, cor,
-                                                  lambda p=p: self.mostra_programa(p["chave"])))
+                                                  lambda p=p: self.mostra_programa(p["chave"]), origem_radio(p)))
             falta = cat.a_pedido_por_instalar()
             mb = sum(cat.TAMANHOS_MB.get(k, 0) for k in falta)
             self.b_tudo.set_sensitive(bool(falta) and not self.a_correr)
@@ -529,16 +811,18 @@ def main():
                     if not pendentes:
                         return False
                     k, p = pendentes.pop(0)
+                    if k != "radio" and self.inst is None:   # the list is being read again (1.0.0-8): stop
+                        return False
                     if k == "radio":
                         e, cor = self.estado_radio(p, est)
                         w = self.cartao(p["nome"], cat.texto(p["resumo"]), imagem(cat.icone(p), 32), e, cor,
-                                        lambda p=p: self.mostra_programa(p["chave"]))
+                                        lambda p=p: self.mostra_programa(p["chave"]), origem_radio(p))
                     else:
                         instalado = self.inst.pkginfo_is_installed(p)
                         e, cor = (T["instalado"], "#2ea043") if instalado else ("", "")
                         icone = p.get_icon(32, None) if p.pkg_hash.startswith("a") else None
                         w = self.cartao(p.get_display_name(), p.get_summary() or "", imagem(icone or p.name, 32), e, cor,
-                                        lambda p=p: self.mostra_geral_programa(p))
+                                        lambda p=p: self.mostra_geral_programa(p), origem_geral(p))
                     lista.add(w)
                     w.show_all()
                 return True
@@ -767,19 +1051,46 @@ def main():
             elif t.startswith("@ok ") or t.startswith("@erro "):
                 if t.startswith("@erro "):
                     self.erros += 1
+                    partes = t.split(maxsplit=2)
+                    if len(partes) == 3 and partes[1].startswith("fonte-"):
+                        self.erro_fonte = partes[2]
                 self.feitos += 1
                 self.barra.set_fraction(min(1.0, self.feitos / passos))
                 self.escreve(t[1:])
+            # 1.0.0-8, "Update Software Sources": the package lists (file i of n), then the Flatpak catalogues and the
+            # list of this manager (no percentage: the bar pulses)
+            elif t.startswith("@listas "):
+                p = t.split(maxsplit=4)
+                if len(p) >= 5:
+                    origem = "" if p[4] == "-" else p[4]
+                    if origem.startswith("packages.linuxmint.com"):
+                        origem = T["f_base"]
+                    self.detalhe.set_text(T["f_listas"].format(i=p[2], n=p[3]) + (f" · {origem}" if origem else ""))
+                    self.com_progresso = True
+                    self.barra.set_fraction(min(1.0, (self.feitos + 0.7 * int(p[2]) / max(1, int(p[3]))) / passos))
+            elif t in ("@lista-flatpak", "@lista-gestor"):
+                self.detalhe.set_text(T["f_" + t[1:].replace("-", "_")])
+                self.com_progresso = False
+            elif t.startswith("@fonte-falhou "):
+                self.escreve(t[1:].replace("\t", " — "))
             elif not t.startswith("@"):
                 self.escreve(t)
 
-        def corre_ajudante(self, args, texto, depois):
+        def corre_ajudante(self, args, texto, depois, entrada=None):
+            """entrada: text for the helper's standard input (the data of a new source or key, 1.0.0-8)."""
             self.comeca(texto)
             self.erros, self.feitos = 0, 0
             passos = max(1, len(args))
 
             def trabalho():
-                p = subprocess.Popen(comando_ajudante(args), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                p = subprocess.Popen(comando_ajudante(args), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                     stdin=subprocess.PIPE if entrada is not None else subprocess.DEVNULL)
+                if entrada is not None:
+                    try:
+                        p.stdin.write(entrada)
+                        p.stdin.close()
+                    except OSError:   # the helper did not start (authorisation refused)
+                        pass
                 for l in p.stdout:
                     GLib.idle_add(self.linha_ajudante, l.rstrip(), passos)
                 codigo = p.wait()
@@ -794,10 +1105,23 @@ def main():
                 msg = T["recusado"]
             elif codigo or self.erros:
                 msg = T["erro"]
-                self.exp.set_expanded(True)
+                if self.op_fontes and "f_erro_" + self.erro_fonte in T:
+                    msg = T["f_erro_" + self.erro_fonte]
+                else:
+                    self.exp.set_expanded(True)
             else:
                 msg = depois
+                if self.op_fontes and fo.falhas():
+                    msg = T["f_falhas"]
             self.estado.set_text(msg)
+            if self.op_fontes:
+                # 1.0.0-8: the sources page shows what changed, and the list of the other software is read again
+                # (the helper made it again as root, in /var/cache/mintinstall)
+                self.op_fontes, self.erro_fonte = False, ""
+                if self.pilha.get_visible_child_name() == "fontes":
+                    self.mostra_fontes(historia=False)
+                if codigo not in (126, 127):
+                    self.recarrega_mint()
             self.actualiza_inicio()
             # The page of the program shows its new state (the same page: the history stays as it was)
             if self.pilha.get_visible_child_name() == "programa" and getattr(self, "programa_aberto", None):
@@ -821,11 +1145,11 @@ def main():
             self.corre_ajudante([f"instalar={k}" for k in falta], T["a_instalar"].format(nome=nomes),
                                 T["feito_inst"].format(nome=nomes))
 
-        def confirma(self, titulo, texto):
+        def confirma(self, titulo, texto, botao=None):
             d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
                                   buttons=Gtk.ButtonsType.NONE, text=titulo)
             d.format_secondary_text(texto)
-            d.add_buttons(T["b_cancelar"], Gtk.ResponseType.CANCEL, T["b_remover"], Gtk.ResponseType.OK)
+            d.add_buttons(T["b_cancelar"], Gtk.ResponseType.CANCEL, botao or T["b_remover"], Gtk.ResponseType.OK)
             d.get_widget_for_response(Gtk.ResponseType.OK).get_style_context().add_class("destructive-action")
             r = d.run()
             d.destroy()
@@ -907,6 +1231,262 @@ def main():
                 return
             self.wine([f, *opcoes], os.path.dirname(f), T["a_instalar"].format(nome=p["nome"]),
                       T["feito_inst"].format(nome=p["nome"]))
+
+        # --- Software Sources (1.0.0-8, author's decisions of 08/12/2026)
+        def nome_fonte(self, e):
+            """(name, second line) of a source as the window shows it: the base of the system under the LogBeamOS name,
+            without its address; the others with their address."""
+            k = fo.conhecida(e)
+            suite = e["suites"][0] if e["suites"] else ""
+            suites = " ".join(s for s in e["suites"] if s not in ("./", "/"))   # a flat repository has none to show
+            endereco = " · ".join(x for x in (" ".join(e["uris"]), suites, " ".join(e["componentes"])) if x)
+            codigo = f" ({T['f_codigo']})" if e["tipos"] == ["deb-src"] else ""
+            if k == "base":
+                return T["f_base"] + codigo, T["f_base_d"]
+            if k in ("logbeamos", "wine"):
+                return T["f_" + k] + codigo, endereco
+            if k == "ubuntu":
+                parte = suite.split("-", 1)[1] if "-" in suite else ""
+                extra = T.get("f_u_" + parte, parte)
+                return f"Ubuntu {fo.versao_ubuntu()}" + (f" — {extra}" if extra else "") + codigo, endereco
+            return (e["nome"] or os.path.basename(e["ficheiro"]).rsplit(".", 1)[0]) + codigo, endereco
+
+        def mostra_fontes(self, historia=True):
+            if self.pilha.get_visible_child_name() == "fontes":
+                historia = False
+            v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=18)
+            v.pack_start(rotulo(f"<span size='x-large' weight='bold'>{GLib.markup_escape_text(T['f_titulo'])}</span>",
+                                markup=True), False, False, 0)
+            v.pack_start(rotulo(T["f_sub"], classe="dim-label", largura=110), False, False, 0)
+            t = fo.ultima()
+            v.pack_start(rotulo(T["f_ultima"].format(d=data_hora(t)) if t else T["f_nunca"]), False, False, 0)
+            botoes = Gtk.Box(spacing=8)
+            b = Gtk.Button(label=T["f_actualizar"])
+            b.get_style_context().add_class("suggested-action")
+            b.connect("clicked", lambda *_: self.actualizar_fontes())
+            b2 = Gtk.Button(label=T["f_nova"])
+            b2.connect("clicked", lambda *_: self.fonte_nova())
+            for x in (b, b2):
+                x.set_sensitive(not self.a_correr)
+                botoes.pack_start(x, False, False, 0)
+            v.pack_start(botoes, False, False, 4)
+            todas, falhas = fo.lista(), fo.falhas()
+            ordem = {"logbeamos": 0, "base": 1, "ubuntu": 2, "wine": 3}
+            grupos = ((T["f_origem"], sorted((e for e in todas if e["de_origem"]),
+                                             key=lambda e: ordem.get(fo.conhecida(e), 4))),
+                      (T["f_outras"], sorted((e for e in todas if not e["de_origem"]),
+                                             key=lambda e: self.nome_fonte(e)[0].casefold())))
+            for titulo, grupo in grupos:
+                v.pack_start(rotulo(f"<b>{GLib.markup_escape_text(titulo)}</b>", markup=True), False, False, 6)
+                if not grupo:
+                    v.pack_start(rotulo(T["f_nenhuma"], classe="dim-label"), False, False, 0)
+                    continue
+                lista = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+                lista.get_style_context().add_class("frame")
+                for e in grupo:
+                    lista.add(self.linha_fonte(e, falhas))
+                v.pack_start(lista, False, False, 0)
+            self.poe_pagina("fontes", self.rolavel(v), historia=historia)
+
+        def linha_fonte(self, e, falhas):
+            nome, segunda = self.nome_fonte(e)
+            h = Gtk.Box(spacing=12, margin=8)
+            sw = Gtk.Switch(active=e["ligada"], valign=Gtk.Align.CENTER, sensitive=not self.a_correr)
+            sw.connect("state-set", lambda _s, estado, e=e: GLib.idle_add(self.fonte_liga, e, estado) and True)
+            h.pack_start(sw, False, False, 0)
+            t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            t.pack_start(rotulo(f"<b>{GLib.markup_escape_text(nome)}</b>", markup=True), False, False, 0)
+            t.pack_start(rotulo(segunda, classe="dim-label"), False, False, 0)
+            if not e["de_origem"]:
+                c = e["chave"]
+                texto = T["f_chave"].format(c=os.path.basename(c if c.startswith("/") else e["ficheiro"])) if c \
+                    else T["f_sem_chave"]
+                t.pack_start(rotulo(f"<small>{GLib.markup_escape_text(texto)}</small>", markup=True, classe="dim-label"),
+                             False, False, 0)
+            m = fo.falha_de(e, falhas)
+            if m and e["ligada"]:
+                t.pack_start(rotulo(f"<small><span foreground='#cf222e'>{GLib.markup_escape_text(T['f_falhou'].format(m=m))}"
+                                    "</span></small>", markup=True), False, False, 0)
+            h.pack_start(t, True, True, 0)
+            if not e["de_origem"]:
+                for rot, f, classe in ((T["b_chave"], self.fonte_chave, None),
+                                       (T["b_apagar"], self.fonte_apagar, "destructive-action")):
+                    b = Gtk.Button(label=rot, valign=Gtk.Align.CENTER, sensitive=not self.a_correr)
+                    if classe:
+                        b.get_style_context().add_class(classe)
+                    b.connect("clicked", lambda _b, f=f, e=e: f(e))
+                    h.pack_start(b, False, False, 0)
+            return h
+
+        def corre_fontes(self, args, entrada=None):
+            self.op_fontes, self.erro_fonte = True, ""
+            self.corre_ajudante(args, T["f_a_actualizar"] if args == ["listas"] else T["f_a_mudar"], T["f_feito"],
+                                entrada)
+            if self.pilha.get_visible_child_name() == "fontes":
+                self.mostra_fontes(historia=False)   # its buttons wait until the end
+
+        def actualizar_fontes(self):
+            if self.a_correr:
+                self.estado.set_text(T["a_correr"])
+                return
+            self.corre_fontes(["listas"])
+
+        def fonte_liga(self, e, ligar):
+            """A switch of the list (called on idle: the confirmation is a dialog). The sources of LogBeamOS are
+            switched off only after a confirmation; the list is made again in the same run."""
+            if not self.a_correr and ligar != e["ligada"]:
+                if ligar or not e["de_origem"] or self.confirma(T["f_desligar_q"].format(n=self.nome_fonte(e)[0]),
+                                                               T["f_desligar_d"], T["b_desligar"]):
+                    self.corre_fontes([("fonte-ligar=" if ligar else "fonte-desligar=") + e["id"], "listas"])
+                    return False
+            self.mostra_fontes(historia=False)   # the switch goes back to the real state
+            return False
+
+        def fonte_apagar(self, e):
+            if self.a_correr:
+                return
+            if self.confirma(T["f_apagar_q"].format(n=self.nome_fonte(e)[0]), T["f_apagar_d"], T["b_apagar"]):
+                self.corre_fontes(["fonte-apagar=" + e["id"], "listas"])
+
+        def fonte_nova(self):
+            if self.a_correr:
+                self.estado.set_text(T["a_correr"])
+                return
+            r = self.dialogo_fonte(T["f_nova_t"], T["f_nova_d"], True)
+            if r:
+                self.obtem_chave(r, lambda dados: self.corre_fontes(["fonte-criar", "listas"], json.dumps(
+                    {"nome": r["nome"], "linha": r["linha"], "chave": base64.b64encode(dados).decode()})))
+
+        def fonte_chave(self, e):
+            if self.a_correr:
+                return
+            r = self.dialogo_fonte(T["f_chave_t"].format(n=self.nome_fonte(e)[0]), T["f_chave_d"], False)
+            if r:
+                self.obtem_chave(r, lambda dados: self.corre_fontes(["fonte-chave=" + e["id"], "listas"], json.dumps(
+                    {"chave": base64.b64encode(dados).decode()})))
+
+        def dialogo_fonte(self, titulo, texto, nova):
+            """The dialog of a new source (name, source line, key) or of a new key. Checked here as the helper will
+            check it; returns {"nome", "linha", "chave", "ppa"} or None."""
+            # not resizable: GTK 3 would size it for the narrowest wrap of its texts (an empty half-window)
+            d = Gtk.Dialog(title=titulo, transient_for=self, modal=True, resizable=False)
+            d.add_buttons(T["b_cancelar"], Gtk.ResponseType.CANCEL, T["b_juntar"], Gtk.ResponseType.OK)
+            d.set_default_response(Gtk.ResponseType.OK)
+            d.get_widget_for_response(Gtk.ResponseType.OK).get_style_context().add_class("suggested-action")
+            caixa = d.get_content_area()
+            caixa.set_spacing(10)
+            caixa.set_border_width(14)
+            caixa.pack_start(rotulo(texto, largura=72), False, False, 0)
+            g = Gtk.Grid(column_spacing=10, row_spacing=8)
+            campos = [("nome", T["f_nome"], ""), ("linha", T["f_linha"], "deb https://… stable main")] if nova else []
+            campos.append(("chave", T["f_chave_campo"], T["f_chave_ph"]))
+            erro = rotulo("", largura=72)
+            entradas = {}
+            for i, (k, rot, ph) in enumerate(campos):
+                g.attach(rotulo(rot), 0, i, 1, 1)
+                en = Gtk.Entry(hexpand=True, placeholder_text=ph, activates_default=True, width_chars=56)
+                en.connect("changed", lambda *_: erro.hide())  # the error goes away as soon as it is corrected
+                g.attach(en, 1, i, 1, 1)
+                entradas[k] = en
+            b = Gtk.Button(label=T["b_ficheiro"])
+            b.connect("clicked", lambda *_: self.escolhe_chave(d, entradas["chave"]))
+            g.attach(b, 2, len(campos) - 1, 1, 1)
+            caixa.pack_start(g, False, False, 0)
+            caixa.pack_start(erro, False, False, 0)
+            d.show_all()
+            erro.hide()
+            while True:
+                if d.run() != Gtk.ResponseType.OK:
+                    d.destroy()
+                    return None
+                try:
+                    r = self.valida_fonte({k: en.get_text().strip() for k, en in entradas.items()}, nova)
+                    d.destroy()
+                    return r
+                except ValueError as ex:
+                    msg = T.get(f"f_erro_{ex}", T["erro"])
+                    erro.set_markup(f"<span foreground='#cf222e'>{GLib.markup_escape_text(msg)}</span>")
+                    erro.show()
+
+        def valida_fonte(self, v, nova):
+            r = {"chave": v["chave"], "ppa": None, "nome": "", "linha": ""}
+            if nova:
+                linha, nome = v["linha"], v["nome"]
+                pp = fo.ppa(linha, fo.codinome())
+                if pp:
+                    linha, dono, n = pp
+                    nome = nome or f"PPA {dono}/{n}"
+                    r["ppa"] = (dono, n)
+                p = fo.analisa(linha)
+                r["nome"] = fo.nome_valido(nome or p["uri"].split("/")[2])
+                if fo.existe(p["uri"], p["suite"]):
+                    raise ValueError("existe")
+                r["linha"] = linha
+            c = r["chave"]
+            if c.startswith("http://"):
+                raise ValueError("http")
+            if c and not c.startswith("https://") and not os.path.isfile(c) or not nova and not c:
+                raise ValueError("chave")
+            return r
+
+        def escolhe_chave(self, pai, entrada):
+            fc = Gtk.FileChooserDialog(title=T["f_chave_campo"], transient_for=pai, action=Gtk.FileChooserAction.OPEN)
+            fc.add_buttons(T["b_cancelar"], Gtk.ResponseType.CANCEL, T["b_juntar"], Gtk.ResponseType.OK)
+            transf = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD)
+            fc.set_current_folder(transf if transf and os.path.isdir(transf) else os.path.expanduser("~"))
+            if fc.run() == Gtk.ResponseType.OK and fc.get_filename():
+                entrada.set_text(fc.get_filename())
+            fc.destroy()
+
+        def obtem_chave(self, r, depois):
+            """The key of the dialog's answer (a PPA's, an https:// address or a file), read and checked as the user;
+            then depois(key data). Without a key, depois(b"")."""
+            self.comeca(T["f_a_obter"])
+            c = r["chave"]
+
+            def fim(dados, erro):
+                self.a_correr = False
+                self.barra.hide()
+                self.detalhe.hide()
+                if erro:
+                    self.estado.set_text(erro)
+                else:
+                    depois(dados)
+                return False
+
+            def trabalho():
+                try:
+                    if r["ppa"] and not c:
+                        dados = chave_ppa(*r["ppa"])
+                    elif c.startswith("https://"):
+                        dados = descarrega(c)
+                    elif c:
+                        with open(c, "rb") as f:
+                            dados = f.read(fo.MAX_CHAVE + 1)
+                    else:
+                        dados = b""
+                    if dados:
+                        fo.le_chave(dados)
+                    GLib.idle_add(fim, dados, None)
+                except LookupError as e:
+                    GLib.idle_add(fim, None, T["f_erro_ppa"].format(p=e))
+                except ValueError as e:
+                    GLib.idle_add(fim, None, T.get(f"f_erro_{e}", T["erro"]))
+                except Exception as e:
+                    GLib.idle_add(fim, None, T["f_erro_descarga"].format(u=c or "Launchpad", e=e))
+            threading.Thread(target=trabalho, daemon=True).start()
+
+        def recarrega_mint(self):
+            """The list of the other software read again (the helper made it again)."""
+            if self.inst is None and self.inst_erro is None:
+                return   # still loading for the first time: it reads the new one
+            self.inst, self.inst_erro = None, None
+            for b in self.botoes_cat:
+                b.set_sensitive(False)
+            self.b_outros_radio.set_sensitive(False)
+            self.l_mint.set_text(T["a_carregar"])
+            self.l_mint.show()
+            self.carrega_mint()
 
         # --- The other software: the Linux Mint engine
         def carrega_mint(self):
@@ -1137,6 +1717,8 @@ def main():
         # the page of a program of the other software (apt package or flatpak id), once the Mint engine is loaded
         nome = args[1]
         inicio = lambda j: setattr(j, "pendente_pacote", nome) or (j.inst and j.mint_pronto(j.inst)) and False  # noqa: E731
+    elif args and args[0] == "--fontes":
+        inicio = lambda j: j.mostra_fontes() and False  # noqa: E731
     elif args and (args[0].endswith(".flatpakref") or args[0].endswith(".flatpakrepo")):
         caminho = os.path.abspath(args[0])
         inicio = lambda j: j.abre_ficheiro_flatpak(caminho) and False  # noqa: E731

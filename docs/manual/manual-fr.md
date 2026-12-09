@@ -8,7 +8,7 @@
 
 *Distribution Linux pour radioamateurs*
 
-C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-7).
+C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-8).
 
 [Português](manual-pt.md) · [English](manual-en.md) · [Español](manual-es.md) · **Français**
 
@@ -73,11 +73,20 @@ C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-7).
 - La page d'accueil présente les **Logiciels Radioamateur**, par groupes (modes numériques, carnets de trafic et concours, SDR, satellites, APRS et Winlink, voix numérique, radio et utilitaires), chacun avec son état. *Autres logiciels radio* regroupe les autres logiciels radio d'Ubuntu.
 - Plus bas se trouvent les autres catégories : Internet, son et vidéo, graphisme, bureautique, jeux, Flatpak, logiciels installés et d'autres. La recherche, en haut, trouve n'importe quel logiciel par son nom ou sa description.
 - Chaque logiciel a sa page, avec la description, la version, la source, l'espace occupé et les boutons *Installer*, *Supprimer* et *Ouvrir*.
+- À côté du nom, une étiquette indique d'où vient chaque logiciel : *Paquet du système (.deb)* ou *Flatpak* et, pour les logiciels radio, aussi *LogBeam (GitHub)* (les logiciels de LogBeam lui-même), *Binaire (GitHub)*, *Python (pipx)* ou *Windows (Wine)*. Quand le même logiciel existe sous les deux formes, la recherche affiche les deux.
 - **Logiciels à la demande :** qdmr, SatDump, Not1MM, Gqrx, GNU Radio, GridTracker2, Decodium, wfview et Qtel ne sont pas installés, pour que l'image soit plus petite, mais leur icône est dans le menu et dans le dossier **Logiciels Radioamateur**. Un clic dessus demande s'il faut l'installer. Le bouton *Tout installer* les installe tous d'un coup, pour qu'ils soient disponibles même sans connexion à Internet.
 - Quand un logiciel radio est supprimé, son lanceur quitte le menu et le dossier (les logiciels à la demande gardent leur icône). Pour 4ham, les données et les réglages sont conservés dans `/var/lib/logbeamos/guardado`.
 - N1MM+, Log4OM et WIRES-X (logiciels Windows, via Wine) se suppriment aussi ici. Pour les réinstaller, l'installateur se télécharge sur le site officiel et le gestionnaire l'installe dans Wine.
 - Dans le menu, *Désinstaller* sur un logiciel radio ouvre le gestionnaire sur la page de ce logiciel. Les outils de LogBeamOS (Mettre à jour, Radio et Matériel, ce manuel, TQSL, LogBeamLink) font partie du système et ne peuvent pas être supprimés.
 - Sur la clé USB, un logiciel installé occupe la partie de la clé réservée aux données ; le supprimer ensuite ne libère pas l'espace des logiciels qui venaient dans l'image.
+
+### Sources de logiciels
+
+- *Sources de logiciels*, dans le menu de la barre de titre du gestionnaire (le bouton à trois traits, à droite) ou dans les *Paramètres du système* (*Sources des logiciels*), montre d'où viennent les logiciels du système (paquets .deb).
+- Les sources fournies avec LogBeamOS peuvent seulement être désactivées puis réactivées, avec l'interrupteur de chacune. Tant qu'une source est désactivée, les logiciels qui en viennent ne reçoivent pas de mises à jour.
+- *Nouvelle source…* ajoute une source d'un autre fournisseur : le nom, la ligne de la source donnée par le fournisseur (par exemple `deb https://packages.microsoft.com/repos/code stable main`) et l'adresse https:// ou le fichier de la clé de signature. Pour un PPA d'Ubuntu, il suffit d'écrire `ppa:utilisateur/nom` : la clé est récupérée automatiquement.
+- Les sources ajoutées par l'utilisateur ou par d'autres logiciels peuvent être supprimées : leur clé de signature est supprimée avec elles, si aucune autre source ne l'utilise. Le bouton *Clé…* remplace la clé d'une source (par exemple, quand la mise à jour signale que la clé manque).
+- Le bouton *Mettre à jour les sources de logiciels*, toujours visible dans la barre de titre du gestionnaire, met à jour les listes de paquets et la liste des logiciels du gestionnaire. LogBeamOS fait de même automatiquement une fois par jour, une demi-heure après le démarrage de l'ordinateur (jamais sur une connexion de données mobiles). Une source en échec apparaît en rouge, avec le motif.
 
 ## 5. Mettre à jour
 
@@ -91,7 +100,7 @@ C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-7).
 - Après une mise à jour de LogBeamOS, une fenêtre s'ouvre avec les nouveautés et ce qui a été corrigé. Si vous ne l'avez pas vue, elle s'ouvre à la connexion suivante.
 - N1MM+, Log4OM et GridTracker2 se mettent à jour tout seuls.
 - Sur la clé USB, aucun mot de passe n'est demandé ; sur LogBeamOS installé, celui de l'utilisateur est demandé.
-- Dix minutes après l'ouverture de la session, un avis apparaît s'il y a des mises à jour.
+- Dix minutes après l'ouverture de la session, un avis apparaît s'il y a des mises à jour. Tant que la session reste ouverte, l'avis revient une fois par jour (jamais sur une connexion de données mobiles).
 
 ## 6. Le même environnement sur le PC et sur la clé USB (LogBeamOS Mobility)
 

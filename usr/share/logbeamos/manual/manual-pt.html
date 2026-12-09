@@ -90,11 +90,20 @@
   <li>Na página de entrada estão os <strong>Programas Radioamador</strong>, por grupos (modos digitais, logs e concursos, SDR, satélites, APRS e Winlink, voz digital, rádio e utilitários), cada um com o seu estado. Em <em>Outros programas de rádio</em> estão os restantes programas de rádio do Ubuntu.</li>
   <li>Mais abaixo estão as outras categorias: Internet, som e vídeo, gráficos, escritório, jogos, Flatpak, programas instalados, e outras. A procura, no topo, encontra qualquer programa pelo nome ou pela descrição.</li>
   <li>Cada programa tem a sua página, com a descrição, a versão, a origem, o espaço que ocupa e os botões <em>Instalar</em>, <em>Remover</em> e <em>Abrir</em>.</li>
+  <li>Ao lado do nome, uma etiqueta diz de onde vem cada programa: <em>Pacote do sistema (.deb)</em> ou <em>Flatpak</em> e, nos programas de rádio, também <em>LogBeam (GitHub)</em> (os programas do próprio LogBeam), <em>Binário (GitHub)</em>, <em>Python (pipx)</em> ou <em>Windows (Wine)</em>. Quando o mesmo programa existe nas duas formas, a procura mostra as duas.</li>
   <li><strong>Programas a pedido:</strong> o qdmr, o SatDump, o Not1MM, o Gqrx, o GNU Radio, o GridTracker2, o Decodium, o wfview e o Qtel não vêm instalados, para a imagem ser mais pequena, mas o ícone está no menu e na pasta <strong>Programas Radioamador</strong>. Ao carregar nele, é perguntado se quer instalá-lo. O botão <em>Instalar tudo</em> instala-os todos de uma só vez, para ficarem disponíveis mesmo sem ligação à Internet.</li>
   <li>Ao remover um programa de rádio, o atalho sai do menu e da pasta (os programas a pedido mantêm o ícone). No 4ham, os dados e as definições ficam guardados em <code>/var/lib/logbeamos/guardado</code>.</li>
   <li>O N1MM+, o Log4OM e o WIRES-X (programas do Windows, através do Wine) também se removem aqui. Para os instalar de novo, o instalador descarrega-se do site oficial e o Gestor instala-o no Wine.</li>
   <li>No menu, <em>Desinstalar</em> num programa de rádio abre o Gestor na página desse programa. As ferramentas do LogBeamOS (Actualizar, Rádio e Equipamento, este manual, TQSL, LogBeamLink) fazem parte do sistema e não se removem.</li>
   <li>Na pen, um programa instalado ocupa a parte da pen reservada aos dados; removê-lo depois não liberta o espaço dos programas que vinham na imagem.</li>
+</ul>
+<h3>Fontes de Software</h3>
+<ul>
+  <li><em>Fontes de Software</em>, no menu da barra do título do Gestor (o botão com três traços, à direita) ou nas <em>Definições do sistema</em> (<em>Repositórios</em>), mostra de onde vêm os programas do sistema (pacotes .deb).</li>
+  <li>As fontes que vêm com o LogBeamOS só se desligam e voltam a ligar, no interruptor de cada uma. Desligada a fonte, os programas que vêm dela deixam de receber actualizações.</li>
+  <li><em>Nova fonte…</em> junta uma fonte de outro fornecedor: o nome, a linha da fonte que o fornecedor indica (por exemplo <code>deb https://packages.microsoft.com/repos/code stable main</code>) e o endereço https:// ou o ficheiro da chave de assinatura. Para um PPA do Ubuntu basta escrever <code>ppa:utilizador/nome</code>: a chave é obtida automaticamente.</li>
+  <li>As fontes juntadas pelo utilizador ou por outros programas podem ser apagadas: a chave de assinatura é apagada com elas, se nenhuma outra fonte a usar. O botão <em>Chave…</em> substitui a chave de uma fonte (por exemplo, quando a actualização diz que a chave falta).</li>
+  <li>O botão <em>Actualizar Fontes de Software</em>, sempre à vista na barra do título do Gestor, actualiza as listas de pacotes e a lista de programas do Gestor. O LogBeamOS faz o mesmo automaticamente uma vez por dia, meia hora depois de ligar o computador (nunca numa ligação de dados móveis). Uma fonte que falhe aparece a vermelho, com o motivo.</li>
 </ul>
 <p><a class="botao" href="logbeamos:gestor">Abrir o Gestor de Programas LogBeamOS</a></p>
 </section>
@@ -112,7 +121,7 @@
   <li>Depois de uma actualização do LogBeamOS, abre uma janela com o que há de novo e o que foi corrigido. Se não a viu, abre na entrada seguinte na sessão.</li>
   <li>O N1MM+, o Log4OM e o GridTracker2 actualizam-se sozinhos.</li>
   <li>Na pen não é pedida password; no LogBeamOS instalado, é pedida a do utilizador.</li>
-  <li>Dez minutos depois de entrar na sessão, se houver actualizações, aparece um aviso.</li>
+  <li>Dez minutos depois de entrar na sessão, se houver actualizações, aparece um aviso. Enquanto a sessão estiver aberta, o aviso repete-se uma vez por dia (nunca numa ligação de dados móveis).</li>
 </ul>
 <p><a class="botao" href="logbeamos:actualizar">Abrir o Actualizar LogBeamOS</a></p>
 </section>

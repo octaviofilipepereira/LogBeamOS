@@ -1,5 +1,39 @@
 [
  {
+  "v": "1.0.0-8",
+  "data": "09/12/2026",
+  "itens": {
+   "pt": [
+    "Gestor de Programas LogBeamOS: cada programa mostra de onde vem, numa etiqueta ao lado do nome: «Pacote do sistema (.deb)» ou «Flatpak» e, nos programas de rádio, também «LogBeam (GitHub)» (os programas do próprio LogBeam), «Binário (GitHub)», «Python (pipx)» ou «Windows (Wine)». Quando o mesmo programa existe em .deb e em Flatpak, a pesquisa mostra os dois, cada um com a sua etiqueta.",
+    "Gestor de Programas LogBeamOS: nova secção «Fontes de Software», no menu da barra do título. Mostra de onde vêm os programas do sistema. As fontes que vêm com o LogBeamOS podem ser desligadas e voltar a ser ligadas; podem ser juntadas fontes novas (a linha «deb …» que o fornecedor indica, ou «ppa:utilizador/nome»), com a sua chave de assinatura; as fontes juntadas podem ser apagadas, e a chave é apagada com elas. O botão «Actualizar Fontes de Software», sempre à vista na barra do título, actualiza as listas de pacotes e a lista do Gestor.",
+    "A lista de programas do Gestor passa a ser actualizada automaticamente uma vez por dia, meia hora depois de ligar o computador, com prioridade baixa e nunca numa ligação de dados móveis. Até aqui só era refeita de sete em sete dias, e um programa de uma fonte nova (por exemplo, o Visual Studio Code a partir da fonte da Microsoft) podia demorar uma semana a aparecer.",
+    "A janela «Repositórios» sai do menu, e «Repositórios», nas Definições do sistema, passa a abrir as «Fontes de Software» do Gestor de Programas LogBeamOS: as fontes de software são geridas num só sítio.",
+    "Actualizar LogBeamOS: com o computador ligado vários dias seguidos, o aviso de actualizações repete-se uma vez por dia (até aqui só aparecia ao entrar na sessão), nunca numa ligação de dados móveis."
+   ],
+   "en": [
+    "LogBeamOS Software Manager: every program shows where it comes from, in a label next to its name: “System package (.deb)” or “Flatpak” and, for the radio programs, also “LogBeam (GitHub)” (LogBeam’s own programs), “Binary (GitHub)”, “Python (pipx)” or “Windows (Wine)”. When the same program exists as a .deb and as a Flatpak, the search shows both, each with its label.",
+    "LogBeamOS Software Manager: new “Software Sources” section, in the menu of the title bar. It shows where the system programs come from. The sources that come with LogBeamOS can be switched off and on again; new sources can be added (the “deb …” line the supplier gives, or “ppa:user/name”), with their signing key; the added sources can be deleted, and their key is deleted with them. The “Update Software Sources” button, always in sight in the title bar, updates the package lists and the list of the Software Manager.",
+    "The list of programs of the Software Manager is now updated automatically once a day, half an hour after the computer starts, with low priority and never on a mobile data connection. Until now it was only made again every seven days, and a program from a new source (for example Visual Studio Code from the Microsoft source) could take a week to appear.",
+    "The “Software Sources” window leaves the menu, and “Software Sources” in System Settings now opens the “Software Sources” of the LogBeamOS Software Manager: the software sources are managed in one place.",
+    "Update LogBeamOS: when the computer stays on for several days, the updates notice comes back once a day (until now it only appeared at login), never on a mobile data connection."
+   ],
+   "es": [
+    "Gestor de Programas LogBeamOS: cada programa muestra de dónde viene, en una etiqueta junto al nombre: «Paquete del sistema (.deb)» o «Flatpak» y, en los programas de radio, también «LogBeam (GitHub)» (los programas del propio LogBeam), «Binario (GitHub)», «Python (pipx)» o «Windows (Wine)». Cuando el mismo programa existe en .deb y en Flatpak, la búsqueda muestra los dos, cada uno con su etiqueta.",
+    "Gestor de Programas LogBeamOS: nueva sección «Fuentes de Software», en el menú de la barra de título. Muestra de dónde vienen los programas del sistema. Las fuentes que vienen con LogBeamOS se pueden desactivar y volver a activar; se pueden añadir fuentes nuevas (la línea «deb …» que indica el proveedor, o «ppa:usuario/nombre»), con su clave de firma; las fuentes añadidas se pueden eliminar, y su clave se elimina con ellas. El botón «Actualizar Fuentes de Software», siempre a la vista en la barra de título, actualiza las listas de paquetes y la lista del Gestor.",
+    "La lista de programas del Gestor se actualiza ahora automáticamente una vez al día, media hora después de encender el ordenador, con prioridad baja y nunca con una conexión de datos móviles. Hasta ahora solo se rehacía cada siete días, y un programa de una fuente nueva (por ejemplo, Visual Studio Code desde la fuente de Microsoft) podía tardar una semana en aparecer.",
+    "La ventana «Fuentes de software» sale del menú, y «Orígenes del software», en la Configuración del sistema, abre ahora las «Fuentes de Software» del Gestor de Programas LogBeamOS: las fuentes de software se gestionan en un solo sitio.",
+    "Actualizar LogBeamOS: con el ordenador encendido varios días seguidos, el aviso de actualizaciones se repite una vez al día (hasta ahora solo aparecía al entrar en la sesión), nunca con una conexión de datos móviles."
+   ],
+   "fr": [
+    "Gestionnaire de logiciels LogBeamOS : chaque logiciel indique d’où il vient, par une étiquette à côté de son nom : « Paquet du système (.deb) » ou « Flatpak » et, pour les logiciels radio, aussi « LogBeam (GitHub) » (les logiciels de LogBeam lui-même), « Binaire (GitHub) », « Python (pipx) » ou « Windows (Wine) ». Quand le même logiciel existe en .deb et en Flatpak, la recherche affiche les deux, chacun avec son étiquette.",
+    "Gestionnaire de logiciels LogBeamOS : nouvelle section « Sources de logiciels », dans le menu de la barre de titre. Elle montre d’où viennent les logiciels du système. Les sources fournies avec LogBeamOS peuvent être désactivées puis réactivées ; de nouvelles sources peuvent être ajoutées (la ligne « deb … » donnée par le fournisseur, ou « ppa:utilisateur/nom »), avec leur clé de signature ; les sources ajoutées peuvent être supprimées, et leur clé est supprimée avec elles. Le bouton « Mettre à jour les sources de logiciels », toujours visible dans la barre de titre, met à jour les listes de paquets et la liste du Gestionnaire.",
+    "La liste des logiciels du Gestionnaire est désormais mise à jour automatiquement une fois par jour, une demi-heure après le démarrage de l’ordinateur, avec une priorité basse et jamais sur une connexion de données mobiles. Jusqu’ici, elle n’était refaite que tous les sept jours, et un logiciel d’une nouvelle source (par exemple Visual Studio Code depuis la source de Microsoft) pouvait mettre une semaine à apparaître.",
+    "La fenêtre « Sources de logiciels » quitte le menu, et « Sources des logiciels », dans les Paramètres du système, ouvre désormais les « Sources de logiciels » du Gestionnaire de logiciels LogBeamOS : les sources de logiciels sont gérées en un seul endroit.",
+    "Mettre à jour LogBeamOS : quand l’ordinateur reste allumé plusieurs jours de suite, l’avis de mises à jour revient une fois par jour (jusqu’ici, il n’apparaissait qu’à l’ouverture de la session), jamais sur une connexion de données mobiles."
+   ]
+  }
+ },
+ {
   "v": "1.0.0-7",
   "data": "08/12/2026",
   "itens": {

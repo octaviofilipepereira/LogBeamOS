@@ -12,6 +12,8 @@
 #   not1mm, wsjtx, … programas que não vêm por pacote
 #   instalar=KEY   install a program of the catalogue of the "LogBeamOS Programs" manager (lb_programas, 1.0.0)
 #   remover=KEY    remove one (its menu entries go with it, except the on-demand ones, which ask to install again)
+#   listas         "Update Software Sources" of the manager (1.0.0-8): package lists, Flatpak catalogues and the list
+#                  of the manager made again; "listas-diarias" alone does the same once a day (logbeamos-listas.timer)
 # The manager calls this helper through programas-raiz (its own polkit action, 1.0.0).
 # After "sistema" or "pacotes", on an installed system, the old kernels are removed: the one in use and the newest
 # stay (14/11/2026, when the Mint Update Manager left LogBeamOS).
@@ -23,6 +25,8 @@
 #   "@listas pct i n origem" (apt-get update: ficheiro i de n),
 #   "@baixar pct feito total velocidade eta i n pacote" (bytes, bytes/s, segundos; -1 = desconhecido),
 #   "@instalar pct pacote"; o resto é registo.
+# "listas" also writes "@fonte-falhou URL SUITE<tab>reason" for each source that failed, and "@lista-flatpak" and
+# "@lista-gestor" when it goes on to the Flatpak catalogues and to the list of the manager (1.0.0-8).
 import collections
 import os
 import re
@@ -33,6 +37,7 @@ import time
 
 sys.path.insert(0, "/usr/local/lib/logbeamos/actualizar")
 import lb_actualizar as lb  # noqa: E402
+import lb_fontes as fo  # noqa: E402
 import lb_programas as cat  # noqa: E402
 
 
@@ -159,12 +164,13 @@ def corre_apt(cmd, env, listas=False, tolera=False):
 ENV = dict(os.environ, DEBIAN_FRONTEND="noninteractive", LC_ALL="C")
 OPC = ["-o", "DPkg::Lock::Timeout=120", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"]
 FONTES = []
+FALHAS = []
 LISTAS_ACTUALIZADAS = False
 
 
 def apt_update():
     """Uma só vez por execução, mesmo que se peçam o sistema e os pacotes de rádio."""
-    global FONTES, LISTAS_ACTUALIZADAS
+    global FONTES, FALHAS, LISTAS_ACTUALIZADAS
     if LISTAS_ACTUALIZADAS:
         return
     FONTES = lb.apt_fontes("/run/logbeamos-actualizar")
@@ -175,6 +181,7 @@ def apt_update():
     codigo, todas = corre_apt(["apt-get", "update", "-q", "-o", "DPkg::Lock::Timeout=120", *FONTES], ENV, listas=True,
                               tolera=True)
     ok, falhas = lb.falhas_apt("\n".join(todas))
+    FALHAS = falhas
     for f, m in falhas:
         diz(f"package source failed, left out: {f} — {m}")
     if falhas and not ok:
@@ -262,6 +269,115 @@ def so_estes(pedidos, de_radio):
     if not de_radio:
         retira_nucleos_velhos()
     return str(len(pend))
+
+
+def lingua_sistema():
+    """LANG and LANGUAGE of the system, as the installer left them (/etc/default/locale, /etc/locale.conf)."""
+    v = {}
+    for f in ("/etc/default/locale", "/etc/locale.conf"):
+        try:
+            with open(f, encoding="utf-8") as fh:
+                for linha in fh:
+                    k, igual, x = linha.strip().partition("=")
+                    x = x.strip().strip("\"'")
+                    if igual and k in ("LANG", "LANGUAGE") and x and k not in v:
+                        v[k] = x
+        except OSError:
+            pass
+    return v or {"LANG": "C.UTF-8"}
+
+
+def tema_sem_ecra():
+    """Without a display (the daily run, a systemd service) GTK has no default icon theme, and the engine, which looks
+    for the icon of each package while it makes the list, stops ('NoneType' object has no attribute 'has_icon'). Then
+    the engine gets an icon theme of its own: the system's (Cinnamon's setting, Mint-Y-Sand in the image)."""
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gio, Gtk
+    if Gtk.IconTheme.get_default() is not None:
+        return
+    nome = "Mint-Y-Sand"
+    try:
+        fonte = Gio.SettingsSchemaSource.get_default()
+        if fonte and fonte.lookup("org.cinnamon.desktop.interface", True):
+            nome = Gio.Settings.new("org.cinnamon.desktop.interface").get_string("icon-theme") or nome
+    except Exception:
+        pass
+    tema = Gtk.IconTheme.new()
+    tema.set_custom_theme(nome)
+    tema.append_search_path("/usr/share/linuxmint/icons")
+    Gtk.IconTheme.get_default = staticmethod(lambda: tema)
+
+
+def lista_gestor():
+    """The list of the LogBeamOS Software Manager made again from the package lists and the Flatpak catalogues: the
+    cache of the Mint engine, in /var/cache/mintinstall, which every user's manager reads (the most recent one wins, and
+    it is made again only after 7 days otherwise: VS Code from its own source stayed out, author, 08/12/2026). Made
+    aside and put in place whole, so that a manager opening meanwhile never reads half a file."""
+    tema_sem_ecra()
+    from mintcommon.installer import cache as mc
+    destino = mc.SYS_CACHE_PATH
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    novo = destino + ".novo"
+    # The names and summaries of the Flatpak programs are written into the list in the language of the process that
+    # makes it, and the list is shared: always the system's language, whoever asked for it (the daily run, or the
+    # button through pkexec, which clears the environment, or sudo, which keeps the session's).
+    chaves = ("LANG", "LANGUAGE", "LC_ALL", "LC_MESSAGES")
+    antes = {k: os.environ.pop(k, None) for k in chaves}
+    os.environ.update(lingua_sistema())
+    try:
+        c = mc.PkgCache(None, novo, True)
+        c.force_new_cache()
+    finally:
+        for k in chaves:
+            os.environ.pop(k, None)
+            if antes[k] is not None:
+                os.environ[k] = antes[k]
+    if not len(c) or not os.path.exists(novo):
+        raise RuntimeError("the list of the Software Manager came out empty")
+    os.chmod(novo, 0o644)
+    os.replace(novo, destino)
+    return str(len(c))
+
+
+def listas():
+    """1.0.0-8, "Update Software Sources" of the LogBeamOS Software Manager (author's decisions of 08/12/2026): the
+    package lists (apt-get update, always, even when this run did it already), the Flatpak catalogues, and the list of
+    the manager. A source that fails is named and the others go on, as in the update."""
+    global LISTAS_ACTUALIZADAS
+    LISTAS_ACTUALIZADAS = False
+    apt_update()
+    fo.guarda_falhas(FALHAS)
+    for f, m in FALHAS:
+        diz(f"@fonte-falhou {f}\t{m}")
+    diz("@lista-flatpak")
+    r = subprocess.run(["flatpak", "update", "--appstream", "--system", "--noninteractive"], stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, text=True, env=dict(os.environ, LC_ALL="C"))
+    for l in r.stdout.splitlines():
+        if l.strip():
+            diz(l.rstrip())
+    if r.returncode:
+        diz("Flatpak catalogues not updated")
+    diz("@lista-gestor")
+    n = lista_gestor()
+    fo.marca()
+    return n
+
+
+def listas_diarias():
+    """1.0.0-8 (author, 08/12/2026: every day, 30 minutes after the computer starts): started by logbeamos-listas.timer
+    30 minutes after the start and then every hour, it does the work of listas() once a day. Without an Internet
+    connection, or on a metered one (mobile data), it waits for the next hour. Low priority (the service)."""
+    if fo.feita_hoje():
+        return
+    motivo = fo.rede_para_fundo()
+    if motivo:
+        diz(f"package lists not updated now: {motivo}")
+        return
+    try:
+        diz(f"package lists and Software Manager list made again: {listas()} entries")
+    except Exception as e:
+        diz(f"package lists not updated now: {e}")
 
 
 def not1mm():
@@ -462,12 +578,16 @@ def main():
     if sys.argv[1:] == ["qtel-a-pedido"]:
         qtel_a_pedido()
         return
+    # 1.0.0-8: the daily refresh of the package lists (logbeamos-listas.timer), nothing else
+    if sys.argv[1:] == ["listas-diarias"]:
+        listas_diarias()
+        return
     purga_mintupdate()
     github = {g[0]: g for g in lb.GITHUB}
     pedidos = []
     for a in sys.argv[1:]:
         chave, _, valor = a.partition("=")
-        if chave in ("sistema", "radio", "not1mm", "flatpak", *github) and (not valor or chave == "radio"):
+        if chave in ("sistema", "radio", "not1mm", "flatpak", "listas", *github) and (not valor or chave == "radio"):
             pedidos.append((chave, lista(valor) if valor else None, a))
         elif chave == "pacotes" and valor:
             pedidos.append((chave, lista(valor), a))
@@ -493,6 +613,8 @@ def main():
                 v = not1mm()
             elif c == "flatpak":
                 v = lb.actualiza_flatpak("--system", diz)
+            elif c == "listas":
+                v = listas()
             elif c.startswith("instalar:"):
                 v = instalar_programa(c.split(":", 1)[1])
             elif c.startswith("remover:"):

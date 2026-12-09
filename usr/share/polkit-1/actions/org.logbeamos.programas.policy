@@ -6,20 +6,20 @@
 -->
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
-<!-- LogBeamOS: authorisation for the helper of the "LogBeamOS Programs" manager (1.0.0); the user's password, kept for
-     a few minutes, as for "Update LogBeamOS" -->
+<!-- LogBeamOS: authorisation for the helper of the "LogBeamOS Programs" manager (1.0.0; also its "Software Sources"
+     since 1.0.0-8); the user's password, kept for a few minutes, as for "Update LogBeamOS" -->
 <policyconfig>
   <vendor>LogBeamOS</vendor>
   <vendor_url>https://logbeam.org</vendor_url>
   <action id="org.logbeamos.programas">
-    <description>Install or remove programs</description>
-    <description xml:lang="pt">Instalar ou remover programas</description>
-    <description xml:lang="es">Instalar o eliminar programas</description>
-    <description xml:lang="fr">Installer ou supprimer des logiciels</description>
-    <message>Authentication is required to install or remove amateur radio programs</message>
-    <message xml:lang="pt">Indique a sua password para instalar ou remover programas de rádio</message>
-    <message xml:lang="es">Introduzca su contraseña para instalar o eliminar programas de radio</message>
-    <message xml:lang="fr">Saisissez votre mot de passe pour installer ou supprimer des logiciels de radio</message>
+    <description>Install or remove programs, change the software sources</description>
+    <description xml:lang="pt">Instalar ou remover programas, alterar as fontes de software</description>
+    <description xml:lang="es">Instalar o eliminar programas, cambiar las fuentes de software</description>
+    <description xml:lang="fr">Installer ou supprimer des logiciels, modifier les sources de logiciels</description>
+    <message>Authentication is required to install or remove programs or to change the software sources</message>
+    <message xml:lang="pt">Indique a sua password para instalar ou remover programas ou alterar as fontes de software</message>
+    <message xml:lang="es">Introduzca su contraseña para instalar o eliminar programas o cambiar las fuentes de software</message>
+    <message xml:lang="fr">Saisissez votre mot de passe pour installer ou supprimer des logiciels ou modifier les sources de logiciels</message>
     <icon_name>system-software-install</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>

@@ -1,0 +1,10 @@
+[Unit]
+Description=LogBeamOS: package lists and list of the LogBeamOS Software Manager, once a day (first 30 minutes after the start)
+
+[Timer]
+OnBootSec=30min
+OnUnitInactiveSec=1h
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

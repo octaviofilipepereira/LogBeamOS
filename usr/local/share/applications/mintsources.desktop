@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Software Sources
+Exec=pkexec mintsources
+Icon=software-sources
+NoDisplay=true
