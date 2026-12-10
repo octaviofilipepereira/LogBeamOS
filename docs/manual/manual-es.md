@@ -8,7 +8,7 @@
 
 *Distribución Linux para radioaficionados*
 
-Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-8).
+Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-9).
 
 [Português](manual-pt.md) · [English](manual-en.md) · **Español** · [Français](manual-fr.md)
 
@@ -83,6 +83,7 @@ Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 1.0.0-8).
 ### Fuentes de Software
 
 - *Fuentes de Software*, en el menú de la barra de título del gestor (el botón con tres rayas, a la derecha) o en la *Configuración del sistema* (*Orígenes del software*), muestra de dónde vienen los programas del sistema (paquetes .deb).
+- La base del sistema (el escritorio, Firefox, Thunderbird y las herramientas de base) viene del servidor de LogBeamOS, en logbeam.org, que la recibe cada día de su origen y la firma con clave propia. Aparece en la lista como *LogBeamOS — base del sistema*.
 - Las fuentes que vienen con LogBeamOS solo se desactivan y se vuelven a activar, con el interruptor de cada una. Mientras una fuente está desactivada, los programas que vienen de ella no reciben actualizaciones.
 - *Nueva fuente…* añade una fuente de otro proveedor: el nombre, la línea de la fuente que indica el proveedor (por ejemplo `deb https://packages.microsoft.com/repos/code stable main`) y la dirección https:// o el archivo de la clave de firma. Para un PPA de Ubuntu basta con escribir `ppa:usuario/nombre`: la clave se obtiene automáticamente.
 - Las fuentes añadidas por el usuario o por otros programas se pueden eliminar: su clave de firma se elimina con ellas, si ninguna otra fuente la usa. El botón *Clave…* sustituye la clave de una fuente (por ejemplo, cuando la actualización indica que falta la clave).

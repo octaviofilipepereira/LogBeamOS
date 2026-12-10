@@ -1063,7 +1063,8 @@ def main():
                 p = t.split(maxsplit=4)
                 if len(p) >= 5:
                     origem = "" if p[4] == "-" else p[4]
-                    if origem.startswith("packages.linuxmint.com"):
+                    # 1.0.0-9: the base comes from logbeam.org/apt/base (host and suite: "logbeam.org zena/…")
+                    if origem.startswith("packages.linuxmint.com") or origem.startswith("logbeam.org zena"):
                         origem = T["f_base"]
                     self.detalhe.set_text(T["f_listas"].format(i=p[2], n=p[3]) + (f" · {origem}" if origem else ""))
                     self.com_progresso = True

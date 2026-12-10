@@ -184,7 +184,8 @@ def conhecida(e):
     """What the window calls a source of LogBeamOS: "base" (the base of the system: desktop, Firefox, Thunderbird),
     "logbeamos", "ubuntu", "wine", or None."""
     u = " ".join(e["uris"])
-    if "packages.linuxmint.com" in u:
+    # 1.0.0-9: the base comes from the LogBeamOS repository (logbeam.org/apt/base); the origin one is still the base
+    if "packages.linuxmint.com" in u or "logbeam.org/apt/base" in u:
         return "base"
     if "logbeam.org" in u:
         return "logbeamos"

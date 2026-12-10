@@ -1,0 +1,6 @@
+# LogBeamOS: Firefox and Thunderbird (the "upstream" component of the base of the system, from the LogBeamOS
+# repository, https://logbeam.org/apt/base) win over the Ubuntu transition packages of the same name, which would
+# bring the Snap versions.
+Package: *
+Pin: release o=LogBeamOS,c=upstream
+Pin-Priority: 700
