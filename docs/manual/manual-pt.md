@@ -8,7 +8,7 @@
 
 *Distribuição Linux para radioamadores*
 
-Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-9).
+Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-10).
 
 **Português** · [English](manual-en.md) · [Español](manual-es.md) · [Français](manual-fr.md)
 
@@ -83,7 +83,7 @@ Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 1.0.0-9).
 ### Fontes de Software
 
 - *Fontes de Software*, no menu da barra do título do Gestor (o botão com três traços, à direita) ou nas *Definições do sistema* (*Repositórios*), mostra de onde vêm os programas do sistema (pacotes .deb).
-- A base do sistema (o ambiente de trabalho, o Firefox, o Thunderbird e as ferramentas de base) vem do servidor do LogBeamOS, em logbeam.org, que a recebe todos os dias da origem e a assina com chave própria. Aparece na lista como *LogBeamOS — base do sistema*.
+- A base do sistema vem do servidor do LogBeamOS, em logbeam.org, que a recebe todos os dias da origem e a assina com chave própria. Aparece na lista como *LogBeamOS — base do sistema*.
 - As fontes que vêm com o LogBeamOS só se desligam e voltam a ligar, no interruptor de cada uma. Desligada a fonte, os programas que vêm dela deixam de receber actualizações.
 - *Nova fonte…* junta uma fonte de outro fornecedor: o nome, a linha da fonte que o fornecedor indica (por exemplo `deb https://packages.microsoft.com/repos/code stable main`) e o endereço https:// ou o ficheiro da chave de assinatura. Para um PPA do Ubuntu basta escrever `ppa:utilizador/nome`: a chave é obtida automaticamente.
 - As fontes juntadas pelo utilizador ou por outros programas podem ser apagadas: a chave de assinatura é apagada com elas, se nenhuma outra fonte a usar. O botão *Chave…* substitui a chave de uma fonte (por exemplo, quando a actualização diz que a chave falta).

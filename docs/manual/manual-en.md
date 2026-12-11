@@ -8,7 +8,7 @@
 
 *Linux distribution for radio amateurs*
 
-This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-9).
+This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-10).
 
 [Português](manual-pt.md) · **English** · [Español](manual-es.md) · [Français](manual-fr.md)
 
@@ -83,7 +83,7 @@ This is the manual that comes with LogBeamOS (LogBeamOS Update 1.0.0-9).
 ### Software Sources
 
 - *Software Sources*, in the menu of the manager's title bar (the button with three lines, on the right) or in *System Settings* (*Software Sources*), shows where the system programs (.deb packages) come from.
-- The base of the system (the desktop, Firefox, Thunderbird and the base tools) comes from the LogBeamOS server, at logbeam.org, which receives it every day from its origin and signs it with its own key. It is shown in the list as *LogBeamOS — system base*.
+- The base of the system comes from the LogBeamOS server, at logbeam.org, which receives it every day from its origin and signs it with its own key. It is shown in the list as *LogBeamOS — system base*.
 - The sources that come with LogBeamOS can only be switched off and on again, with the switch of each one. While a source is off, the programs that come from it receive no updates.
 - *New source…* adds a source of another supplier: the name, the source line the supplier gives (for example `deb https://packages.microsoft.com/repos/code stable main`) and the https:// address or the file of the signing key. For an Ubuntu PPA, `ppa:user/name` is enough: the key is fetched automatically.
 - The sources added by the user or by other programs can be deleted: their signing key is deleted with them, if no other source uses it. The *Key…* button replaces the key of a source (for example, when the update says that the key is missing).

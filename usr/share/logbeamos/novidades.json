@@ -1,19 +1,37 @@
 [
  {
+  "v": "1.0.0-10",
+  "data": "11/12/2026",
+  "itens": {
+   "pt": [
+    "LogBeamLink 1.3.1: o país escolhido na página «Países», no mapa ou na secção do país da estação mantém-se em «Todos», «Repetidores», «Links», «Conferências», «Utilizadores» e «Novas», até se carregar no botão com o nome do país, ao lado da procura, que volta a mostrar todos os países. Na página «Países», o país escolhido fica marcado, e o visto (✓) dos países já contactados passa a ser explicado no topo."
+   ],
+   "en": [
+    "LogBeamLink 1.3.1: the country chosen on the “Countries” page, on the map or in the station’s own country now stays on “All”, “Repeaters”, “Links”, “Conferences”, “Users” and “New”, until the button with the country’s name, beside the search, is clicked, which shows every country again. On the “Countries” page, the country chosen is marked, and the tick (✓) of the countries already worked is now explained at the top."
+   ],
+   "es": [
+    "LogBeamLink 1.3.1: el país elegido en la página «Países», en el mapa o en la sección del país de la estación se mantiene ahora en «Todos», «Repetidores», «Enlaces», «Conferencias», «Usuarios» y «Nuevas», hasta pulsar el botón con el nombre del país, al lado de la búsqueda, que vuelve a mostrar todos los países. En la página «Países», el país elegido queda marcado, y la marca (✓) de los países ya contactados se explica ahora arriba."
+   ],
+   "fr": [
+    "LogBeamLink 1.3.1 : le pays choisi sur la page « Pays », sur la carte ou dans la section du pays de la station reste désormais dans « Tous », « Relais », « Liaisons », « Conférences », « Utilisateurs » et « Nouvelles », jusqu’à un clic sur le bouton portant le nom du pays, à côté de la recherche, qui affiche de nouveau tous les pays. Sur la page « Pays », le pays choisi est mis en évidence, et la coche (✓) des pays déjà contactés est désormais expliquée en haut."
+   ]
+  }
+ },
+ {
   "v": "1.0.0-9",
   "data": "10/12/2026",
   "itens": {
    "pt": [
-    "O LogBeamOS passa a ter o seu próprio servidor de software para a base do sistema: o ambiente de trabalho, o Firefox, o Thunderbird e as ferramentas de base passam a vir de logbeam.org, onde são copiados todos os dias da origem, verificados e assinados com a chave do LogBeamOS. As actualizações destes programas, incluindo as de segurança do Firefox, continuam a chegar pelo Actualizar LogBeamOS, sem nada a fazer. Nas «Fontes de Software» do Gestor de Programas, a fonte continua a chamar-se «LogBeamOS — base do sistema»."
+    "O LogBeamOS passa a ter o seu próprio servidor de software para a base do sistema. As actualizações, incluindo as de segurança, continuam a chegar pelo Actualizar LogBeamOS. Nas «Fontes de Software» do Gestor de Programas pode gerir as fontes de software (adicionar, ligar, desligar e eliminar), conforme a sua preferência ou necessidade."
    ],
    "en": [
-    "LogBeamOS now has its own software server for the base of the system: the desktop, Firefox, Thunderbird and the base tools now come from logbeam.org, where they are copied every day from their origin, checked and signed with the LogBeamOS key. The updates of these programs, including the Firefox security updates, keep arriving through Update LogBeamOS, with nothing to do. In the “Software Sources” of the Software Manager, the source is still called “LogBeamOS — system base”."
+    "LogBeamOS now has its own software server for the base of the system. Updates, including security updates, keep arriving through Update LogBeamOS. In the “Software Sources” of the Software Manager you can manage the software sources (add, switch on, switch off and delete), according to your preference or need."
    ],
    "es": [
-    "LogBeamOS pasa a tener su propio servidor de software para la base del sistema: el escritorio, Firefox, Thunderbird y las herramientas de base pasan a venir de logbeam.org, donde se copian cada día desde su origen, se verifican y se firman con la clave de LogBeamOS. Las actualizaciones de estos programas, incluidas las de seguridad de Firefox, siguen llegando por Actualizar LogBeamOS, sin tener que hacer nada. En las «Fuentes de Software» del Gestor de Programas, la fuente sigue llamándose «LogBeamOS — base del sistema»."
+    "LogBeamOS pasa a tener su propio servidor de software para la base del sistema. Las actualizaciones, incluidas las de seguridad, siguen llegando por Actualizar LogBeamOS. En las «Fuentes de Software» del Gestor de Programas puede gestionar las fuentes de software (añadir, activar, desactivar y eliminar), según su preferencia o necesidad."
    ],
    "fr": [
-    "LogBeamOS dispose désormais de son propre serveur de logiciels pour la base du système : le bureau, Firefox, Thunderbird et les outils de base viennent désormais de logbeam.org, où ils sont copiés chaque jour depuis leur origine, vérifiés et signés avec la clé de LogBeamOS. Les mises à jour de ces logiciels, y compris les mises à jour de sécurité de Firefox, continuent d’arriver par Mettre à jour LogBeamOS, sans rien à faire. Dans les « Sources de logiciels » du Gestionnaire de logiciels, la source s’appelle toujours « LogBeamOS — base du système »."
+    "LogBeamOS dispose désormais de son propre serveur de logiciels pour la base du système. Les mises à jour, y compris les mises à jour de sécurité, continuent d’arriver par Mettre à jour LogBeamOS. Dans les « Sources de logiciels » du Gestionnaire de logiciels, vous pouvez gérer les sources de logiciels (ajouter, activer, désactiver et supprimer), selon vos préférences ou vos besoins."
    ]
   }
  },

@@ -8,7 +8,7 @@
 
 *Distribution Linux pour radioamateurs*
 
-C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-9).
+C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-10).
 
 [Português](manual-pt.md) · [English](manual-en.md) · [Español](manual-es.md) · **Français**
 
@@ -83,7 +83,7 @@ C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 1.0.0-9).
 ### Sources de logiciels
 
 - *Sources de logiciels*, dans le menu de la barre de titre du gestionnaire (le bouton à trois traits, à droite) ou dans les *Paramètres du système* (*Sources des logiciels*), montre d'où viennent les logiciels du système (paquets .deb).
-- La base du système (le bureau, Firefox, Thunderbird et les outils de base) vient du serveur de LogBeamOS, sur logbeam.org, qui la reçoit chaque jour de son origine et la signe avec sa propre clé. Elle apparaît dans la liste sous le nom *LogBeamOS — base du système*.
+- La base du système vient du serveur de LogBeamOS, sur logbeam.org, qui la reçoit chaque jour de son origine et la signe avec sa propre clé. Elle apparaît dans la liste sous le nom *LogBeamOS — base du système*.
 - Les sources fournies avec LogBeamOS peuvent seulement être désactivées puis réactivées, avec l'interrupteur de chacune. Tant qu'une source est désactivée, les logiciels qui en viennent ne reçoivent pas de mises à jour.
 - *Nouvelle source…* ajoute une source d'un autre fournisseur : le nom, la ligne de la source donnée par le fournisseur (par exemple `deb https://packages.microsoft.com/repos/code stable main`) et l'adresse https:// ou le fichier de la clé de signature. Pour un PPA d'Ubuntu, il suffit d'écrire `ppa:utilisateur/nom` : la clé est récupérée automatiquement.
 - Les sources ajoutées par l'utilisateur ou par d'autres logiciels peuvent être supprimées : leur clé de signature est supprimée avec elles, si aucune autre source ne l'utilise. Le bouton *Clé…* remplace la clé d'une source (par exemple, quand la mise à jour signale que la clé manque).
