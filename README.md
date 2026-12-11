@@ -14,9 +14,9 @@
 
 ## English
 
-**LogBeamOS, the Linux distribution for radio amateurs.**
+**LogBeamOS, the Linux operating system for radio amateurs.**
 
-LogBeamOS is a distribution for radio amateurs, based on Ubuntu 24.04 LTS. It starts from a USB drive, keeping your data, or installs alongside Windows, with the amateur radio programs already installed: native Linux programs and, through Wine, N1MM Logger+ and Log4OM.
+LogBeamOS is an operating system for radio amateurs, based on Ubuntu 24.04 LTS. It starts from a USB drive, keeping your data, or installs alongside Windows, with the amateur radio programs already installed: native Linux programs and, through Wine, N1MM Logger+ and Log4OM.
 
 Those programs belong to their authors and come from the usual places: the Ubuntu repositories, the authors' own releases and Flathub. **This repository contains only what was written for LogBeamOS**: LogBeamOS Update, below. LogBeam Uplink, which sends QSOs to [LogBeam](https://logbeam.org), has its own repository: [LogBeam-Uplink](https://github.com/octaviofilipepereira/LogBeam-Uplink).
 
@@ -34,7 +34,7 @@ The ISO image, its SHA-256 fingerprint and the instructions for writing the USB 
 | Tool | What it does |
 |---|---|
 | **Update LogBeamOS** | One window to update the amateur radio programs and the operating system. It shows the installed version, the available one and the download size, and updates only what is ticked, with the progress in MB, speed and time left. It covers the system packages, the programs published on GitHub (WSJT-X, JS8Call, wfview, SatDump, SDR++, Decodium, qdmr and others), Not1MM, and LogBeamOS Update itself. Ten minutes after login, a notice appears if there are updates. |
-| **LogBeamOS Software Manager** | Searches for, installs and removes programs: the amateur radio programs first, in groups, each with its page (description, version, source, space), and all the other software in categories (apt and Flatpak). Some radio programs are installed on demand: their icon is there and asks to install them, and an "Install all" button installs them all at once, so that they are available even without an Internet connection. The menu's "Uninstall" on a radio program opens its page; the LogBeamOS tools cannot be removed. Windows programs (N1MM+, Log4OM, WIRES-X) are removed and installed again here too. |
+| **LogBeamOS Software Manager** | Searches for, installs and removes programs: the amateur radio programs first, in groups, each with its page (description, version, source, space), and all the other software in categories (apt and Flatpak). Some radio programs are installed on demand: their icon is there and asks to install them, and an "Install all" button installs them all at once, so that they are available even without an Internet connection. The menu's "Uninstall" on a radio program opens its page; the LogBeamOS tools cannot be removed. Windows programs (N1MM+, Log4OM, WIRES-X) are removed and installed again here too. Its "Software Sources" show where the system programs come from: sources can be added, switched off, switched on again and deleted. |
 | **Radio and Equipment** | Detects radios, CAT cables, sound cards and SDR receivers. It shares the radio among the programs through Hamlib's `rigctld`, with automatic speed detection, and configures WSJT-X, JTDX, Decodium, Fldigi, Not1MM, Direwolf, N1MM+ and Log4OM to use it; N1MM+ and Log4OM either share the radio or have it to themselves, as the user chooses. It keeps WaveLogGate on a port of its own, with its certificate trusted by Firefox. |
 | **LogBeamOS Mobility** | The same LogBeamOS at home and away: keeps the programs' settings, the logbooks and the documents the same on the LogBeamOS installed on the PC and on the LogBeamOS USB drive, and joins the QSOs. See [LogBeamOS Mobility](#logbeamos-mobility-the-same-logbeamos-at-home-and-away) below. |
 | **LogBeamOS manual** | First steps, connecting the radio, which program for what, updating, installing alongside Windows and removing LogBeamOS. Its own window, in the language of the session. It can also be read here: [manual in English](docs/manual/manual-en.md), and on the website: [logbeam.org/logbeamos/manual](https://logbeam.org/logbeamos/manual/). |
@@ -69,6 +69,12 @@ The repository index is signed. Key fingerprint:
 
 ```
 A6D0 1419 9FF3 D8B0 4D6D  000A 9621 41CF 2D04 1E07
+```
+
+Since LogBeamOS Update 1.0.0-9, the base of the system also comes from the LogBeamOS server, at `https://logbeam.org/apt/base`: a copy of the origin repository, renewed every day and signed with a key of its own. It is shown in the "Software Sources" of the Software Manager as *LogBeamOS — system base*. Key fingerprint:
+
+```
+FFDC 8E2A E697 48E3 60F1  9413 5CC0 8324 056C 8685
 ```
 
 To add the repository by hand on Ubuntu 24.04 or a distribution based on it:
@@ -160,9 +166,9 @@ Octávio Filipe Pereira Gonçalves, CT7BFV · [logbeam.org](https://logbeam.org)
 
 ## Português
 
-**LogBeamOS, a distribuição Linux para radioamadores.**
+**LogBeamOS, o sistema operativo Linux para radioamadores.**
 
-O LogBeamOS é uma distribuição para radioamadores, baseada no Ubuntu 24.04 LTS. Arranca de uma pen, guardando os dados, ou instala-se ao lado do Windows, já com os programas de radioamador instalados: programas nativos de Linux e, através do Wine, o N1MM Logger+ e o Log4OM.
+O LogBeamOS é um sistema operativo para radioamadores, baseado no Ubuntu 24.04 LTS. Arranca de uma pen, guardando os dados, ou instala-se ao lado do Windows, já com os programas de radioamador instalados: programas nativos de Linux e, através do Wine, o N1MM Logger+ e o Log4OM.
 
 Esses programas são dos respectivos autores e vêm dos sítios habituais: os repositórios do Ubuntu, as publicações dos próprios autores e o Flathub. **Este repositório tem só o que foi escrito para o LogBeamOS**: o LogBeamOS Update, abaixo. O LogBeam Uplink, que envia os QSOs para o [LogBeam](https://logbeam.org), tem repositório próprio: [LogBeam-Uplink](https://github.com/octaviofilipepereira/LogBeam-Uplink).
 
@@ -192,7 +198,7 @@ Carregue numa imagem para a ver em tamanho real.
 | Ferramenta | O que faz |
 |---|---|
 | **Actualizar LogBeamOS** | Uma janela para actualizar os programas de radioamador e o sistema operativo. Mostra a versão instalada, a disponível e o tamanho a descarregar, e actualiza só o que estiver marcado, com o progresso em MB, a velocidade e o tempo que falta. Abrange os pacotes do sistema, os programas publicados no GitHub (WSJT-X, JS8Call, wfview, SatDump, SDR++, Decodium, qdmr e outros), o Not1MM e o próprio LogBeamOS Update. Dez minutos depois de entrar na sessão, aparece um aviso se houver actualizações. |
-| **Gestor de Programas LogBeamOS** | Procura, instala e remove programas: primeiro os programas de radioamador, por grupos, cada um com a sua página (descrição, versão, origem, espaço), e todo o outro software por categorias (apt e Flatpak). Alguns programas de rádio instalam-se quando se pedem: o ícone está lá e pergunta se é para instalar, e o botão «Instalar tudo» instala-os de uma só vez, para ficarem disponíveis mesmo sem ligação à Internet. O «Desinstalar» do menu num programa de rádio abre a página dele; as ferramentas do LogBeamOS não se removem. Os programas do Windows (N1MM+, Log4OM, WIRES-X) também se removem e voltam a instalar aqui. |
+| **Gestor de Programas LogBeamOS** | Procura, instala e remove programas: primeiro os programas de radioamador, por grupos, cada um com a sua página (descrição, versão, origem, espaço), e todo o outro software por categorias (apt e Flatpak). Alguns programas de rádio instalam-se quando se pedem: o ícone está lá e pergunta se é para instalar, e o botão «Instalar tudo» instala-os de uma só vez, para ficarem disponíveis mesmo sem ligação à Internet. O «Desinstalar» do menu num programa de rádio abre a página dele; as ferramentas do LogBeamOS não se removem. Os programas do Windows (N1MM+, Log4OM, WIRES-X) também se removem e voltam a instalar aqui. As «Fontes de Software» mostram de onde vêm os programas do sistema: as fontes podem ser juntadas, desligadas, ligadas de novo e apagadas. |
 | **Rádio e Equipamento** | Detecta rádios, cabos de CAT, placas de som e receptores SDR. Partilha o rádio entre os programas através do `rigctld` do Hamlib, com detecção automática da velocidade, e configura o WSJT-X, o JTDX, o Decodium, o Fldigi, o Not1MM, o Direwolf, o N1MM+ e o Log4OM para o usarem; o N1MM+ e o Log4OM partilham o rádio ou ficam com ele só para si, como o utilizador escolher. Mantém o WaveLogGate numa porta própria, com o certificado aceite pelo Firefox. |
 | **LogBeamOS Mobility** | O mesmo LogBeamOS em casa e fora de casa: mantém iguais as definições dos programas, os logbooks e os documentos do LogBeamOS instalado no PC e da pen do LogBeamOS, e junta os QSOs. Ver [LogBeamOS Mobility](#logbeamos-mobility-o-mesmo-logbeamos-em-casa-e-fora-de-casa), abaixo. |
 | **Manual do LogBeamOS** | Primeiros passos, ligar o rádio, que programa para quê, actualizar, instalar ao lado do Windows e retirar o LogBeamOS. Em janela própria, na língua da sessão. Também se pode ler aqui: [manual em português](docs/manual/manual-pt.md), e no site: [logbeam.org/logbeamos/manual](https://logbeam.org/logbeamos/manual/). |
@@ -227,6 +233,12 @@ O índice do repositório é assinado. Impressão digital da chave:
 
 ```
 A6D0 1419 9FF3 D8B0 4D6D  000A 9621 41CF 2D04 1E07
+```
+
+Desde o LogBeamOS Update 1.0.0-9, a base do sistema também vem do servidor do LogBeamOS, em `https://logbeam.org/apt/base`: uma cópia do repositório de origem, renovada todos os dias e assinada com chave própria. Aparece nas «Fontes de Software» do Gestor de Programas como *LogBeamOS — base do sistema*. Impressão digital da chave:
+
+```
+FFDC 8E2A E697 48E3 60F1  9413 5CC0 8324 056C 8685
 ```
 
 Para juntar o repositório à mão no Ubuntu 24.04 ou numa distribuição baseada nele:
@@ -318,9 +330,9 @@ Octávio Filipe Pereira Gonçalves, CT7BFV · [logbeam.org](https://logbeam.org)
 
 ## Español
 
-**LogBeamOS, la distribución Linux para radioaficionados.**
+**LogBeamOS, el sistema operativo Linux para radioaficionados.**
 
-LogBeamOS es una distribución para radioaficionados basada en Ubuntu 24.04 LTS. Arranca desde una memoria USB, guardando los datos, o se instala junto a Windows, con los programas de radioaficionado ya instalados: programas nativos de Linux y, a través de Wine, N1MM Logger+ y Log4OM.
+LogBeamOS es un sistema operativo para radioaficionados basado en Ubuntu 24.04 LTS. Arranca desde una memoria USB, guardando los datos, o se instala junto a Windows, con los programas de radioaficionado ya instalados: programas nativos de Linux y, a través de Wine, N1MM Logger+ y Log4OM.
 
 Esos programas son de sus autores y vienen de los sitios habituales: los repositorios de Ubuntu, las publicaciones de los propios autores y Flathub. **Este repositorio contiene solo lo que se escribió para LogBeamOS**: LogBeamOS Update, más abajo. LogBeam Uplink, que envía los QSO a [LogBeam](https://logbeam.org), tiene su propio repositorio: [LogBeam-Uplink](https://github.com/octaviofilipepereira/LogBeam-Uplink).
 
@@ -338,7 +350,7 @@ La imagen ISO, su huella digital SHA-256 y las instrucciones para grabar la memo
 | Herramienta | Qué hace |
 |---|---|
 | **Actualizar LogBeamOS** | Una ventana para actualizar los programas de radioaficionado y el sistema operativo. Muestra la versión instalada, la disponible y el tamaño a descargar, y actualiza solo lo que esté marcado, con el progreso en MB, la velocidad y el tiempo restante. Abarca los paquetes del sistema, los programas publicados en GitHub (WSJT-X, JS8Call, wfview, SatDump, SDR++, Decodium, qdmr y otros), Not1MM y el propio LogBeamOS Update. Diez minutos después de iniciar la sesión, aparece un aviso si hay actualizaciones. |
-| **Gestor de Programas LogBeamOS** | Busca, instala y elimina programas: primero los programas de radioaficionado, por grupos, cada uno con su página (descripción, versión, origen, espacio), y todo el demás software por categorías (apt y Flatpak). Algunos programas de radio se instalan cuando se piden: el icono está ahí y pregunta si instalarlo, y el botón «Instalar todo» los instala de una sola vez, para que estén disponibles incluso sin conexión a Internet. «Desinstalar» del menú en un programa de radio abre su página; las herramientas de LogBeamOS no se eliminan. Los programas de Windows (N1MM+, Log4OM, WIRES-X) también se eliminan y se vuelven a instalar aquí. |
+| **Gestor de Programas LogBeamOS** | Busca, instala y elimina programas: primero los programas de radioaficionado, por grupos, cada uno con su página (descripción, versión, origen, espacio), y todo el demás software por categorías (apt y Flatpak). Algunos programas de radio se instalan cuando se piden: el icono está ahí y pregunta si instalarlo, y el botón «Instalar todo» los instala de una sola vez, para que estén disponibles incluso sin conexión a Internet. «Desinstalar» del menú en un programa de radio abre su página; las herramientas de LogBeamOS no se eliminan. Los programas de Windows (N1MM+, Log4OM, WIRES-X) también se eliminan y se vuelven a instalar aquí. Sus «Fuentes de Software» muestran de dónde vienen los programas del sistema: las fuentes se pueden añadir, desactivar, volver a activar y eliminar. |
 | **Radio y Equipo** | Detecta radios, cables CAT, tarjetas de sonido y receptores SDR. Comparte la radio entre los programas a través de `rigctld` de Hamlib, con detección automática de la velocidad, y configura WSJT-X, JTDX, Decodium, Fldigi, Not1MM, Direwolf, N1MM+ y Log4OM para que la usen; N1MM+ y Log4OM comparten la radio o la usan solos, como elija el usuario. Mantiene WaveLogGate en un puerto propio, con su certificado aceptado por Firefox. |
 | **LogBeamOS Mobility** | El mismo LogBeamOS en casa y fuera de casa: mantiene iguales los ajustes de los programas, los libros de guardia y los documentos del LogBeamOS instalado en el PC y de la memoria USB de LogBeamOS, y une los QSOs. Ver [LogBeamOS Mobility](#logbeamos-mobility-el-mismo-logbeamos-en-casa-y-fuera-de-casa), más abajo. |
 | **Manual de LogBeamOS** | Primeros pasos, conectar la radio, qué programa para qué, actualizar, instalar junto a Windows y quitar LogBeamOS. En su propia ventana, en el idioma de la sesión. También se puede leer aquí: [manual en español](docs/manual/manual-es.md), y en el sitio web: [logbeam.org/logbeamos/manual](https://logbeam.org/logbeamos/manual/). |
@@ -373,6 +385,12 @@ El índice del repositorio está firmado. Huella de la clave:
 
 ```
 A6D0 1419 9FF3 D8B0 4D6D  000A 9621 41CF 2D04 1E07
+```
+
+Desde LogBeamOS Update 1.0.0-9, la base del sistema también viene del servidor de LogBeamOS, en `https://logbeam.org/apt/base`: una copia del repositorio de origen, renovada cada día y firmada con clave propia. Aparece en las «Fuentes de Software» del Gestor de Programas como *LogBeamOS — base del sistema*. Huella de la clave:
+
+```
+FFDC 8E2A E697 48E3 60F1  9413 5CC0 8324 056C 8685
 ```
 
 Para añadir el repositorio a mano en Ubuntu 24.04 o en una distribución basada en él:
@@ -464,9 +482,9 @@ Octávio Filipe Pereira Gonçalves, CT7BFV · [logbeam.org](https://logbeam.org)
 
 ## Français
 
-**LogBeamOS, la distribution Linux pour radioamateurs.**
+**LogBeamOS, le système d'exploitation Linux pour radioamateurs.**
 
-LogBeamOS est une distribution pour radioamateurs basée sur Ubuntu 24.04 LTS. Elle démarre depuis une clé USB, en gardant les données, ou s'installe à côté de Windows, avec les logiciels de radioamateur déjà installés : des logiciels natifs Linux et, via Wine, N1MM Logger+ et Log4OM.
+LogBeamOS est un système d'exploitation pour radioamateurs basé sur Ubuntu 24.04 LTS. Il démarre depuis une clé USB, en gardant les données, ou s'installe à côté de Windows, avec les logiciels de radioamateur déjà installés : des logiciels natifs Linux et, via Wine, N1MM Logger+ et Log4OM.
 
 Ces logiciels appartiennent à leurs auteurs et viennent des sources habituelles : les dépôts d'Ubuntu, les publications des auteurs eux-mêmes et Flathub. **Ce dépôt ne contient que ce qui a été écrit pour LogBeamOS** : LogBeamOS Update, ci-dessous. LogBeam Uplink, qui envoie les QSO à [LogBeam](https://logbeam.org), a son propre dépôt : [LogBeam-Uplink](https://github.com/octaviofilipepereira/LogBeam-Uplink).
 
@@ -484,7 +502,7 @@ L'image ISO, son empreinte SHA-256 et les instructions pour préparer la clé US
 | Outil | Ce qu'il fait |
 |---|---|
 | **Mettre à jour LogBeamOS** | Une fenêtre pour mettre à jour les logiciels de radioamateur et le système d'exploitation. Elle affiche la version installée, la version disponible et la taille à télécharger, et ne met à jour que ce qui est coché, avec la progression en Mo, la vitesse et le temps restant. Elle couvre les paquets du système, les logiciels publiés sur GitHub (WSJT-X, JS8Call, wfview, SatDump, SDR++, Decodium, qdmr et d'autres), Not1MM et LogBeamOS Update lui-même. Dix minutes après l'ouverture de la session, un avis apparaît s'il y a des mises à jour. |
-| **Gestionnaire de logiciels LogBeamOS** | Recherche, installe et supprime des logiciels : d'abord les logiciels radioamateur, par groupes, chacun avec sa page (description, version, source, espace), puis tous les autres logiciels par catégories (apt et Flatpak). Certains logiciels radio s'installent à la demande : leur icône est là et propose de les installer, et le bouton « Tout installer » les installe d'un coup, pour qu'ils soient disponibles même sans connexion à Internet. « Désinstaller » dans le menu, sur un logiciel radio, ouvre sa page ; les outils de LogBeamOS ne peuvent pas être supprimés. Les logiciels Windows (N1MM+, Log4OM, WIRES-X) se suppriment et se réinstallent aussi ici. |
+| **Gestionnaire de logiciels LogBeamOS** | Recherche, installe et supprime des logiciels : d'abord les logiciels radioamateur, par groupes, chacun avec sa page (description, version, source, espace), puis tous les autres logiciels par catégories (apt et Flatpak). Certains logiciels radio s'installent à la demande : leur icône est là et propose de les installer, et le bouton « Tout installer » les installe d'un coup, pour qu'ils soient disponibles même sans connexion à Internet. « Désinstaller » dans le menu, sur un logiciel radio, ouvre sa page ; les outils de LogBeamOS ne peuvent pas être supprimés. Les logiciels Windows (N1MM+, Log4OM, WIRES-X) se suppriment et se réinstallent aussi ici. Ses « Sources de logiciels » montrent d'où viennent les logiciels du système : on peut y ajouter des sources, les désactiver, les réactiver et les supprimer. |
 | **Radio et Matériel** | Détecte les radios, les câbles CAT, les cartes son et les récepteurs SDR. Partage la radio entre les logiciels via `rigctld` de Hamlib, avec détection automatique de la vitesse, et configure WSJT-X, JTDX, Decodium, Fldigi, Not1MM, Direwolf, N1MM+ et Log4OM pour l'utiliser ; N1MM+ et Log4OM partagent la radio ou l'utilisent seuls, au choix de l'utilisateur. Il garde WaveLogGate sur un port à lui, avec son certificat accepté par Firefox. |
 | **LogBeamOS Mobility** | Le même LogBeamOS à la maison et en déplacement : garde identiques les réglages des logiciels, les carnets de trafic et les documents du LogBeamOS installé sur le PC et de la clé USB LogBeamOS, et réunit les QSO. Voir [LogBeamOS Mobility](#logbeamos-mobility--le-même-logbeamos-à-la-maison-et-en-déplacement) plus bas. |
 | **Manuel de LogBeamOS** | Premiers pas, brancher la radio, quel logiciel pour quoi, mettre à jour, installer à côté de Windows et retirer LogBeamOS. Dans sa propre fenêtre, dans la langue de la session. Il peut aussi être lu ici : [manuel en français](docs/manual/manual-fr.md), et sur le site : [logbeam.org/logbeamos/manual](https://logbeam.org/logbeamos/manual/). |
@@ -519,6 +537,12 @@ L'index du dépôt est signé. Empreinte de la clé :
 
 ```
 A6D0 1419 9FF3 D8B0 4D6D  000A 9621 41CF 2D04 1E07
+```
+
+Depuis LogBeamOS Update 1.0.0-9, la base du système vient elle aussi du serveur de LogBeamOS, à `https://logbeam.org/apt/base` : une copie du dépôt d'origine, renouvelée chaque jour et signée avec sa propre clé. Elle apparaît dans les « Sources de logiciels » du Gestionnaire de logiciels sous le nom *LogBeamOS — base du système*. Empreinte de la clé :
+
+```
+FFDC 8E2A E697 48E3 60F1  9413 5CC0 8324 056C 8685
 ```
 
 Pour ajouter le dépôt à la main sur Ubuntu 24.04 ou une distribution basée sur elle :
