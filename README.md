@@ -24,8 +24,8 @@ Those programs belong to their authors and come from the usual places: the Ubunt
 
 The ISO image, its SHA-256 fingerprint and the instructions for writing the USB drive and installing alongside Windows are on the LogBeamOS page: **[logbeam.org/logbeamos](https://logbeam.org/logbeamos/?hl=en)**.
 
-- Current version: **LogBeamOS 1.0.0-10**, of 12/12/2026
-- SHA-256: `6e56401ee93b438b822709d7a90bd225e38ae2e6471188176ee1a9c83b9a9f38`
+- Current version: **LogBeamOS 26.12-0**, of 13/12/2026
+- SHA-256: `69febf067b9c2abb540d1a23bf65dffa5b1350c07d0b67a170155a39c0e77f29`
 - What's new in each version: [logbeam.org/logbeamos/novidades](https://logbeam.org/logbeamos/novidades/?hl=en)
 - To install on the disk: at least 50 GB free. The system takes about 16 GB once installed, because it already includes N1MM+ and Log4OM with everything they need to run on Linux; the rest is room for updates and for your logs. In the installer, drag the divider to give LogBeamOS at least 50 GB: it suggests less.
 
@@ -176,8 +176,8 @@ Esses programas são dos respectivos autores e vêm dos sítios habituais: os re
 
 A imagem ISO, a impressão digital SHA-256 e as instruções para gravar a pen e instalar ao lado do Windows estão na página do LogBeamOS: **[logbeam.org/logbeamos](https://logbeam.org/logbeamos/)**.
 
-- Versão actual: **LogBeamOS 1.0.0-10**, de 12/12/2026
-- SHA-256: `6e56401ee93b438b822709d7a90bd225e38ae2e6471188176ee1a9c83b9a9f38`
+- Versão actual: **LogBeamOS 26.12-0**, de 13/12/2026
+- SHA-256: `69febf067b9c2abb540d1a23bf65dffa5b1350c07d0b67a170155a39c0e77f29`
 - Novidades de cada versão: [logbeam.org/logbeamos/novidades](https://logbeam.org/logbeamos/novidades/)
 - Para instalar no disco: pelo menos 50 GB livres. O sistema ocupa cerca de 16 GB depois de instalado, porque já traz o N1MM+ e o Log4OM com tudo o que precisam para correr no Linux; o resto é o espaço para as actualizações e para os seus registos. No instalador, arraste a divisória para dar ao LogBeamOS pelo menos 50 GB: ele propõe menos.
 
@@ -340,8 +340,8 @@ Esos programas son de sus autores y vienen de los sitios habituales: los reposit
 
 La imagen ISO, su huella digital SHA-256 y las instrucciones para grabar la memoria USB e instalar junto a Windows están en la página de LogBeamOS: **[logbeam.org/logbeamos](https://logbeam.org/logbeamos/?hl=es)**.
 
-- Versión actual: **LogBeamOS 1.0.0-10**, del 12/12/2026
-- SHA-256: `6e56401ee93b438b822709d7a90bd225e38ae2e6471188176ee1a9c83b9a9f38`
+- Versión actual: **LogBeamOS 26.12-0**, del 13/12/2026
+- SHA-256: `69febf067b9c2abb540d1a23bf65dffa5b1350c07d0b67a170155a39c0e77f29`
 - Novedades de cada versión: [logbeam.org/logbeamos/novidades](https://logbeam.org/logbeamos/novidades/?hl=es)
 - Para instalar en el disco: al menos 50 GB libres. El sistema ocupa unos 16 GB una vez instalado, porque ya incluye N1MM+ y Log4OM con todo lo que necesitan para funcionar en Linux; el resto es el espacio para las actualizaciones y para sus registros. En el instalador, arrastre el divisor para dar a LogBeamOS al menos 50 GB: propone menos.
 
@@ -492,8 +492,8 @@ Ces logiciels appartiennent à leurs auteurs et viennent des sources habituelles
 
 L'image ISO, son empreinte SHA-256 et les instructions pour préparer la clé USB et installer à côté de Windows sont sur la page de LogBeamOS : **[logbeam.org/logbeamos](https://logbeam.org/logbeamos/?hl=fr)**.
 
-- Version actuelle : **LogBeamOS 1.0.0-10**, du 12/12/2026
-- SHA-256 : `6e56401ee93b438b822709d7a90bd225e38ae2e6471188176ee1a9c83b9a9f38`
+- Version actuelle : **LogBeamOS 26.12-0**, du 13/12/2026
+- SHA-256 : `69febf067b9c2abb540d1a23bf65dffa5b1350c07d0b67a170155a39c0e77f29`
 - Nouveautés de chaque version : [logbeam.org/logbeamos/novidades](https://logbeam.org/logbeamos/novidades/?hl=fr)
 - Pour installer sur le disque : au moins 50 Go libres. Le système occupe environ 16 Go une fois installé, car il inclut déjà N1MM+ et Log4OM avec tout ce qu'il leur faut pour fonctionner sous Linux ; le reste sert aux mises à jour et à vos journaux. Dans l'installateur, faites glisser le séparateur pour donner au moins 50 Go à LogBeamOS : il en propose moins.
 
