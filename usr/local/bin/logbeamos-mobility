@@ -118,6 +118,7 @@ TXT = {
         "act_feita": "A pen foi actualizada: LogBeamOS Update {v}.",
         "act_erros": "A actualização da pen terminou com erros:",
         "a_act_fechar": "Aguarde o fim da actualização da pen.",
+        "aviso_seguranca": "Não feche esta janela, não retire a pen nem desligue o computador até ao fim da operação.",
         "e_nao_emparelhada": "Só se actualiza uma pen já sincronizada com este PC. Sincronize primeiro.",
         "e_sem_actualizar": "A pen não tem o Actualizar LogBeamOS.",
         "nao_desligada": "Não foi possível desligar a pen. Feche as janelas que a usam e use «Ejectar» no gestor de "
@@ -213,6 +214,8 @@ TXT = {
         "act_feita": "The drive was updated: LogBeamOS Update {v}.",
         "act_erros": "The drive update finished with errors:",
         "a_act_fechar": "Wait for the drive update to finish.",
+        "aviso_seguranca": "Do not close this window, remove the USB drive or turn off the computer until the operation "
+                           "has finished.",
         "e_nao_emparelhada": "Only a drive already synchronised with this PC can be updated. Synchronise first.",
         "e_sem_actualizar": "The drive does not have Update LogBeamOS.",
         "nao_desligada": "The drive could not be powered off. Close the windows that use it and use “Eject” in the file "
@@ -311,6 +314,8 @@ TXT = {
         "act_feita": "La memoria se ha actualizado: LogBeamOS Update {v}.",
         "act_erros": "La actualización de la memoria terminó con errores:",
         "a_act_fechar": "Espere a que termine la actualización de la memoria.",
+        "aviso_seguranca": "No cierre esta ventana, no retire la memoria USB ni apague el ordenador hasta que termine la "
+                           "operación.",
         "e_nao_emparelhada": "Solo se puede actualizar una memoria ya sincronizada con este PC. Sincronice primero.",
         "e_sem_actualizar": "La memoria no tiene Actualizar LogBeamOS.",
         "nao_desligada": "No se pudo apagar la memoria. Cierre las ventanas que la usan y use «Expulsar» en el gestor de "
@@ -409,6 +414,8 @@ TXT = {
         "act_feita": "La clé a été mise à jour : LogBeamOS Update {v}.",
         "act_erros": "La mise à jour de la clé s'est terminée avec des erreurs :",
         "a_act_fechar": "Attendez la fin de la mise à jour de la clé.",
+        "aviso_seguranca": "Ne fermez pas cette fenêtre, ne retirez pas la clé USB et n'éteignez pas l'ordinateur avant "
+                           "la fin de l'opération.",
         "e_nao_emparelhada": "Seule une clé déjà synchronisée avec ce PC peut être mise à jour. Synchronisez d'abord.",
         "e_sem_actualizar": "La clé n'a pas Mettre à jour LogBeamOS.",
         "nao_desligada": "La clé n'a pas pu être éteinte. Fermez les fenêtres qui l'utilisent et utilisez « Éjecter » "
@@ -490,7 +497,12 @@ def janela():
     import gi
     gi.require_version("Gtk", "3.0")
     gi.require_version("GdkPixbuf", "2.0")
-    from gi.repository import GdkPixbuf, GLib, Gtk, Pango
+    from gi.repository import GdkPixbuf, Gio, GLib, Gtk, Pango
+    try:                       # the window's X id, given to the session manager with the inhibitor (26.12-2)
+        gi.require_version("GdkX11", "3.0")
+        from gi.repository import GdkX11  # noqa: F401
+    except (ImportError, ValueError):
+        pass
 
     C_CHAVE, C_MARC, C_ACTIVA, C_NOME, C_MUDA, C_QSOS, C_FICA, C_FICA_EDIT, C_COR, C_FICA_COR = range(10)
 
@@ -508,6 +520,9 @@ def janela():
             self.ver_estado, self.pendentes, self.pendentes_t, self.ver_erro, self.quer_act = None, None, 0, "", False
             self.aviso_base = ""
             self.resumo_fim = None
+            # 26.12-2: while the drive is updated or synchronised, why the window cannot be closed (None otherwise),
+            # the descriptor of the logind inhibitor and the cookie of the session inhibitor
+            self.protecao, self.inib_fd, self.inib_sessao = None, None, None
             self.connect("delete-event", self.ao_fechar)
             caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
             self.add(caixa)
@@ -564,6 +579,15 @@ def janela():
             self.espaco = Gtk.Box(vexpand=True)     # keeps the buttons at the bottom while there is no list
             caixa.pack_start(self.espaco, True, True, 0)
 
+            # 26.12-2 (author, 13/12/2026): the safety warning, shown only while the drive is updated or synchronised
+            self.faixa = Gtk.InfoBar(message_type=Gtk.MessageType.WARNING)
+            fx = Gtk.Box(spacing=10)
+            fx.pack_start(Gtk.Image.new_from_icon_name("dialog-warning", Gtk.IconSize.LARGE_TOOLBAR), False, False, 0)
+            lf = Gtk.Label(xalign=0, wrap=True)
+            lf.set_markup("<b>%s</b>" % GLib.markup_escape_text(T["aviso_seguranca"]))
+            fx.pack_start(lf, True, True, 0)
+            self.faixa.get_content_area().add(fx)
+            caixa.pack_start(self.faixa, False, False, 0)
             self.estado = Gtk.Label(xalign=0)
             caixa.pack_start(self.estado, False, False, 0)
             self.barra = Gtk.ProgressBar()
@@ -593,6 +617,7 @@ def janela():
             bot.pack_end(self.b_continuar, False, False, 12)
             caixa.pack_start(bot, False, False, 0)
             self.show_all()
+            self.faixa.hide()
             self.mostra("procura")
             if m.arrancado_pela_pen():
                 self.aviso.set_text(T["na_pen"])
@@ -636,6 +661,76 @@ def janela():
             par = (self.analise or {}).get("par") == "igual"
             self.b_act_pen.set_sensitive(par)
             self.b_act_pen.set_tooltip_text(None if par else T["act_so_par"])
+
+        # --- 26.12-2 (author, 13/12/2026): while the drive is updated or synchronised, the window cannot be closed
+        # ("Close" greyed out, no X), the safety warning stays visible, and the session can neither end nor power off
+        # or suspend. All of it is given back when the operation ends or fails or the helper stops; if this window
+        # dies, the system drops both inhibitors with it.
+        def protege(self, motivo):
+            if motivo and not self.protecao:
+                self.protecao = motivo
+                self.b_fechar.set_sensitive(False)
+                self.set_deletable(False)
+                # muffin takes the close action away (or gives it back) at once, but draws the title bar again only
+                # when something in it changes: the same title is enough (test of 13/12/2026 with the image's muffin:
+                # without it, the X stayed drawn until the mouse went over it)
+                self.set_title(T["titulo"])
+                self.faixa.show()
+                self.inibe(motivo)
+            elif not motivo and self.protecao:
+                self.protecao = None
+                self.solta()
+                self.faixa.hide()
+                self.set_deletable(True)
+                self.set_title(T["titulo"])     # the X drawn again, as above
+                self.b_fechar.set_sensitive(True)
+
+        def inibe(self, motivo):
+            """A logind "block" inhibitor for shutdown and sleep (allowed with no password to the user of the active
+            session) and a session inhibitor for logout, suspend and idle (flags 1, 4 and 8 of org.gnome.SessionManager,
+            which Cinnamon's session manager implements: it names the window when someone tries to log out or shut
+            down). One that fails is written to the log, and the operation goes on."""
+            try:
+                bus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+                res, fds = bus.call_with_unix_fd_list_sync(
+                    "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Inhibit",
+                    GLib.Variant("(ssss)", ("shutdown:sleep", T["titulo"], motivo, "block")), GLib.VariantType("(h)"),
+                    Gio.DBusCallFlags.NONE, 5000, None, None)
+                self.inib_fd = fds.get(res.unpack()[0])
+                regista("protecção: logind bloqueado")
+            except Exception as e:
+                regista("protecção: o logind não foi bloqueado: %s" % e)
+            try:
+                xid = 0
+                try:
+                    xid = self.get_window().get_xid()
+                except Exception:
+                    pass
+                bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+                res = bus.call_sync("org.gnome.SessionManager", "/org/gnome/SessionManager", "org.gnome.SessionManager",
+                                    "Inhibit", GLib.Variant("(susu)", ("logbeamos-mobility", xid, motivo, 1 | 4 | 8)),
+                                    GLib.VariantType("(u)"), Gio.DBusCallFlags.NONE, 5000, None)
+                self.inib_sessao = res.unpack()[0]
+                regista("protecção: sessão bloqueada")
+            except Exception as e:
+                regista("protecção: a sessão não foi bloqueada: %s" % e)
+
+        def solta(self):
+            if self.inib_fd is not None:
+                try:
+                    os.close(self.inib_fd)
+                except OSError:
+                    pass
+                self.inib_fd = None
+            if self.inib_sessao is not None:
+                try:
+                    Gio.bus_get_sync(Gio.BusType.SESSION, None).call_sync(
+                        "org.gnome.SessionManager", "/org/gnome/SessionManager", "org.gnome.SessionManager",
+                        "Uninhibit", GLib.Variant("(u)", (self.inib_sessao,)), None, Gio.DBusCallFlags.NONE, 5000, None)
+                except Exception as e:
+                    regista("protecção: a sessão não foi solta: %s" % e)
+                self.inib_sessao = None
+            regista("protecção: solta")
 
         # --- looking for the drive (no password)
         def procura(self):
@@ -709,6 +804,10 @@ def janela():
 
         def ajudante_terminou(self, codigo, recebeu):
             self.ajudante = None
+            # 26.12-2: what the helper was doing ended with it (before, a helper stopped in the middle of an update or
+            # a synchronisation left the window refusing to close)
+            self.protege(None)
+            self.a_sincronizar = self.a_act = self.quer_act = False
             if self.fechando:
                 self.destroy()
                 return
@@ -775,6 +874,7 @@ def janela():
                 self.progresso_act(d)
             elif ev == "pen_actualizada":
                 self.a_act = False
+                self.protege(None)
                 self.livre()
                 erros = d.get("erros") or []
                 texto = T["act_feita"].format(v=d.get("versao") or "?")
@@ -795,6 +895,7 @@ def janela():
                 self.pede(cmd="fechar")
             elif ev == "fechada":
                 self.fechou = True
+                self.protege(None)            # 26.12-2: after a synchronisation, only now can the drive be removed
                 if self.fechando:
                     return
                 self.livre()
@@ -808,6 +909,7 @@ def janela():
                 self.b_continuar.hide()
 
         def mostra_erro(self, d):
+            self.protege(None)        # 26.12-2: the helper answers one request at a time, so the operation is over
             codigo = d.get("codigo")
             if codigo == "abertos":
                 nomes = ", ".join(self.nome_de(k) for k in (d.get("detalhe") or "").split(",") if k)
@@ -1003,6 +1105,7 @@ def janela():
             if r != Gtk.ResponseType.OK or not (radio_sim or sis_sim):
                 return
             self.a_act = True
+            self.protege(T["a_act_fechar"])
             self.mostra("sincronizar")
             self.ocupado(T["a_act_pen"].format(p=T["act_preparar"]))
             self.pede(cmd="actualizar_pen", radio=radio_sim, sistema=sis_sim)
@@ -1176,6 +1279,7 @@ def janela():
                 if r != Gtk.ResponseType.OK:
                     return
             self.a_sincronizar = True
+            self.protege(T["a_sincronizar_fechar"])
             self.sinc = None
             self.mostra("sincronizar")
             self.ocupado(T["a_sincronizar"].format(p=""))
@@ -1233,6 +1337,9 @@ def janela():
 
         # --- closing: the drive is unmounted first
         def ao_fechar(self, *_):
+            if self.protecao:         # 26.12-2: a close asked all the same (another window manager, a program)
+                self.erro(self.protecao)
+                return True
             if self.a_sincronizar:
                 self.erro(T["a_sincronizar_fechar"])
                 return True
