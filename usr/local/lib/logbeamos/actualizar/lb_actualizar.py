@@ -494,6 +494,14 @@ def kernel_novo():
 VERSAO_SISTEMA = "usr/share/logbeamos/versao-sistema"   # the LogBeamOS version these tools bring the system to
 # The version of these tools, shown to the user as "LogBeamOS Update" (tools 0.3.23, author's decision of 16/11/2026)
 VERSAO_UPDATE = "usr/share/logbeamos/versao-update"
+# Since 26.12-1 (author's decisions of 13/12/2026) the system carries an identity of its own: NAME LogBeamOS, ID
+# logbeamos, the series (26.12) as VERSION_ID and a code name of its own, a god of Celtic mythology for each image
+# series (Dagda for 26.12), written by construir-deb.sh next to the version. The code names of the Ubuntu and Linux
+# Mint bases stay where the programs of the base read them: UBUNTU_CODENAME, /etc/upstream-release/lsb-release and the
+# RELEASE and CODENAME of /etc/linuxmint/info. The Linux Mint "Software Sources" program and add-apt-repository need
+# /usr/share/mintsources/<VERSION_CODENAME>/: the package brings that folder for the code name
+NOME_DE_CODIGO = "usr/share/logbeamos/nome-de-codigo"
+SITIO = "https://logbeam.org/logbeamos/"   # HOME_URL; the manual and "Report a problem" are under it
 INSTALADOR = "usr/lib/ubiquity/ubiquity/misc.py"
 MINIMO_50GB = "    min_disk_size = max(size * 3 // 2, 50 * 1000 ** 3)  # LogBeamOS: pelo menos 50 GB"
 MINIMOS_ANTIGOS = ("    min_disk_size = size * 2  # fudge factor", "    min_disk_size = size * 3 // 2  # LogBeamOS: 1,5x (era 2x)")
@@ -591,27 +599,105 @@ def _troca_linhas(caminho, trocas):
     novo = "\n".join(novas)
     if novo == texto:
         return False
-    tmp = caminho + ".logbeamos-novo"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(novo)
-    shutil.copymode(caminho, tmp)
-    os.replace(tmp, caminho)
+    _grava(caminho, novo)
     return True
 
 
+def _grava(caminho, texto):
+    """Writes the file through a temporary one next to it, keeping its permissions."""
+    tmp = caminho + ".logbeamos-novo"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(texto)
+    shutil.copymode(caminho, tmp)
+    os.replace(tmp, caminho)
+
+
+def _escreve_chaves(caminho, chaves, remover=()):
+    """KEY=value files (os-release, lsb-release, /etc/linuxmint/info): the keys in chaves get these values, written as
+    given (quotes included), a key that is not there is added at the end, and the keys in remover leave. The other
+    lines stay as they are. The file is written only if it changes, keeping its permissions. Returns True when it
+    changed; False too when the file is not there."""
+    try:
+        with open(caminho, encoding="utf-8") as f:
+            texto = f.read()
+    except OSError:
+        return False
+    linhas = texto.split("\n")
+    if linhas and linhas[-1] == "":
+        linhas.pop()
+    novas, feitas = [], set()
+    for l in linhas:
+        chave = l.split("=", 1)[0] if "=" in l and not l.startswith("#") else None
+        if chave in remover:
+            continue
+        if chave in chaves:
+            l = f"{chave}={chaves[chave]}"
+            feitas.add(chave)
+        novas.append(l)
+    novas += [f"{c}={valor}" for c, valor in chaves.items() if c not in feitas]
+    novo = "\n".join(novas) + "\n"
+    if novo == texto:
+        return False
+    _grava(caminho, novo)
+    return True
+
+
+def _escreve_texto(caminho, texto):
+    """The whole file (/etc/issue): written only if it is there and changes. Returns True when it changed."""
+    try:
+        with open(caminho, encoding="utf-8") as f:
+            if f.read() == texto:
+                return False
+    except OSError:
+        return False
+    _grava(caminho, texto)
+    return True
+
+
+def nome_de_codigo(raiz="/"):
+    """'Dagda': the code name of the LogBeamOS series these tools bring the system to, or None."""
+    try:
+        with open(os.path.join(raiz, NOME_DE_CODIGO), encoding="utf-8") as f:
+            nome = f.read().strip()
+    except OSError:
+        return None
+    return nome if re.fullmatch(r"[A-Z][a-z]+", nome) else None
+
+
 def identidade(raiz="/"):
-    """Applies the LogBeamOS identity. Returns what changed: 'descricao', 'versao', 'grub' (the GRUB title: an installed
-    system then needs update-grub), 'instalador', 'informacoes' (the "System information" screen) and 'fundos' (the
-    name of the LogBeamOS collection in the Cinnamon "Backgrounds" settings)."""
+    """Applies the LogBeamOS identity. Returns what changed: 'identidade' (name, version and code name of the system,
+    in os-release, lsb-release, /etc/linuxmint/info, /etc/issue and /etc/logbeamos-release), 'grub' (the GRUB title: an
+    installed system then needs update-grub), 'instalador', 'informacoes' (the "System information" screen) and
+    'fundos' (the name of the LogBeamOS collection in the Cinnamon "Backgrounds" settings).
+    Up to 26.12-0 only the description said LogBeamOS (author's decision of 13/11/2026); since 26.12-1 the system has
+    its own name, ID, version and code name (author's decisions of 13/12/2026, see NOME_DE_CODIGO). The code names of
+    the bases are not touched: UBUNTU_CODENAME, RELEASE and CODENAME of /etc/linuxmint/info, /etc/upstream-release."""
     v = versao_sistema(raiz)
     if not v:
         return []
     mudou = []
-    if _troca_linhas(os.path.join(raiz, "etc/lsb-release"), {"DISTRIB_DESCRIPTION=": f'DISTRIB_DESCRIPTION="LogBeamOS {v}"'}) | \
-            _troca_linhas(_caminho_real(raiz, "etc/os-release"), {"PRETTY_NAME=": f'PRETTY_NAME="LogBeamOS {v}"'}):
-        mudou.append("descricao")
-    if _troca_linhas(os.path.join(raiz, "etc/logbeamos-release"), {"VERSION=": f'VERSION="{v}"'}):
-        mudou.append("versao")
+    nome = nome_de_codigo(raiz)
+    serie = v.split("-")[0]
+    versao = f"{v} ({nome})" if nome else v
+    codigo = nome.lower() if nome else None
+    m = _escreve_chaves(_caminho_real(raiz, "etc/os-release"), {
+        "NAME": '"LogBeamOS"', "VERSION": f'"{versao}"', "ID": "logbeamos", "ID_LIKE": '"ubuntu debian"',
+        "PRETTY_NAME": f'"LogBeamOS {v}"', "VERSION_ID": f'"{serie}"', "HOME_URL": f'"{SITIO}"',
+        "SUPPORT_URL": f'"{SITIO}manual/"', "BUG_REPORT_URL": f'"{SITIO}relatar/"', "LOGO": "logbeamos-logo",
+        **({"VERSION_CODENAME": codigo} if codigo else {})},
+        remover=("PRIVACY_POLICY_URL",))   # the site has no privacy page
+    m |= _escreve_chaves(os.path.join(raiz, "etc/lsb-release"), {
+        "DISTRIB_ID": "LogBeamOS", "DISTRIB_RELEASE": serie, "DISTRIB_DESCRIPTION": f'"LogBeamOS {v}"',
+        **({"DISTRIB_CODENAME": codigo} if codigo else {})})
+    m |= _escreve_chaves(os.path.join(raiz, "etc/linuxmint/info"), {
+        "DESCRIPTION": f'"LogBeamOS {v}"', "NEW_FEATURES_URL": SITIO, "RELEASE_NOTES_URL": SITIO,
+        "USER_GUIDE_URL": f"{SITIO}manual/"})
+    m |= _escreve_chaves(os.path.join(raiz, "etc/logbeamos-release"),
+                         {"VERSION": f'"{v}"', **({"CODENAME": f'"{nome}"'} if nome else {})})
+    m |= _escreve_texto(os.path.join(raiz, "etc/issue"), f"LogBeamOS {versao} \\n \\l\n\n")
+    m |= _escreve_texto(os.path.join(raiz, "etc/issue.net"), f"LogBeamOS {versao}\n")
+    if m:
+        mudou.append("identidade")
     if _troca_linhas(os.path.join(raiz, "etc/linuxmint/info"), {"GRUB_TITLE=": f"GRUB_TITLE=LogBeamOS v{v}"}):
         mudou.append("grub")
     if _troca_linhas(os.path.join(raiz, INSTALADOR), {a: MINIMO_50GB for a in MINIMOS_ANTIGOS}):

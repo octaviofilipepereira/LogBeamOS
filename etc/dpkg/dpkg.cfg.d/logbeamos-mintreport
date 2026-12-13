@@ -1,0 +1,7 @@
+# LogBeamOS: the Linux Mint reports on new Linux Mint releases and on the end of life of the base do not apply here
+path-exclude=/usr/share/linuxmint/mintreport/reports/070_new-release
+path-exclude=/usr/share/linuxmint/mintreport/reports/070_new-release/*
+path-exclude=/usr/share/linuxmint/mintreport/reports/071_new_major_release
+path-exclude=/usr/share/linuxmint/mintreport/reports/071_new_major_release/*
+path-exclude=/usr/share/linuxmint/mintreport/reports/080_release-eol
+path-exclude=/usr/share/linuxmint/mintreport/reports/080_release-eol/*

@@ -1,25 +1,44 @@
 [
  {
-  "v": "26.12-0",
+  "v": "26.12-1",
   "data": "13/12/2026",
   "itens": {
    "pt": [
-    "Nova imagem do LogBeamOS: 26.12-0. Os números das versões passam a indicar o ano e o mês (26.12 = Dezembro de 2026); as actualizações seguintes chamam-se 26.12-1, 26.12-2 e assim por diante.",
+    "Várias actualizações de segurança do LogBeamOS."
+   ],
+   "en": [
+    "Several LogBeamOS security updates."
+   ],
+   "es": [
+    "Varias actualizaciones de seguridad de LogBeamOS."
+   ],
+   "fr": [
+    "Plusieurs mises à jour de sécurité de LogBeamOS."
+   ]
+  }
+ },
+ {
+  "v": "26.12-0",
+  "data": "13/12/2026",
+  "imagem": "26.12-0",
+  "itens": {
+   "pt": [
+    "Lançamento do LogBeamOS: 26.12-0. Os números das versões passam a indicar o ano e o mês (26.12 = Dezembro de 2026); as actualizações seguintes chamam-se 26.12-1, 26.12-2 e assim por diante.",
     "A imagem traz o kernel 7.0 do Linux e firmware novo, para os computadores mais recentes (placas gráficas, som e Wi-Fi). No LogBeamOS instalado no disco, o kernel novo chega pelo Actualizar LogBeamOS. Na pen, fica o kernel da imagem com que foi gravada: para ter o kernel 7.0, grave uma pen nova com a imagem 26.12-0.",
     "Sistema actualizado, com as correcções de segurança mais recentes: Firefox 162, Thunderbird 153 ESR e Cinnamon 6.6.9, entre outros. Programas de rádio: Pat 1.1.0 e o SDR++ mais recente."
    ],
    "en": [
-    "New LogBeamOS image: 26.12-0. Version numbers now show the year and the month (26.12 = December 2026); the following updates are called 26.12-1, 26.12-2 and so on.",
+    "LogBeamOS release: 26.12-0. Version numbers now show the year and the month (26.12 = December 2026); the following updates are called 26.12-1, 26.12-2 and so on.",
     "The image brings Linux kernel 7.0 and new firmware, for the most recent computers (graphics cards, sound and Wi-Fi). On a LogBeamOS installed on the disk, the new kernel arrives through Update LogBeamOS. On a USB drive, the kernel stays the one of the image it was written with: to have kernel 7.0, write a new USB drive with the 26.12-0 image.",
     "Updated system, with the latest security fixes: Firefox 162, Thunderbird 153 ESR and Cinnamon 6.6.9, among others. Radio programs: Pat 1.1.0 and the latest SDR++."
    ],
    "es": [
-    "Nueva imagen de LogBeamOS: 26.12-0. Los números de versión pasan a indicar el año y el mes (26.12 = diciembre de 2026); las actualizaciones siguientes se llaman 26.12-1, 26.12-2 y así sucesivamente.",
+    "Lanzamiento de LogBeamOS: 26.12-0. Los números de versión pasan a indicar el año y el mes (26.12 = diciembre de 2026); las actualizaciones siguientes se llaman 26.12-1, 26.12-2 y así sucesivamente.",
     "La imagen trae el kernel 7.0 de Linux y firmware nuevo, para los ordenadores más recientes (tarjetas gráficas, sonido y Wi-Fi). En LogBeamOS instalado en el disco, el kernel nuevo llega por Actualizar LogBeamOS. En la memoria USB se mantiene el kernel de la imagen con la que se grabó: para tener el kernel 7.0, grabe una memoria USB nueva con la imagen 26.12-0.",
     "Sistema actualizado, con las correcciones de seguridad más recientes: Firefox 162, Thunderbird 153 ESR y Cinnamon 6.6.9, entre otros. Programas de radio: Pat 1.1.0 y el SDR++ más reciente."
    ],
    "fr": [
-    "Nouvelle image de LogBeamOS : 26.12-0. Les numéros de version indiquent désormais l’année et le mois (26.12 = décembre 2026) ; les mises à jour suivantes s’appellent 26.12-1, 26.12-2, et ainsi de suite.",
+    "Sortie de LogBeamOS : 26.12-0. Les numéros de version indiquent désormais l’année et le mois (26.12 = décembre 2026) ; les mises à jour suivantes s’appellent 26.12-1, 26.12-2, et ainsi de suite.",
     "L’image apporte le noyau Linux 7.0 et un nouveau firmware, pour les ordinateurs les plus récents (cartes graphiques, son et Wi-Fi). Sur un LogBeamOS installé sur le disque, le nouveau noyau arrive par Mettre à jour LogBeamOS. Sur une clé USB, le noyau reste celui de l’image avec laquelle elle a été gravée : pour avoir le noyau 7.0, gravez une nouvelle clé USB avec l’image 26.12-0.",
     "Système mis à jour, avec les correctifs de sécurité les plus récents : Firefox 162, Thunderbird 153 ESR et Cinnamon 6.6.9, entre autres. Logiciels radio : Pat 1.1.0 et la dernière version de SDR++."
    ]
