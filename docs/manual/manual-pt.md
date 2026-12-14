@@ -89,6 +89,30 @@ Este é o manual que acompanha o LogBeamOS (LogBeamOS Update 26.12-2).
 - As fontes juntadas pelo utilizador ou por outros programas podem ser apagadas: a chave de assinatura é apagada com elas, se nenhuma outra fonte a usar. O botão *Chave…* substitui a chave de uma fonte (por exemplo, quando a actualização diz que a chave falta).
 - O botão *Actualizar Fontes de Software*, sempre à vista na barra do título do Gestor, actualiza as listas de pacotes e a lista de programas do Gestor. O LogBeamOS faz o mesmo automaticamente uma vez por dia, meia hora depois de ligar o computador (nunca numa ligação de dados móveis). Uma fonte que falhe aparece a vermelho, com o motivo.
 
+### O Snap permanece desactivado no LogBeamOS
+
+O LogBeamOS não inclui o Snap, o sistema de distribuição de software da Canonical, e impede que o gestor de pacotes apt o instale de forma indirecta. Trata-se de uma opção deliberada do projecto, e não de uma limitação técnica, fundamentada nos princípios que orientam o LogBeamOS: previsibilidade, transparência e adequação ao uso em radioamadorismo.
+
+#### Fundamentos da decisão
+
+**Um único mecanismo de actualização.** No LogBeamOS, todas as actualizações do sistema e dos programas passam pelo Actualizar LogBeamOS, que apresenta previamente o que irá ser alterado e aguarda a confirmação do utilizador. O serviço `snapd`, pelo contrário, descarrega e instala novas versões de forma autónoma, em segundo plano, sem qualquer intervenção. A coexistência dos dois mecanismos retiraria ao utilizador o controlo sobre o seu próprio sistema.
+
+**Uma loja fechada e exclusiva.** O servidor da Snap Store é software proprietário e apenas a Canonical o pode operar; não é possível manter um repositório próprio nem auditar o que nele é publicado. O LogBeamOS privilegia o Flatpak, cuja loja de referência, o Flathub, é de código aberto e admite repositórios independentes, à semelhança do repositório apt do próprio LogBeamOS.
+
+**Instalações não solicitadas.** Quando o `snapd` está presente, determinados pacotes `.deb` do Ubuntu, nomeadamente o Chromium, o Firefox e o Thunderbird, instalam, sem o declarar, a respectiva versão em Snap. No LogBeamOS, o Firefox e o Thunderbird são fornecidos em formato `.deb`, a partir do repositório do sistema.
+
+**Compatibilidade com o equipamento de rádio.** Os Snaps são executados num isolamento mais restritivo do que o dos Flatpaks: o acesso às portas série USB, de que depende o controlo CAT dos transceptores, exige interfaces que, num computador comum, não se encontram disponíveis. Um programa de rádio distribuído em Snap poderá, por isso, não comunicar com o rádio. Nos Flatpaks incluídos no LogBeamOS, as permissões necessárias estão previamente configuradas.
+
+**Desempenho e integração.** Cada Snap constitui um sistema de ficheiros montado em separado, com arranque mais lento, conservação de versões anteriores em disco e uma integração imperfeita com o tema, os ícones e os tipos de letra do ambiente de trabalho.
+
+**Coerência com as ferramentas do LogBeamOS.** O Gestor de Programas, o Actualizar LogBeamOS e o LogBeamOS Mobility não contemplam o formato Snap.
+
+Os programas disponíveis em Snap encontram-se, na sua generalidade, acessíveis no LogBeamOS através do Gestor de Programas, em Flatpak ou em `.deb`.
+
+#### Activação por iniciativa do utilizador
+
+O utilizador que, ainda assim, pretenda recorrer ao Snap pode activá-lo: para tal, deverá remover o ficheiro `/etc/apt/preferences.d/nosnap.pref` e instalar o pacote `snapd`. A partir desse momento, o `snapd` passará a actualizar-se a si próprio e aos Snaps instalados, à margem do Actualizar LogBeamOS. O projecto LogBeamOS não garante o funcionamento dos programas instalados por esta via nem presta apoio a problemas dela decorrentes: a responsabilidade pela activação, e pelas suas consequências, cabe inteiramente a quem a efectua.
+
 ## 5. Actualizar
 
 - O **Actualizar LogBeamOS** mostra os programas de rádio e o sistema operativo, com a versão instalada, a disponível e o tamanho a descarregar.

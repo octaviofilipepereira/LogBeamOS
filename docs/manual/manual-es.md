@@ -89,6 +89,30 @@ Este es el manual que acompaña a LogBeamOS (LogBeamOS Update 26.12-2).
 - Las fuentes añadidas por el usuario o por otros programas se pueden eliminar: su clave de firma se elimina con ellas, si ninguna otra fuente la usa. El botón *Clave…* sustituye la clave de una fuente (por ejemplo, cuando la actualización indica que falta la clave).
 - El botón *Actualizar Fuentes de Software*, siempre a la vista en la barra de título del gestor, actualiza las listas de paquetes y la lista de programas del gestor. LogBeamOS hace lo mismo automáticamente una vez al día, media hora después de encender el ordenador (nunca con una conexión de datos móviles). Una fuente que falle aparece en rojo, con el motivo.
 
+### Snap permanece desactivado en LogBeamOS
+
+LogBeamOS no incluye Snap, el sistema de distribución de software de Canonical, e impide que el gestor de paquetes apt lo instale de forma indirecta. Se trata de una opción deliberada del proyecto, y no de una limitación técnica, fundamentada en los principios que orientan LogBeamOS: previsibilidad, transparencia y adecuación al uso en radioafición.
+
+#### Fundamentos de la decisión
+
+**Un único mecanismo de actualización.** En LogBeamOS, todas las actualizaciones del sistema y de los programas pasan por Actualizar LogBeamOS, que presenta previamente lo que va a cambiar y espera la confirmación del usuario. El servicio `snapd`, por el contrario, descarga e instala nuevas versiones de forma autónoma, en segundo plano, sin ninguna intervención. La coexistencia de los dos mecanismos privaría al usuario del control sobre su propio sistema.
+
+**Una tienda cerrada y exclusiva.** El servidor de la Snap Store es software propietario y solo Canonical puede operarlo; no es posible mantener un repositorio propio ni auditar lo que en ella se publica. LogBeamOS privilegia Flatpak, cuya tienda de referencia, Flathub, es de código abierto y admite repositorios independientes, al igual que el repositorio apt del propio LogBeamOS.
+
+**Instalaciones no solicitadas.** Cuando `snapd` está presente, determinados paquetes `.deb` de Ubuntu, en particular Chromium, Firefox y Thunderbird, instalan, sin declararlo, la versión Snap correspondiente. En LogBeamOS, Firefox y Thunderbird se suministran en formato `.deb`, desde el repositorio del sistema.
+
+**Compatibilidad con el equipo de radio.** Los Snaps se ejecutan en un aislamiento más restrictivo que el de los Flatpaks: el acceso a los puertos serie USB, del que depende el control CAT de los transceptores, exige interfaces que, en un ordenador común, no están disponibles. Un programa de radio distribuido en Snap podría, por ello, no comunicarse con la radio. En los Flatpaks incluidos en LogBeamOS, los permisos necesarios están configurados de antemano.
+
+**Rendimiento e integración.** Cada Snap constituye un sistema de archivos montado por separado, con un arranque más lento, conservación de versiones anteriores en disco y una integración imperfecta con el tema, los iconos y los tipos de letra del escritorio.
+
+**Coherencia con las herramientas de LogBeamOS.** El Gestor de Programas, Actualizar LogBeamOS y LogBeamOS Mobility no contemplan el formato Snap.
+
+Los programas disponibles en Snap se encuentran, en general, accesibles en LogBeamOS a través del Gestor de Programas, en Flatpak o en `.deb`.
+
+#### Activación por iniciativa del usuario
+
+El usuario que, aun así, desee recurrir a Snap puede activarlo: para ello, deberá eliminar el archivo `/etc/apt/preferences.d/nosnap.pref` e instalar el paquete `snapd`. A partir de ese momento, `snapd` pasará a actualizarse a sí mismo y a los Snaps instalados, al margen de Actualizar LogBeamOS. El proyecto LogBeamOS no garantiza el funcionamiento de los programas instalados por esta vía ni presta soporte a los problemas que de ella se deriven: la responsabilidad de la activación, y de sus consecuencias, recae íntegramente en quien la efectúa.
+
 ## 5. Actualizar
 
 - **Actualizar LogBeamOS** muestra los programas de radio y el sistema operativo, con la versión instalada, la disponible y el tamaño a descargar.

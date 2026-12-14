@@ -89,6 +89,30 @@ C'est le manuel fourni avec LogBeamOS (LogBeamOS Update 26.12-2).
 - Les sources ajoutées par l'utilisateur ou par d'autres logiciels peuvent être supprimées : leur clé de signature est supprimée avec elles, si aucune autre source ne l'utilise. Le bouton *Clé…* remplace la clé d'une source (par exemple, quand la mise à jour signale que la clé manque).
 - Le bouton *Mettre à jour les sources de logiciels*, toujours visible dans la barre de titre du gestionnaire, met à jour les listes de paquets et la liste des logiciels du gestionnaire. LogBeamOS fait de même automatiquement une fois par jour, une demi-heure après le démarrage de l'ordinateur (jamais sur une connexion de données mobiles). Une source en échec apparaît en rouge, avec le motif.
 
+### Snap reste désactivé dans LogBeamOS
+
+LogBeamOS n’inclut pas Snap, le système de distribution de logiciels de Canonical, et empêche le gestionnaire de paquets apt de l’installer de manière indirecte. Il s’agit d’un choix délibéré du projet, et non d’une limitation technique, fondé sur les principes qui guident LogBeamOS : prévisibilité, transparence et adéquation à l’usage radioamateur.
+
+#### Fondements de la décision
+
+**Un mécanisme de mise à jour unique.** Dans LogBeamOS, toutes les mises à jour du système et des logiciels passent par Mettre à jour LogBeamOS, qui présente au préalable ce qui va être modifié et attend la confirmation de l’utilisateur. Le service `snapd`, au contraire, télécharge et installe de nouvelles versions de façon autonome, en arrière-plan, sans aucune intervention. La coexistence des deux mécanismes retirerait à l’utilisateur le contrôle de son propre système.
+
+**Une boutique fermée et exclusive.** Le serveur du Snap Store est un logiciel propriétaire que seule Canonical peut exploiter ; il n’est pas possible de maintenir son propre dépôt ni d’auditer ce qui y est publié. LogBeamOS privilégie Flatpak, dont la boutique de référence, Flathub, est à code source ouvert et admet des dépôts indépendants, à l’image du dépôt apt de LogBeamOS lui-même.
+
+**Installations non sollicitées.** Lorsque `snapd` est présent, certains paquets `.deb` d’Ubuntu, notamment Chromium, Firefox et Thunderbird, installent, sans le déclarer, la version Snap correspondante. Dans LogBeamOS, Firefox et Thunderbird sont fournis au format `.deb`, depuis le dépôt du système.
+
+**Compatibilité avec l’équipement radio.** Les Snaps s’exécutent dans un isolement plus restrictif que celui des Flatpaks : l’accès aux ports série USB, dont dépend la commande CAT des transceivers, exige des interfaces qui, sur un ordinateur ordinaire, ne sont pas disponibles. Un logiciel radio distribué en Snap peut donc ne pas communiquer avec la radio. Dans les Flatpaks inclus dans LogBeamOS, les permissions nécessaires sont configurées à l’avance.
+
+**Performances et intégration.** Chaque Snap constitue un système de fichiers monté séparément, avec un démarrage plus lent, la conservation des versions antérieures sur le disque et une intégration imparfaite avec le thème, les icônes et les polices du bureau.
+
+**Cohérence avec les outils de LogBeamOS.** Le Gestionnaire de logiciels, Mettre à jour LogBeamOS et LogBeamOS Mobility ne prennent pas en charge le format Snap.
+
+Les logiciels disponibles en Snap sont, dans leur généralité, accessibles dans LogBeamOS par le Gestionnaire de logiciels, en Flatpak ou en `.deb`.
+
+#### Activation à l’initiative de l’utilisateur
+
+L’utilisateur qui souhaite malgré tout recourir à Snap peut l’activer : pour cela, il devra supprimer le fichier `/etc/apt/preferences.d/nosnap.pref` et installer le paquet `snapd`. À partir de ce moment, `snapd` se mettra à jour lui-même ainsi que les Snaps installés, en dehors de Mettre à jour LogBeamOS. Le projet LogBeamOS ne garantit pas le fonctionnement des logiciels installés par cette voie et n’apporte pas d’assistance pour les problèmes qui en découlent : la responsabilité de l’activation, et de ses conséquences, incombe entièrement à celui qui l’effectue.
+
 ## 5. Mettre à jour
 
 - **Mettre à jour LogBeamOS** affiche les logiciels radio et le système d'exploitation, avec la version installée, la version disponible et la taille à télécharger.
