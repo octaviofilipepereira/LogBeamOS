@@ -8,7 +8,7 @@
 
 *Linux distribution for radio amateurs*
 
-This is the manual that comes with LogBeamOS (LogBeamOS Update 26.12-2).
+This is the manual that comes with LogBeamOS (LogBeamOS Update 26.12-3).
 
 [Português](manual-pt.md) · **English** · [Español](manual-es.md) · [Français](manual-fr.md)
 

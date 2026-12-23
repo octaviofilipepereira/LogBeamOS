@@ -485,6 +485,10 @@ def pacotes_com_menu():
 def main():
     import gi
     gi.require_version("Gtk", "3.0")
+    # 26.12-3: Gdk pinned to 3.0 too. With the GTK 4 introspection data installed (gir1.2-gtk-4.0, which some programs
+    # bring), the import below loaded Gdk 4.0 and Gtk 3.0 then refused it: the manager did not open. Found and fixed
+    # by Bráulio Sousa, CT7APZ (14/12/2026)
+    gi.require_version("Gdk", "3.0")
     gi.require_version("GdkPixbuf", "2.0")
     from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 

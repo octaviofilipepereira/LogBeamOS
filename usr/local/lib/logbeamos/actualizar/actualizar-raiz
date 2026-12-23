@@ -290,11 +290,15 @@ def lingua_sistema():
 def tema_sem_ecra():
     """Without a display (the daily run, a systemd service) GTK has no default icon theme, and the engine, which looks
     for the icon of each package while it makes the list, stops ('NoneType' object has no attribute 'has_icon'). Then
-    the engine gets an icon theme of its own: the system's (Cinnamon's setting, Mint-Y-Sand in the image)."""
+    the engine gets an icon theme of its own: the system's (Cinnamon's setting, Mint-Y-Sand in the image).
+    26.12-3: the display is looked for first. Asking GTK for the default icon theme without one wrote a Gtk-CRITICAL
+    line (gtk_icon_theme_get_for_screen: assertion 'GDK_IS_SCREEN (screen)' failed) into the Details of the manager,
+    on every "Update Software Sources" (through pkexec, which clears DISPLAY)."""
     import gi
     gi.require_version("Gtk", "3.0")
-    from gi.repository import Gio, Gtk
-    if Gtk.IconTheme.get_default() is not None:
+    gi.require_version("Gdk", "3.0")
+    from gi.repository import Gdk, Gio, Gtk
+    if Gdk.Screen.get_default() is not None and Gtk.IconTheme.get_default() is not None:
         return
     nome = "Mint-Y-Sand"
     try:
